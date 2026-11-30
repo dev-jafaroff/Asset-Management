@@ -211,7 +211,7 @@ not elevated. Port 3000 is free and `npm run dev` serves on http://localhost:300
 
 ### Phase 5 — QR
 
-- [ ] QR for new labeled assets — PCs, monitors, printers (`/a/[assetTag]` URL)
+- [x] QR for labeled assets (`/a/[assetTag]`, any case): the code holds `<LABEL_BASE_URL>/a/<tag>` (`https://inventory.myit.az`, `lib/labels/qr.ts`), drawn as SVG; the asset page shows the label as printed and its link. Every device gets a new label with the same tag, so old Snipe-IT labels (`/hardware/[id]`) can be retired
 - [ ] Label printing page: PDF for selected assets, from "Print labels" in the list selection bar and "Print label" next to Edit on the asset page
 - [ ] Camera scan page (both legacy and new format)
 - [ ] Quick checkin / checkout after scanning
