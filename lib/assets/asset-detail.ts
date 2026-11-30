@@ -86,6 +86,18 @@ export async function getLegacyAssetPath(
   return asset ? getAssetPath(asset.type, asset.id) : null;
 }
 
+// The page of a labeled asset, by its tag (new QR labels); any case, as a
+// hand-typed link may differ. Null when no asset has that tag.
+export async function getTaggedAssetPath(
+  assetTag: string,
+): Promise<string | null> {
+  const asset = await prisma.asset.findFirst({
+    where: { assetTag: { equals: assetTag.trim(), mode: "insensitive" } },
+    select: { id: true, type: true },
+  });
+  return asset ? getAssetPath(asset.type, asset.id) : null;
+}
+
 // Intune's primary user, when they should perhaps hold the asset instead
 // (isIntuneHolderMismatch): our user with that email if they are an active
 // employee, else only the email.

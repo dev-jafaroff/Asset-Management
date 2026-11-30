@@ -19,6 +19,7 @@ import {
   submitCheckout,
 } from "@/app/(app)/assets/[type]/[id]/actions";
 import { AssetTypeIcon, SourceIcon } from "@/components/assets/asset-icons";
+import { AssetLabel } from "@/components/assets/asset-label";
 import { IntuneCheckInButton } from "@/components/assets/intune-check-in-button";
 import { IntuneSyncTitle } from "@/components/assets/intune-sync-title";
 import { AssetNotesCard } from "@/components/assets/asset-notes-card";
@@ -114,7 +115,7 @@ function AssetDetailGrid({
   return (
     <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_24rem]">
       <div className="flex flex-col gap-4">{main}</div>
-      {aside}
+      <div className="flex flex-col gap-4">{aside}</div>
     </div>
   );
 }
@@ -222,13 +223,32 @@ async function AssetPageContent({ params }: Pick<AssetPageProps, "params">) {
           </>
         }
         aside={
-          // A long history must not hold back the cards above.
-          <Suspense fallback={<HistoryFallback />}>
-            <AssetHistory assetId={asset.id} />
-          </Suspense>
+          <>
+            {asset.assetTag && <LabelCard assetTag={asset.assetTag} />}
+            {/* A long history must not hold back the cards above. */}
+            <Suspense fallback={<HistoryFallback />}>
+              <AssetHistory assetId={asset.id} />
+            </Suspense>
+          </>
         }
       />
     </>
+  );
+}
+
+// ─── Label ───────────────────────────────────────────────────────────────────
+
+// The asset's label as it is printed.
+function LabelCard({ assetTag }: { assetTag: string }) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Label</CardTitle>
+      </CardHeader>
+      <CardContent className="flex justify-center">
+        <AssetLabel assetTag={assetTag} />
+      </CardContent>
+    </Card>
   );
 }
 
