@@ -5,6 +5,7 @@ import {
   LockKeyhole,
   MapPin,
   Pencil,
+  Printer,
   TriangleAlert,
 } from "lucide-react";
 import type { Metadata } from "next";
@@ -75,6 +76,7 @@ import {
   getHolderOptions,
 } from "@/lib/assets/asset-form-options";
 import { getCurrentUser } from "@/lib/current-user";
+import { getLabelPrintPath } from "@/lib/labels/tapes";
 import { can } from "@/lib/permissions";
 
 type AssetPageProps = PageProps<"/assets/[type]/[id]">;
@@ -185,6 +187,16 @@ async function AssetPageContent({ params }: Pick<AssetPageProps, "params">) {
         }
         actions={
           <RequirePermission permission="asset:edit">
+            {asset.assetTag && (
+              <Button
+                variant="outline"
+                nativeButton={false}
+                render={<Link href={getLabelPrintPath([asset.id])} />}
+              >
+                <Printer aria-hidden />
+                Print label
+              </Button>
+            )}
             <Button
               variant="outline"
               nativeButton={false}
