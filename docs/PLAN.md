@@ -177,7 +177,7 @@ not elevated. Port 3000 is free and `npm run dev` serves on http://localhost:300
 - [x] Asset list: table per type, status tabs, search, pagination, sidebar "By status"
 - [x] Type icons in tables and sidebar from one icon registry
 - [x] Asset list filters (company, location, model)
-- [x] Bulk actions on selected assets: check out, check in, change status (print labels: Phase 5)
+- [x] Bulk actions on selected assets: check out, check in, change status, print labels (Phase 5)
 - [x] Asset detail page and history timeline
 - [x] Create and edit form per type (Intune fields read-only, phone number for phones, company for VMs)
 - [x] Checkout / checkin dialogs
@@ -212,7 +212,8 @@ not elevated. Port 3000 is free and `npm run dev` serves on http://localhost:300
 ### Phase 5 — QR
 
 - [x] QR for labeled assets (`/a/[assetTag]`, any case): the code holds `<LABEL_BASE_URL>/a/<tag>` (`https://inventory.myit.az`, `lib/labels/qr.ts`), drawn as SVG; the asset page shows the label as printed and its link. Every device gets a new label with the same tag, so old Snipe-IT labels (`/hardware/[id]`) can be retired
-- [ ] Label printing page: PDF for selected assets, from "Print labels" in the list selection bar and "Print label" next to Edit on the asset page
+- [x] Label printing page (`/assets/labels`), opened from "Print label" next to Edit on the asset page and "Print labels" in the list selection bar (a new tab; assets without a tag are skipped): one label per page, printed from the browser with the Brother P-touch driver, which cuts after each. Tapes in `lib/labels/tapes.ts`: 24 mm (PT-P710BT, tested) and 36 mm (PT-P910BT, not yet printed on). Driver settings on each PC: paper size and Length of the tape (0.94" / 1.4"), Portrait; the page names them. The tag is set in Roboto Condensed; a label is sized by its width across the tape. P-touch Editor export left out: the browser prints on both printers
+- [ ] Print on the PT-P910BT with 36 mm tape: read its driver's sizes, check the label's width and the half cut
 - [ ] Camera scan page (both legacy and new format)
 - [ ] Quick checkin / checkout after scanning
 - [ ] Scan modes (Open / Check out / Check in) for scanning many items in a row, with a per-session scan log
@@ -228,6 +229,7 @@ not elevated. Port 3000 is free and `npm run dev` serves on http://localhost:300
 - [ ] Add the production redirect URI to Entra
 - [ ] Final migration, redirect the old domain to the new system
 - [ ] Keep Snipe-IT read-only for a while, then shut it down
+- [ ] Relabel every device with its new QR label (same tag), then remove the legacy `/hardware/[id]` route
 
 **Acceptance criterion:** the team uses only the new system for one week with no need to go back to Snipe-IT.
 
@@ -260,8 +262,8 @@ The biggest risk is legacy QR labels no longer working; this is verified in Phas
 Questions that need answers before starting:
 
 - [x] What exactly is encoded in the legacy QR? `https://inventory.myit.az/hardware/<Snipe-IT id>`: that domain must point to the new system.
-- [ ] Which domain will the new system use?
+- [x] Which domain will the new system use? `inventory.myit.az`, the domain of the old labels, moved to the new system in Phase 6.
 - [x] Which Entra groups map to ADMIN, EDITOR and VIEWER? None: app roles on the Asset Management app, assigned to people or groups in each tenant.
 - [x] Will devices not in Intune (monitors, printers) be added to the system? Yes — see "Item types".
-- [ ] Which label printer and label size?
+- [x] Which label printer and label size? Brother PT-P710BT with 24 mm tape (USB), and PT-P910BT with 36 mm TZe-661 for large batches (its half cut keeps labels on a roll).
 - [x] Waverity is a separate Entra tenant (shared office, IT, procurement; cross-tenant collaboration with EIGROUP). Do Waverity staff sign in as B2B guests in the EIGROUP tenant or with their own tenant (multi-tenant app)? Are Waverity devices in a separate Intune? This affects SSO (Phase 1), user sync and Intune sync (Phase 4). Decided: own tenant, one multi-tenant app with a tenant allow-list; Waverity grants admin consent in its tenant. User sync: Graph, one employees group in the EIG tenant that also holds the Waverity guests. Intune is decided in Phase 4.
