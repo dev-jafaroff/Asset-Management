@@ -1,6 +1,7 @@
 "use client";
 
-import { CircleDot, X } from "lucide-react";
+import { CircleDot, Printer, X } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import {
   bulkChangeStatus,
@@ -29,6 +30,7 @@ import {
 } from "@/lib/assets/asset-types";
 import type { BulkActionResult } from "@/lib/assets/bulk-actions";
 import type { AssetListItem } from "@/lib/assets/queries";
+import { getLabelPrintPath } from "@/lib/labels/tapes";
 import type { CheckoutValues, StatusChangeValues } from "@/lib/schemas/asset";
 import { formatCount } from "@/lib/utils";
 
@@ -87,6 +89,11 @@ export function BulkActionBar({
   const [assignTo] = assignTargets;
   const canCheckOut = assignTargets.length === 1;
 
+  // Phones and VMs have no tag, so no label.
+  const labeledIds = selected
+    .filter((asset) => asset.assetTag)
+    .map((asset) => asset.id);
+
   return (
     <div
       role="region"
@@ -126,6 +133,7 @@ export function BulkActionBar({
         field={ASSET_EXPORT_ID_FIELD}
         ids={assetIds}
       />
+      <PrintLabelsButton assetIds={labeledIds} />
 
       <Button variant="ghost" size="sm" onClick={onClear}>
         <X aria-hidden />
@@ -139,6 +147,40 @@ export function BulkActionBar({
         </p>
       )}
     </div>
+  );
+}
+
+// Opens the labels in a new tab, so the selection here stays. Off when none
+// of the selected assets has a tag.
+function PrintLabelsButton({ assetIds }: { assetIds: number[] }) {
+  const content = (
+    <>
+      <Printer aria-hidden />
+      Print labels
+    </>
+  );
+  if (assetIds.length === 0) {
+    return (
+      <Button variant="outline" size="sm" disabled>
+        {content}
+      </Button>
+    );
+  }
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      nativeButton={false}
+      render={
+        <Link
+          href={getLabelPrintPath(assetIds)}
+          target="_blank"
+          rel="noopener"
+        />
+      }
+    >
+      {content}
+    </Button>
   );
 }
 
