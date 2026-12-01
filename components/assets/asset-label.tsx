@@ -1,13 +1,17 @@
+import { Roboto_Condensed } from "next/font/google";
 import type { CSSProperties } from "react";
 import { createQrCode, getLabelUrl } from "@/lib/labels/qr";
 import { cn } from "@/lib/utils";
+
+// The tag's font, with a plain 0 that is easy to tell from an 8.
+const tagFont = Roboto_Condensed({ subsets: ["latin"], weight: "700" });
 
 // Sizes in QR modules, the unit of the drawing.
 // Light modules kept around the code, so scanners find its edges.
 const QUIET_ZONE = 1;
 // The tag's capital letters and digits are about this tall.
-const TAG_FONT_SIZE = 5;
-const TAG_CAP_HEIGHT = TAG_FONT_SIZE * 0.72;
+const TAG_FONT_SIZE = 7.5;
+const TAG_CAP_HEIGHT = TAG_FONT_SIZE * 0.71;
 // Between the code's quiet zone and the tag, and under the tag.
 const TAG_GAP = 0.5;
 
@@ -44,9 +48,8 @@ export function LabelArt({
         textLength={size}
         lengthAdjust="spacingAndGlyphs"
         fontSize={TAG_FONT_SIZE}
-        fontWeight={700}
         fill="#000"
-        className="font-mono"
+        className={tagFont.className}
       >
         {assetTag}
       </text>

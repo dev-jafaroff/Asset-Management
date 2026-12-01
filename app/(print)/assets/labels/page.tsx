@@ -81,6 +81,9 @@ async function Labels({ searchParams }: Pick<LabelsPageProps, "searchParams">) {
         {formatCount(assets.length, "label")} on {tape.width} mm tape.
         {skipped > 0 &&
           ` ${formatCount(skipped, "selected asset")} without a tag ${skipped === 1 ? "has" : "have"} no label.`}
+        <br />
+        In the printer&apos;s Printing preferences: paper size and Length{" "}
+        {tape.driverSize}, Portrait.
       </p>
 
       <div className="mx-auto flex max-w-3xl flex-wrap gap-4 px-4 pb-10 print:block print:p-0">
@@ -92,7 +95,7 @@ async function Labels({ searchParams }: Pick<LabelsPageProps, "searchParams">) {
           >
             <LabelArt
               assetTag={asset.assetTag ?? ""}
-              style={{ height: `${tape.printable}mm` }}
+              style={{ width: `${tape.labelWidth}mm` }}
             />
           </section>
         ))}
