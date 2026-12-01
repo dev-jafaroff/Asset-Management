@@ -45,3 +45,6 @@ next-env.d.ts
 
 # prisma
 /lib/generated/
+
+# copied from node_modules on install (scripts/copy-zxing-wasm.mjs)
+/public/vendor/

@@ -10,7 +10,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "seed:dev": "tsx prisma/seed-dev.ts",
-    "postinstall": "prisma generate",
+    "postinstall": "prisma generate && node scripts/copy-zxing-wasm.mjs",
     "snipeit:inspect": "tsx scripts/snipeit/inspect.ts",
     "snipeit:migrate": "tsx scripts/snipeit/migrate.ts",
     "intune:inspect": "tsx scripts/intune/inspect.ts"
@@ -21,6 +21,7 @@
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@tanstack/react-table": "^9.3.1",
+    "barcode-detector": "^3.2.4",
     "better-auth": "^1.7.27",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.0",
