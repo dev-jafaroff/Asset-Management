@@ -156,6 +156,13 @@ export async function listAssets(
   });
 }
 
+// One asset as a list shows it, e.g. a row added to the scan page's batch.
+export async function getAssetListItem(
+  id: number,
+): Promise<AssetListItem | null> {
+  return prisma.asset.findUnique({ where: { id }, select: assetListSelect });
+}
+
 // Everything the list has, plus what only a file needs.
 const assetExportSelect = {
   ...assetListSelect,

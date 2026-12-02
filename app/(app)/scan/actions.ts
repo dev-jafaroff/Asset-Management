@@ -1,28 +1,53 @@
 "use server";
 
-import { findLegacyAsset, findTaggedAsset } from "@/lib/assets/asset-detail";
+import {
+  findLegacyAsset,
+  findTaggedAsset,
+  type AssetRef,
+} from "@/lib/assets/asset-detail";
+import { getAssetListItem, type AssetListItem } from "@/lib/assets/queries";
 import { getCurrentUser } from "@/lib/current-user";
 import { parseScannedLabel } from "@/lib/labels/scan";
 import { scannedTextSchema } from "@/lib/schemas/asset";
 
-export type ScanResult = { assetId: number } | { error: string };
+type Failure = { error: string };
 
 // The asset a scanned label belongs to, or why there is none.
-// Anyone signed in may look an asset up.
-export async function findScannedAsset(text: unknown): Promise<ScanResult> {
-  await getCurrentUser();
+async function findLabeledAsset(text: unknown): Promise<AssetRef | Failure> {
   const parsed = scannedTextSchema.safeParse(text);
   const label = parsed.success ? parseScannedLabel(parsed.data) : null;
   if (!label) return { error: "This is not an asset label." };
 
   if (label.kind === "tag") {
-    const asset = await findTaggedAsset(label.assetTag);
-    return asset
-      ? { assetId: asset.id }
-      : { error: `No asset has the tag ${label.assetTag}.` };
+    return (
+      (await findTaggedAsset(label.assetTag)) ?? {
+        error: `No asset has the tag ${label.assetTag}.`,
+      }
+    );
   }
-  const asset = await findLegacyAsset(label.snipeId);
-  return asset
-    ? { assetId: asset.id }
-    : { error: `No asset came from Snipe-IT asset ${label.snipeId}.` };
+  return (
+    (await findLegacyAsset(label.snipeId)) ?? {
+      error: `No asset came from Snipe-IT asset ${label.snipeId}.`,
+    }
+  );
+}
+
+// Open mode: the asset to show. Anyone signed in may look an asset up.
+export async function findScannedAsset(
+  text: unknown,
+): Promise<{ assetId: number } | Failure> {
+  await getCurrentUser();
+  const asset = await findLabeledAsset(text);
+  return "error" in asset ? asset : { assetId: asset.id };
+}
+
+// Batch mode: the asset as a list row, to add to the scanned list.
+export async function findScannedListItem(
+  text: unknown,
+): Promise<{ asset: AssetListItem } | Failure> {
+  await getCurrentUser();
+  const found = await findLabeledAsset(text);
+  if ("error" in found) return found;
+  const asset = await getAssetListItem(found.id);
+  return asset ? { asset } : { error: "This asset no longer exists." };
 }
