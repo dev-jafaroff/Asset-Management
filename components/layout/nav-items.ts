@@ -18,6 +18,7 @@ import {
 } from "@/lib/assets/asset-types";
 import { STATUS_PARAM } from "@/lib/assets/status-filters";
 import type { Role } from "@/lib/current-user";
+import { SCAN_PATH } from "@/lib/labels/scan";
 import type { RememberedList } from "./use-remembered-list-urls";
 
 export type NavLinkItem = {
@@ -86,7 +87,7 @@ export const navSections: NavSection[] = [
         ],
       },
       { label: "Licenses", href: "/licenses", icon: KeyRound },
-      { label: "Scan", href: "/scan", icon: ScanLine },
+      { label: "Scan", href: SCAN_PATH, icon: ScanLine },
     ],
   },
   {

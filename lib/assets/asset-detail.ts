@@ -3,7 +3,6 @@ import { cache } from "react";
 import type { Prisma } from "@/lib/generated/prisma/client";
 import type { AssetSource, AssetType } from "@/lib/generated/prisma/enums";
 import {
-  getAssetPath,
   getAssetTypeBySlug,
   getAssetTypeConfig,
 } from "@/lib/assets/asset-types";
@@ -74,28 +73,29 @@ export async function getRouteAsset(
   return asset;
 }
 
-// The page of a migrated asset, by its Snipe-IT id (old QR labels); null
-// when no asset came with that id.
-export async function getLegacyAssetPath(
+// Enough of an asset to link to it.
+export type AssetRef = { id: number; type: AssetType };
+
+// A migrated asset, by its Snipe-IT id (old QR labels); null when no asset
+// came with that id.
+export async function findLegacyAsset(
   snipeId: number,
-): Promise<string | null> {
-  const asset = await prisma.asset.findUnique({
+): Promise<AssetRef | null> {
+  return prisma.asset.findUnique({
     where: { legacySnipeId: snipeId },
     select: { id: true, type: true },
   });
-  return asset ? getAssetPath(asset.type, asset.id) : null;
 }
 
-// The page of a labeled asset, by its tag (new QR labels); any case, as a
-// hand-typed link may differ. Null when no asset has that tag.
-export async function getTaggedAssetPath(
+// A labeled asset, by its tag (new QR labels); any case, as a hand-typed
+// link may differ. Null when no asset has that tag.
+export async function findTaggedAsset(
   assetTag: string,
-): Promise<string | null> {
-  const asset = await prisma.asset.findFirst({
+): Promise<AssetRef | null> {
+  return prisma.asset.findFirst({
     where: { assetTag: { equals: assetTag.trim(), mode: "insensitive" } },
     select: { id: true, type: true },
   });
-  return asset ? getAssetPath(asset.type, asset.id) : null;
 }
 
 // Intune's primary user, when they should perhaps hold the asset instead
@@ -108,20 +108,23 @@ export type IntuneHolderSuggestion = {
   isHeldByOther: boolean;
 };
 
-export async function getIntuneHolderSuggestion(
-  asset: AssetDetail,
-): Promise<IntuneHolderSuggestion | null> {
-  if (!asset.intunePrimaryUser || !isIntuneHolderMismatch(asset)) return null;
-  const user = await prisma.user.findFirst({
-    where: { email: asset.intunePrimaryUser, isActive: true },
-    select: { id: true, displayName: true },
-  });
-  return {
-    email: asset.intunePrimaryUser,
-    user,
-    isHeldByOther: asset.assignedTo !== null,
-  };
-}
+// Cached per request: the Assignment card and its actions both ask.
+export const getIntuneHolderSuggestion = cache(
+  async (asset: AssetDetail): Promise<IntuneHolderSuggestion | null> => {
+    if (!asset.intunePrimaryUser || !isIntuneHolderMismatch(asset)) {
+      return null;
+    }
+    const user = await prisma.user.findFirst({
+      where: { email: asset.intunePrimaryUser, isActive: true },
+      select: { id: true, displayName: true },
+    });
+    return {
+      email: asset.intunePrimaryUser,
+      user,
+      isHeldByOther: asset.assignedTo !== null,
+    };
+  },
+);
 
 export function getCheckedOutAt(asset: AssetDetail): Date | null {
   return asset.events[0]?.createdAt ?? null;
@@ -416,11 +419,14 @@ const newestFirst = [
 
 export async function listAssetHistory(
   assetId: number,
+  // Only the newest ones, e.g. on the scan page; all by default.
+  limit?: number,
 ): Promise<AssetHistoryEvent[]> {
   const events = await prisma.assetEvent.findMany({
     where: { assetId },
     select: assetEventSelect,
     orderBy: newestFirst,
+    take: limit,
   });
   return events.map((event) => ({
     ...event,

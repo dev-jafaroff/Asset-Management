@@ -55,24 +55,32 @@ const eventStyles: Record<AssetEventType, EventStyle> = {
   },
 };
 
+type HistoryCardProps = {
+  title?: string;
+  count?: number;
+  // Shown in place of the count, e.g. a link to the full history.
+  action?: ReactNode;
+  children: ReactNode;
+};
+
 // The card around a history list; the count shows once it is loaded.
 // Also used by the accessory page.
 export function HistoryCard({
   title = "History",
   count,
+  action,
   children,
-}: {
-  title?: string;
-  count?: number;
-  children: ReactNode;
-}) {
+}: HistoryCardProps) {
+  const header =
+    action ??
+    (count !== undefined && (count === 1 ? "1 event" : `${count} events`));
   return (
     <Card>
       <CardHeader>
         <CardTitle>{title}</CardTitle>
-        {count !== undefined && (
+        {header && (
           <CardAction className="text-xs text-muted-foreground">
-            {count === 1 ? "1 event" : `${count} events`}
+            {header}
           </CardAction>
         )}
       </CardHeader>
@@ -193,6 +201,8 @@ type HistoryProps<Event extends AssetHistoryEvent> = {
   // Newest first.
   events: Event[];
   subject: HistorySubject<Event>;
+  // In place of the count, when the list is cut short.
+  action?: ReactNode;
 };
 
 // A history card with its timeline of events, or a note when there are none.
@@ -200,9 +210,10 @@ export function History<Event extends AssetHistoryEvent>({
   title,
   events,
   subject,
+  action,
 }: HistoryProps<Event>) {
   return (
-    <HistoryCard title={title} count={events.length}>
+    <HistoryCard title={title} count={events.length} action={action}>
       {events.length === 0 ? (
         <p className="text-muted-foreground">No history yet.</p>
       ) : (
@@ -233,10 +244,31 @@ const assetEventSubject: HistorySubject<AssetHistoryEvent> = (event, style) =>
     </>
   );
 
-// Everything that happened to the asset, newest first (from AssetEvent).
-export async function AssetHistory({ assetId }: { assetId: number }) {
-  const events = await listAssetHistory(assetId);
-  return <History events={events} subject={assetEventSubject} />;
+type AssetHistoryProps = {
+  assetId: number;
+  // Only the newest events, e.g. on the scan page; all by default.
+  limit?: number;
+  title?: string;
+  // In place of the count, e.g. a link to the full history.
+  action?: ReactNode;
+};
+
+// What happened to the asset, newest first (from AssetEvent).
+export async function AssetHistory({
+  assetId,
+  limit,
+  title,
+  action,
+}: AssetHistoryProps) {
+  const events = await listAssetHistory(assetId, limit);
+  return (
+    <History
+      title={title}
+      events={events}
+      subject={assetEventSubject}
+      action={action}
+    />
+  );
 }
 
 export function HistoryFallback({ title }: { title?: string }) {

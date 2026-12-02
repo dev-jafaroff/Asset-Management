@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import type { NextRequest } from "next/server";
-import { getTaggedAssetPath } from "@/lib/assets/asset-detail";
+import { findTaggedAsset } from "@/lib/assets/asset-detail";
+import { getAssetPath } from "@/lib/assets/asset-types";
 
 // New QR labels hold <LABEL_BASE_URL>/a/<asset tag> (lib/labels/qr.ts): a
 // scan opens the asset's page. Signed-out people sign in first and come
@@ -10,7 +11,7 @@ export async function GET(
   ctx: RouteContext<"/a/[assetTag]">,
 ) {
   const { assetTag } = await ctx.params;
-  const path = await getTaggedAssetPath(assetTag);
-  if (!path) notFound();
-  redirect(path);
+  const asset = await findTaggedAsset(assetTag);
+  if (!asset) notFound();
+  redirect(getAssetPath(asset.type, asset.id));
 }

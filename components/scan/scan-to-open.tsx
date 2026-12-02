@@ -4,9 +4,10 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { findScannedAsset } from "@/app/(app)/scan/actions";
 import { QrScanner } from "@/components/scan/qr-scanner";
+import { getScannedAssetPath } from "@/lib/labels/scan";
 
-// Scan a label, new or from Snipe-IT, and its asset's page opens. A label
-// of no asset says so and scanning goes on.
+// Scan a label, new or from Snipe-IT, and its asset opens on the scan page
+// (ScannedAssetCard). A label of no asset says so and scanning goes on.
 export function ScanToOpen() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -20,7 +21,7 @@ export function ScanToOpen() {
         return;
       }
       setError(null);
-      router.push(result.path);
+      router.push(getScannedAssetPath(result.assetId));
     });
   }
 

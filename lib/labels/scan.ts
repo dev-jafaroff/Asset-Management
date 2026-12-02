@@ -3,6 +3,15 @@
 // (app/hardware/[id]); only the path counts, so a label works whatever the
 // domain. A bare tag, as a USB scanner or a person types it, is a tag too.
 
+// The scan page shows the camera, or with ?asset=<id> the asset just
+// scanned, so Back returns to the camera.
+export const SCAN_PATH = "/scan";
+export const SCAN_ASSET_PARAM = "asset";
+
+export function getScannedAssetPath(assetId: number): string {
+  return `${SCAN_PATH}?${new URLSearchParams({ [SCAN_ASSET_PARAM]: String(assetId) })}`;
+}
+
 export type ScannedLabel =
   { kind: "tag"; assetTag: string } | { kind: "legacy"; snipeId: number };
 
