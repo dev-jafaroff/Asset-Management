@@ -5,10 +5,7 @@ import { StatusTabs } from "@/components/assets/status-tabs";
 import { ExportButton } from "@/components/shared/export-button";
 import { ListSearch } from "@/components/shared/list-search";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  getBulkActionOptions,
-  type BulkActionOptions,
-} from "@/lib/assets/asset-form-options";
+import { getPermittedBulkActionOptions } from "@/lib/assets/asset-form-options";
 import {
   ASSET_EXPORT_PATH,
   ASSET_EXPORT_TYPE_PARAM,
@@ -25,9 +22,7 @@ import {
   STATUS_PARAM,
   toStatusParam,
 } from "@/lib/assets/status-filters";
-import { getCurrentUser } from "@/lib/current-user";
 import type { AssetType } from "@/lib/generated/prisma/enums";
-import { can } from "@/lib/permissions";
 import { buildHref, type SearchParams } from "@/lib/search-params";
 
 type AssetListProps = {
@@ -47,12 +42,8 @@ function getEmptyMessage(search: string | undefined, hasFilters: boolean) {
 
 // The lists of the bulk action dialogs, for people who may use them. A type
 // list needs the holders of its type only; "All assets" those of every type.
-async function loadBulkOptions(
-  type: AssetType | undefined,
-): Promise<BulkActionOptions | undefined> {
-  const user = await getCurrentUser();
-  if (!can(user.role, "asset:edit")) return undefined;
-  return getBulkActionOptions(
+function loadBulkOptions(type: AssetType | undefined) {
+  return getPermittedBulkActionOptions(
     type ? [getAssetTypeConfig(type).assignTo] : assignTargets,
   );
 }

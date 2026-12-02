@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { findScannedAsset } from "@/app/(app)/scan/actions";
-import { QrScanner } from "@/components/scan/qr-scanner";
+import { QrScanner, ScanStatus } from "@/components/scan/qr-scanner";
 import { getScannedAssetPath } from "@/lib/labels/scan";
 
 // Scan a label, new or from Snipe-IT, and its asset opens on the scan page
@@ -28,16 +28,11 @@ export function ScanToOpen() {
   return (
     <div className="flex w-full max-w-md flex-col gap-3">
       <QrScanner onScan={open} paused={opening} />
-      <p
-        role="status"
-        className={
-          error ? "text-sm text-destructive" : "text-sm text-muted-foreground"
-        }
-      >
+      <ScanStatus error={!opening && error !== null}>
         {opening
           ? "Opening…"
           : (error ?? "Hold an asset's QR label inside the frame.")}
-      </p>
+      </ScanStatus>
     </div>
   );
 }

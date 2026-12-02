@@ -7,9 +7,37 @@
 // scanned, so Back returns to the camera.
 export const SCAN_PATH = "/scan";
 export const SCAN_ASSET_PARAM = "asset";
+export const SCAN_MODE_PARAM = "mode";
 
 export function getScannedAssetPath(assetId: number): string {
   return `${SCAN_PATH}?${new URLSearchParams({ [SCAN_ASSET_PARAM]: String(assetId) })}`;
+}
+
+// Open shows each asset as it is scanned; Batch collects them into a list,
+// to check out, check in or print together. Open has the plain path.
+export const scanModes = [
+  {
+    slug: "open",
+    label: "One by one",
+    hint: "Each scan opens that asset, to see it or check it in or out.",
+  },
+  {
+    slug: "batch",
+    label: "Batch",
+    hint: "Each scan adds the asset to a list, to check out, check in or print them all at once.",
+  },
+] as const;
+
+export type ScanMode = (typeof scanModes)[number]["slug"];
+
+export function getScanMode(value: string | undefined): ScanMode {
+  return scanModes.find((mode) => mode.slug === value)?.slug ?? "open";
+}
+
+export function getScanModePath(mode: ScanMode): string {
+  return mode === "open"
+    ? SCAN_PATH
+    : `${SCAN_PATH}?${new URLSearchParams({ [SCAN_MODE_PARAM]: mode })}`;
 }
 
 export type ScannedLabel =

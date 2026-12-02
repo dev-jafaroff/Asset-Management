@@ -1,7 +1,13 @@
 "use client";
 
 import { CameraOff } from "lucide-react";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { createQrDetector } from "@/lib/labels/barcode-detector";
 import { cn } from "@/lib/utils";
 
@@ -142,6 +148,27 @@ export function QrScanner({
         </div>
       )}
     </div>
+  );
+}
+
+// The line under the camera: what to do, what happened, or what went wrong.
+export function ScanStatus({
+  error = false,
+  children,
+}: {
+  error?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <p
+      role="status"
+      className={cn(
+        "text-sm",
+        error ? "text-destructive" : "text-muted-foreground",
+      )}
+    >
+      {children}
+    </p>
   );
 }
 

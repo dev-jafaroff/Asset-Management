@@ -1,5 +1,7 @@
 import type { AssignTarget } from "@/lib/assets/asset-types";
 import { formatModelName } from "@/lib/assets/format";
+import { getCurrentUser } from "@/lib/current-user";
+import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 
 // One choice in a form list. The description is shown under the label and
@@ -158,6 +160,16 @@ export async function getBulkActionOptions(
       assignTargets.map((target, index) => [target, holderLists[index]]),
     ),
   };
+}
+
+// The same lists for people who may use them, e.g. above an asset list or
+// the scan page's batch; undefined for the rest, who get no bulk actions.
+export async function getPermittedBulkActionOptions(
+  assignTargets: readonly AssignTarget[],
+): Promise<BulkActionOptions | undefined> {
+  const user = await getCurrentUser();
+  if (!can(user.role, "asset:edit")) return undefined;
+  return getBulkActionOptions(assignTargets);
 }
 
 // Statuses an asset can get when it comes back, "In storage" first chosen.
