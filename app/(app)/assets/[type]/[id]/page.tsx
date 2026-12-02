@@ -1,9 +1,7 @@
 import {
-  Building2,
   CloudOff,
   ExternalLink,
   LockKeyhole,
-  MapPin,
   Pencil,
   Printer,
   TriangleAlert,
@@ -15,25 +13,18 @@ import {
   AssetHistory,
   HistoryFallback,
 } from "@/components/assets/asset-history";
-import {
-  submitCheckin,
-  submitCheckout,
-} from "@/app/(app)/assets/[type]/[id]/actions";
-import { AssetTypeIcon, SourceIcon } from "@/components/assets/asset-icons";
+import { SourceIcon } from "@/components/assets/asset-icons";
 import { AssetLabel } from "@/components/assets/asset-label";
+import { AssignmentCard } from "@/components/assets/assignment-card";
 import { IntuneCheckInButton } from "@/components/assets/intune-check-in-button";
 import { IntuneSyncTitle } from "@/components/assets/intune-sync-title";
 import { AssetNotesCard } from "@/components/assets/asset-notes-card";
-import { CheckinDialog } from "@/components/assets/checkin-dialog";
-import { CheckoutDialog } from "@/components/assets/checkout-dialog";
 import { StatusBadge } from "@/components/assets/status-badge";
 import { PageHeader } from "@/components/layout/page-header";
 import { CopyButton } from "@/components/shared/copy-button";
 import { DateTime } from "@/components/shared/date-time";
 import { DetailList } from "@/components/shared/detail-list";
-import { IconTile } from "@/components/shared/icon-tile";
 import { RequirePermission } from "@/components/shared/require-permission";
-import { UserAvatar } from "@/components/shared/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -47,11 +38,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   buildDetailSections,
   isNotInIntune,
-  getCheckedOutAt,
-  getIntuneHolderSuggestion,
   getRouteAsset,
   type AssetDetail,
-  type IntuneHolderSuggestion,
   type DetailField,
   type DetailSection,
 } from "@/lib/assets/asset-detail";
@@ -61,20 +49,13 @@ import {
   getAssetTypeConfig,
   getAssetTypePath,
   getEditAssetPath,
-  type AssignTarget,
 } from "@/lib/assets/asset-types";
 import {
   canRequestIntuneCheckIn,
-  formatModelName,
   getAssetDisplayName,
   getAssetDisplayStatus,
-  getAssetHolder,
-  getCheckoutBlocker,
+  getAssetSubtitle,
 } from "@/lib/assets/format";
-import {
-  getCheckinOptions,
-  getHolderOptions,
-} from "@/lib/assets/asset-form-options";
 import { getCurrentUser } from "@/lib/current-user";
 import { getLabelPrintPath } from "@/lib/labels/tapes";
 import { can } from "@/lib/permissions";
@@ -150,23 +131,15 @@ function AssetPageFallback() {
 
 async function AssetPageContent({ params }: Pick<AssetPageProps, "params">) {
   const asset = await loadAsset(params);
-  const [user, suggestion] = await Promise.all([
-    getCurrentUser(),
-    getIntuneHolderSuggestion(asset),
-  ]);
+  const user = await getCurrentUser();
   const config = getAssetTypeConfig(asset.type);
   const title = getAssetDisplayName(asset);
-
-  // e.g. "Dell Latitude 5440 · WS-00007"; whatever is already the title is left out.
-  const description = [formatModelName(asset.model), asset.name]
-    .filter((part) => part && part !== title)
-    .join(" · ");
 
   return (
     <>
       <PageHeader
         title={title}
-        description={description || undefined}
+        description={getAssetSubtitle(asset) || undefined}
         breadcrumbs={[
           { label: "Assets", href: ASSETS_PATH },
           { label: config.label, href: getAssetTypePath(config.slug) },
@@ -212,7 +185,7 @@ async function AssetPageContent({ params }: Pick<AssetPageProps, "params">) {
       <AssetDetailGrid
         main={
           <>
-            <AssignmentCard asset={asset} suggestion={suggestion} />
+            <AssignmentCard asset={asset} />
             <div className="grid items-start gap-4 lg:grid-cols-2">
               {buildDetailSections(asset).map((section) => (
                 <DetailCard
@@ -259,165 +232,6 @@ function LabelCard({ assetTag }: { assetTag: string }) {
       </CardHeader>
       <CardContent className="flex justify-center">
         <AssetLabel assetTag={assetTag} />
-      </CardContent>
-    </Card>
-  );
-}
-
-// ─── Assignment ──────────────────────────────────────────────────────────────
-
-// People get their initials; companies and locations an icon.
-const holderAvatars: Record<AssignTarget, (holder: string) => ReactNode> = {
-  user: (holder) => <UserAvatar name={holder} />,
-  company: () => <IconTile icon={Building2} size="md" />,
-  location: () => <IconTile icon={MapPin} size="md" />,
-};
-
-// The person's email opens a new mail.
-function UserHolderDetails({ user }: { user: AssetDetail["assignedTo"] }) {
-  if (!user) return null;
-  const role = [user.department, user.jobTitle].filter(Boolean).join(" · ");
-  return (
-    <>
-      {role}
-      {role && user.email && " · "}
-      {user.email && (
-        <a
-          href={`mailto:${user.email}`}
-          className="hover:text-primary hover:underline"
-        >
-          {user.email}
-        </a>
-      )}
-    </>
-  );
-}
-
-// Second line under the holder: who the person is, or what kind of holder it is.
-const holderDetails: Record<AssignTarget, (asset: AssetDetail) => ReactNode> = {
-  user: ({ assignedTo }) => <UserHolderDetails user={assignedTo} />,
-  company: () => "Company",
-  location: () => "Location",
-};
-
-// Check out when the asset is free, check in when it is handed out.
-// The lists are only loaded for people who may use them.
-type AssignmentProps = {
-  asset: AssetDetail;
-  // Intune's primary user, when it is not who holds the asset.
-  suggestion: IntuneHolderSuggestion | null;
-};
-
-async function AssignmentActions({ asset, suggestion }: AssignmentProps) {
-  const { assignTo } = getAssetTypeConfig(asset.type);
-  const holder = getAssetHolder(asset);
-  const assetName = getAssetDisplayName(asset);
-
-  if (holder) {
-    const { statuses, defaultStatusId } = await getCheckinOptions();
-    return (
-      <CheckinDialog
-        title={`Check in ${assetName}`}
-        description={`Take it back from ${holder}.`}
-        statuses={statuses}
-        defaultStatusId={defaultStatusId}
-        onSubmit={submitCheckin.bind(null, asset.id)}
-      />
-    );
-  }
-  if (getCheckoutBlocker(asset)) return null;
-  return (
-    <CheckoutDialog
-      title={`Check out ${assetName}`}
-      description={`Choose the ${assignTo} it goes to.`}
-      assignTo={assignTo}
-      holders={await getHolderOptions(assignTo)}
-      // Intune's primary user, ready to confirm.
-      defaultHolderId={suggestion?.user?.id}
-      onSubmit={submitCheckout.bind(null, asset.id)}
-    />
-  );
-}
-
-// Who Intune says uses the device, when that is not its holder here. The
-// holder is changed by hand: checkout preselects them when it is free.
-function IntuneHolderHint({
-  suggestion,
-}: {
-  suggestion: IntuneHolderSuggestion;
-}) {
-  const name = suggestion.user?.displayName ?? suggestion.email;
-  const advice = suggestion.isHeldByOther
-    ? "Check it in and out to change the holder."
-    : suggestion.user
-      ? "Check out suggests them."
-      : null;
-
-  return (
-    <p className="mt-4 flex items-start gap-2 border-t pt-3 text-xs text-muted-foreground">
-      <SourceIcon
-        source="INTUNE"
-        className="mt-px size-3.5 shrink-0 text-primary"
-      />
-      <span>
-        Intune&apos;s primary user is{" "}
-        <span className="font-medium text-foreground">{name}</span>
-        {!suggestion.user && " (not among the employees)"}
-        {suggestion.isHeldByOther ? ", not the holder." : "."}
-        {advice && ` ${advice}`}
-      </span>
-    </p>
-  );
-}
-
-function AssignmentCard({ asset, suggestion }: AssignmentProps) {
-  const { assignTo } = getAssetTypeConfig(asset.type);
-  const holder = getAssetHolder(asset);
-  const checkedOutAt = getCheckedOutAt(asset);
-  // e.g. "In repair assets cannot be checked out."
-  const blocker = holder ? null : getCheckoutBlocker(asset);
-
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Assignment</CardTitle>
-        <CardAction>
-          <RequirePermission permission="asset:edit">
-            <AssignmentActions asset={asset} suggestion={suggestion} />
-          </RequirePermission>
-        </CardAction>
-      </CardHeader>
-      <CardContent>
-        {holder ? (
-          <div className="flex flex-wrap items-center gap-3">
-            {holderAvatars[assignTo](holder)}
-            <div className="min-w-0 flex-1">
-              <p className="font-medium">{holder}</p>
-              <p className="text-xs text-muted-foreground">
-                {holderDetails[assignTo](asset)}
-              </p>
-            </div>
-            {checkedOutAt && (
-              <p className="text-right text-xs text-muted-foreground">
-                Checked out
-                <br />
-                <DateTime
-                  date={checkedOutAt}
-                  className="font-medium text-foreground"
-                />
-              </p>
-            )}
-          </div>
-        ) : (
-          <div className="flex items-center gap-3">
-            <AssetTypeIcon type={asset.type} size="md" />
-            <div className="text-muted-foreground">
-              <p>Not assigned to a {assignTo}.</p>
-              {blocker && <p className="text-xs">{blocker}</p>}
-            </div>
-          </div>
-        )}
-        {suggestion && <IntuneHolderHint suggestion={suggestion} />}
       </CardContent>
     </Card>
   );

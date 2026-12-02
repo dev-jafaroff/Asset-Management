@@ -215,7 +215,7 @@ not elevated. Port 3000 is free and `npm run dev` serves on http://localhost:300
 - [x] Label printing page (`/assets/labels`), opened from "Print label" next to Edit on the asset page and "Print labels" in the list selection bar (a new tab; assets without a tag are skipped): one label per page, printed from the browser with the Brother P-touch driver, which cuts after each. Tapes in `lib/labels/tapes.ts`: 24 mm (PT-P710BT, tested) and 36 mm (PT-P910BT, not yet printed on). Driver settings on each PC: paper size and Length of the tape (0.94" / 1.4"), Portrait; the page names them. The tag is set in Roboto Condensed; a label is sized by its width across the tape. P-touch Editor export left out: the browser prints on both printers
 - [ ] Print on the PT-P910BT with 36 mm tape: read its driver's sizes, check the label's width and the half cut
 - [x] Camera scan page (`/scan`, both legacy and new format): the back camera reads QR codes with `barcode-detector` (ZXing in WebAssembly, the same in every browser; its `.wasm` is copied to `public/vendor/` on install, not loaded from a CDN). Only the label's path counts (`/a/<tag>`, `/hardware/<id>`), so any domain works; a label of no asset says so and scanning goes on. Needs https (or localhost)
-- [ ] Quick checkin / checkout after scanning
+- [x] Quick checkin / checkout after scanning: a scan opens the asset on the scan page (`/scan?asset=<id>`, Back returns to the camera) with its status, the asset page's Assignment card (same dialogs and actions) and its latest history; "Scan next" goes back to the camera
 - [ ] Scan modes (Open / Check out / Check in) for scanning many items in a row, with a per-session scan log
 - [ ] Desktop scan: webcam, USB scanner or typed tag
 

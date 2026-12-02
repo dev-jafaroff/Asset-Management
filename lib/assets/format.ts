@@ -33,6 +33,15 @@ export function getAssetDisplayName(asset: AssetIdentity): string {
   );
 }
 
+// The line under the asset's name, e.g. "Dell Latitude 5440 · WS-00007";
+// whatever is already the name is left out. Empty when nothing is left.
+export function getAssetSubtitle(asset: AssetIdentity): string {
+  const title = getAssetDisplayName(asset);
+  return [formatModelName(asset.model), asset.name]
+    .filter((part) => part && part !== title)
+    .join(" · ");
+}
+
 export function formatModelName(model: AssetModelName | null): string | null {
   if (!model) return null;
   return [model.manufacturer, model.name].filter(Boolean).join(" ");
