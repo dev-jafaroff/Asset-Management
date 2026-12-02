@@ -1,5 +1,6 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import {
   recordAssetCheckout,
@@ -78,5 +79,8 @@ export async function createAsset(
     throw error;
   }
 
+  // Also reload what the layout shows, e.g. the sidebar's status counts:
+  // a redirect alone keeps the layout the browser already has.
+  refresh();
   redirect(getAssetPath(assetType.data, assetId));
 }

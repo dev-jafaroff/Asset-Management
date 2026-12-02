@@ -34,7 +34,7 @@ The whole project is written in TypeScript as a single Next.js application: fron
 | ORM            | Prisma                                            | Typed queries, migrations                                         |
 | Auth           | Better Auth + Microsoft Entra ID provider         | SSO, app roles, stateless encrypted-cookie session                |
 | Intune         | Microsoft Graph API (client credentials)          | Background sync without a signed-in user                          |
-| QR             | `qrcode` (generate), `html5-qrcode` (scan)        | Lightweight and runs in the browser                               |
+| QR             | `qrcode` (generate), `barcode-detector` (scan)    | Lightweight and runs in the browser                               |
 | Repo and CI/CD | GitHub + GitHub Actions                           | Simple setup, direct deploy to Azure                              |
 | Hosting        | Azure App Service + Azure Database for PostgreSQL | Same ecosystem as Entra                                           |
 | Secrets        | Azure Key Vault                                   | Client secrets are not stored in code                             |
@@ -214,7 +214,7 @@ not elevated. Port 3000 is free and `npm run dev` serves on http://localhost:300
 - [x] QR for labeled assets (`/a/[assetTag]`, any case): the code holds `<LABEL_BASE_URL>/a/<tag>` (`https://inventory.myit.az`, `lib/labels/qr.ts`), drawn as SVG; the asset page shows the label as printed and its link. Every device gets a new label with the same tag, so old Snipe-IT labels (`/hardware/[id]`) can be retired
 - [x] Label printing page (`/assets/labels`), opened from "Print label" next to Edit on the asset page and "Print labels" in the list selection bar (a new tab; assets without a tag are skipped): one label per page, printed from the browser with the Brother P-touch driver, which cuts after each. Tapes in `lib/labels/tapes.ts`: 24 mm (PT-P710BT, tested) and 36 mm (PT-P910BT, not yet printed on). Driver settings on each PC: paper size and Length of the tape (0.94" / 1.4"), Portrait; the page names them. The tag is set in Roboto Condensed; a label is sized by its width across the tape. P-touch Editor export left out: the browser prints on both printers
 - [ ] Print on the PT-P910BT with 36 mm tape: read its driver's sizes, check the label's width and the half cut
-- [ ] Camera scan page (both legacy and new format)
+- [x] Camera scan page (`/scan`, both legacy and new format): the back camera reads QR codes with `barcode-detector` (ZXing in WebAssembly, the same in every browser; its `.wasm` is copied to `public/vendor/` on install, not loaded from a CDN). Only the label's path counts (`/a/<tag>`, `/hardware/<id>`), so any domain works; a label of no asset says so and scanning goes on. Needs https (or localhost)
 - [ ] Quick checkin / checkout after scanning
 - [ ] Scan modes (Open / Check out / Check in) for scanning many items in a row, with a per-session scan log
 - [ ] Desktop scan: webcam, USB scanner or typed tag

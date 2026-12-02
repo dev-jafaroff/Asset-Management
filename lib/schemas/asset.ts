@@ -11,6 +11,9 @@ export const ASSET_NOTES_MAX_LENGTH = 2000;
 
 export const assetIdSchema = z.number().int().positive();
 
+// What a scan read: a QR label's link, or later a tag typed in.
+export const scannedTextSchema = z.string().trim().min(1).max(2048);
+
 export const assetTypeSchema = z.enum(AssetType);
 
 // Notes as typed in the form: trimmed, and empty clears them (stored as null).
