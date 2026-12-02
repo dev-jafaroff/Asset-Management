@@ -163,6 +163,9 @@ export async function updateAsset(
     throw error;
   }
 
+  // Also reload what the layout shows, e.g. the sidebar's status counts:
+  // a redirect alone keeps the layout the browser already has.
+  refresh();
   redirect(getAssetPath(asset.type, id.data));
 }
 
