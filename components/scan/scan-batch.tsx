@@ -8,6 +8,7 @@ import { AssetTypeIcon } from "@/components/assets/asset-icons";
 import { BulkActionBar } from "@/components/assets/bulk-action-bar";
 import { StatusBadge } from "@/components/assets/status-badge";
 import { QrScanner, ScanStatus } from "@/components/scan/qr-scanner";
+import { ScanInput } from "@/components/scan/scan-input";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -58,7 +59,15 @@ export function ScanBatch({ options }: ScanBatchProps) {
         text: isListed ? `${name} is already on the list.` : `Added ${name}.`,
         error: false,
       });
-      if (!isListed) setAssets((current) => [asset, ...current]);
+      // A USB scanner can send the next label before this one is back, so
+      // the list is checked again as it is updated.
+      if (!isListed) {
+        setAssets((current) =>
+          current.some((listed) => listed.id === asset.id)
+            ? current
+            : [asset, ...current],
+        );
+      }
     });
   }
 
@@ -75,6 +84,7 @@ export function ScanBatch({ options }: ScanBatchProps) {
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]">
       <div className="flex flex-col gap-3">
         <QrScanner onScan={add} paused={adding} />
+        <ScanInput onScan={add} />
         <ScanStatus error={!adding && message?.error === true}>
           {adding
             ? "Adding…"

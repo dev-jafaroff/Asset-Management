@@ -217,7 +217,7 @@ not elevated. Port 3000 is free and `npm run dev` serves on http://localhost:300
 - [x] Camera scan page (`/scan`, both legacy and new format): the back camera reads QR codes with `barcode-detector` (ZXing in WebAssembly, the same in every browser; its `.wasm` is copied to `public/vendor/` on install, not loaded from a CDN). Only the label's path counts (`/a/<tag>`, `/hardware/<id>`), so any domain works; a label of no asset says so and scanning goes on. Needs https (or localhost)
 - [x] Quick checkin / checkout after scanning: a scan opens the asset on the scan page (`/scan?asset=<id>`, Back returns to the camera) with its status, the asset page's Assignment card (same dialogs and actions) and its latest history; "Scan next" goes back to the camera
 - [x] Scan modes: "One by one" opens each asset; "Batch" (`/scan?mode=batch`) collects scanned assets into a list (a repeat is not added twice, a wrong one can be removed), then checks them out, checks them in, changes their status, prints their labels or exports them at once with the asset list's bulk actions. The list lives on the page only
-- [ ] Desktop scan: webcam, USB scanner or typed tag
+- [x] Desktop scan: webcam, USB scanner or typed tag. A field under the camera, in both modes, takes a typed tag or what a USB scanner (a keyboard) types, on Enter; it is focused on devices with a mouse, not on touch screens
 
 **Acceptance criterion:** both legacy and new labels can be scanned with a phone and checked out.
 
