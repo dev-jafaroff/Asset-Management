@@ -1,3 +1,4 @@
+import { ListChecks, ScanLine, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -63,28 +64,41 @@ async function ScanContent({
   );
 }
 
-// Switching mode replaces the page entry, so Back leaves the scan page.
+const modeIcons: Record<ScanMode, LucideIcon> = {
+  open: ScanLine,
+  batch: ListChecks,
+};
+
+// Which mode is on, with what a scan does in it. Switching replaces the
+// page entry, so Back leaves the scan page.
 function ScanModeSwitch({ active }: { active: ScanMode }) {
+  const activeMode = scanModes.find((mode) => mode.slug === active);
   return (
-    <nav
-      aria-label="Scan mode"
-      className="inline-flex w-fit gap-1 rounded-lg bg-muted p-1"
-    >
-      {scanModes.map((mode) => (
-        <Link
-          key={mode.slug}
-          href={getScanModePath(mode.slug)}
-          replace
-          aria-current={mode.slug === active ? "page" : undefined}
-          className={cn(
-            "rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground",
-            mode.slug === active &&
-              "bg-background font-medium text-foreground shadow-sm",
-          )}
-        >
-          {mode.label}
-        </Link>
-      ))}
-    </nav>
+    <div className="flex w-full max-w-md flex-col gap-2">
+      <nav aria-label="Scan mode" className="grid grid-cols-2 gap-2">
+        {scanModes.map((mode) => {
+          const Icon = modeIcons[mode.slug];
+          const isActive = mode.slug === active;
+          return (
+            <Link
+              key={mode.slug}
+              href={getScanModePath(mode.slug)}
+              replace
+              aria-current={isActive ? "page" : undefined}
+              className={cn(
+                "flex items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-sm font-medium transition-colors",
+                isActive
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "bg-background text-muted-foreground hover:bg-muted hover:text-foreground",
+              )}
+            >
+              <Icon aria-hidden className="size-4" />
+              {mode.label}
+            </Link>
+          );
+        })}
+      </nav>
+      <p className="text-sm text-muted-foreground">{activeMode?.hint}</p>
+    </div>
   );
 }
