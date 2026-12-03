@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 
-// Public liveness/readiness probe (also used by the App Service health check).
+// Public liveness/readiness probe, also the Docker image's health check.
 export async function GET() {
   // Always evaluate at request time; never prerender a health check.
   await connection();

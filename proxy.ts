@@ -1,12 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { LOGIN_PATH, RETURN_TO_PARAM } from "@/lib/auth/entra";
-import { auth } from "@/lib/auth/server";
+import { getAuth } from "@/lib/auth/server";
 
 // Nothing in the app is served without a valid session. The session is read
 // from its encrypted cookie, so this costs no database query. Pages and
 // Server Actions still ask getCurrentUser() for the person and their role.
 export async function proxy(request: NextRequest) {
-  const session = await auth.api.getSession({ headers: request.headers });
+  const session = await getAuth().api.getSession({ headers: request.headers });
   if (session) return NextResponse.next();
 
   if (request.nextUrl.pathname.startsWith("/api/")) {

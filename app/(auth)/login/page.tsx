@@ -18,7 +18,7 @@ import {
   getSignInErrorMessage,
   RETURN_TO_PARAM,
 } from "@/lib/auth/entra";
-import { auth } from "@/lib/auth/server";
+import { getAuth } from "@/lib/auth/server";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -53,7 +53,7 @@ async function SignIn({
   const { error, [RETURN_TO_PARAM]: next } = await searchParams;
   const returnPath = getReturnPath(next);
 
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await getAuth().api.getSession({ headers: await headers() });
   if (session && getRoleFromClaims([session.user.role])) redirect(returnPath);
 
   const message = getSignInErrorMessage(
