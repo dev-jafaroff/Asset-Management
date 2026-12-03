@@ -55,7 +55,7 @@ The sync job and the migration script write their results directly to PostgreSQL
 - **Legacy QR:** the `/hardware/[id]` route finds the asset by `legacySnipeId` and redirects to the new page; the old domain is kept or redirected.
 - **New QR:** `/a/[assetTag]` — a system-independent, immutable format.
 - **Users:** all employees are synced from Entra ID via Graph (not SCIM), so items can be assigned before a person ever signs in; the app role only matters for people who sign in. "Employee" means a member of one Entra group per tenant (`USER_SYNC_GROUPS`), because some licensed accounts are not people. Waverity staff are guests in the EIG group, so sign-in finds their row by email. Leaving the group, being disabled or deleted (OAS offboarding) makes a person inactive; their items and history stay.
-- **Scheduled jobs:** plain `POST /api/cron/*` endpoints guarded by `CRON_SECRET`, so any scheduler can call them (the host is not decided yet).
+- **Scheduled jobs:** plain `POST /api/cron/*` endpoints guarded by `CRON_SECRET`, so any scheduler can call them; on the server, the scheduler container of `compose.prod.yaml` does.
 - **Icons:** `lucide-react` (only imported icons are bundled). One registry decides which icon an item type uses (`components/assets/asset-icons.tsx`); tables, sidebar, dashboard and scan read from it. Icons lucide lacks are added there with `createLucideIcon`, so they work the same way. Accessory categories get an icon key when the accessories pages are built.
 
 ### Item types
@@ -199,13 +199,13 @@ not elevated. Port 3000 is free and `npm run dev` serves on http://localhost:300
 - [x] Field ownership: name, OS, OS version and check-in from Intune (locked in the form for any asset linked to Intune, whatever its source); business fields manual
 - [x] Show the Intune user as an assignment suggestion: a hint on the asset page (checkout preselects them when the asset is free) and "Holder differs from Intune" on the dashboard; the holder is never changed automatically
 - [x] "Sync from Intune" on the Azure sync page and `POST /api/cron/intune-sync`
-- [ ] Schedule the Intune sync (hourly): the scheduler container of the server's compose file (Phase 6)
+- [x] Schedule the Intune sync (hourly): the scheduler container of `compose.prod.yaml`
 - [x] Sync one device from its detail page: clicking the Intune card's title pulls that device from Graph; the cloud's outline cycles through colors while it runs. A PC not linked to Intune yet is marked "Not in Intune"; a Snipe-IT import shows only in the history
 - [x] Keep the last sync problem per asset (`intuneSyncProblem`, e.g. the device named after its tag has another serial) until a sync finds it fine; shown in the Intune card (also for an asset it could not link, to sync it again once fixed) and under "Intune sync problems" on the dashboard
 - [x] "Request check-in" in the Intune card (Graph `syncDevice` with `DeviceManagementManagedDevices.PrivilegedOperations.All`, granted in both tenants), sent to the tenant the device is enrolled in (`intuneTenantId`, kept by the sync) and noted in the asset's history
 - [x] Sync log page (`SyncRun`): the Azure sync page (`/admin/sync`) runs each sync and lists recent runs; each sync is one entry in `lib/sync/sync-jobs.ts`
 - [x] User sync from Entra ID (`User.Read.All` + `GroupMember.Read.All` Application permissions): members of the employees group; name, email, department, job title; "Sync from Entra" on the Azure sync page and `POST /api/cron/user-sync`
-- [ ] Schedule the user sync (daily): the same scheduler
+- [x] Schedule the user sync (daily, 06:00): the same scheduler
 
 **Acceptance criterion:** running sync twice in a row creates no duplicates and manual changes are not lost.
 
@@ -226,7 +226,7 @@ not elevated. Port 3000 is free and `npm run dev` serves on http://localhost:300
 Production runs on a company Linux server reachable from the internet, with Docker Compose.
 
 - [x] Docker image (`Dockerfile`): the app from Next.js' standalone output, run as an unprivileged user, with a health check on `/api/health`; a `tools` target holds the full source for one-off commands (migrations, seed, Snipe-IT migration). No settings in the image: they are read when the app runs, so one image works anywhere (the auth instance is created on first use)
-- [ ] Server compose file: app, PostgreSQL (not exposed), Caddy (HTTPS from Let's Encrypt), scheduler for the syncs, nightly database backup; an example environment file
+- [x] Server compose file (`compose.prod.yaml`): app, PostgreSQL (not exposed), Caddy (`Caddyfile`, HTTPS from Let's Encrypt), pending migrations applied before the app starts, and a scheduler (crontab in the compose file, Baku time) for the hourly Intune sync, the daily user sync and a nightly `pg_dump` into `./backups` (kept 14 days). Settings from `.env`, as in `.env.production.example`
 - [ ] GitHub Actions: lint, typecheck and build on every PR; on `main`, push the images to GitHub Container Registry. The server pulls them (`docker compose pull && docker compose up -d`), so nothing reaches into it
 - [ ] `docs/DEPLOY.md`: server setup (Docker, DNS, ports 80/443, environment file), updates, migrations, backup and restore; try it on a test domain first
 - [ ] Add the production redirect URI to Entra

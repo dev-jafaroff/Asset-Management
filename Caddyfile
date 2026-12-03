@@ -1,0 +1,9 @@
+# HTTPS in front of the app (compose.prod.yaml). Caddy gets and renews the
+# certificate from Let's Encrypt by itself: the domain's DNS must point at
+# the server, with ports 80 and 443 open to the internet.
+
+{$AMS_DOMAIN} {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy app:3000
+}
