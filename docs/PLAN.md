@@ -22,27 +22,27 @@ Replace Snipe-IT with a simple, compact internal system tailored to the company'
 
 ## Technology stack
 
-The whole project is written in TypeScript as a single Next.js application: frontend and API in one place, everything on Azure.
+The whole project is written in TypeScript as a single Next.js application: frontend and API in one place, run in Docker on the company's own Linux server.
 
-| Area           | Choice                                            | Reason                                                            |
-| -------------- | ------------------------------------------------- | ----------------------------------------------------------------- |
-| Framework      | Next.js (App Router) + TypeScript                 | Existing React knowledge applies directly, no separate API server |
-| UI             | Tailwind CSS + shadcn/ui                          | Fast, clean, fully controlled components                          |
-| Tables         | TanStack Table                                    | Sorting, filtering, pagination out of the box                     |
-| Forms          | React Hook Form + Zod                             | Same schema validates both the form and the API                   |
-| Database       | PostgreSQL                                        | Ideal for relational data, managed service available on Azure     |
-| ORM            | Prisma                                            | Typed queries, migrations                                         |
-| Auth           | Better Auth + Microsoft Entra ID provider         | SSO, app roles, stateless encrypted-cookie session                |
-| Intune         | Microsoft Graph API (client credentials)          | Background sync without a signed-in user                          |
-| QR             | `qrcode` (generate), `barcode-detector` (scan)    | Lightweight and runs in the browser                               |
-| Repo and CI/CD | GitHub + GitHub Actions                           | Simple setup, direct deploy to Azure                              |
-| Hosting        | Azure App Service + Azure Database for PostgreSQL | Same ecosystem as Entra                                           |
-| Secrets        | Azure Key Vault                                   | Client secrets are not stored in code                             |
-| Local env      | Docker (PostgreSQL)                               | Same environment for the whole team                               |
+| Area           | Choice                                         | Reason                                                            |
+| -------------- | ---------------------------------------------- | ----------------------------------------------------------------- |
+| Framework      | Next.js (App Router) + TypeScript              | Existing React knowledge applies directly, no separate API server |
+| UI             | Tailwind CSS + shadcn/ui                       | Fast, clean, fully controlled components                          |
+| Tables         | TanStack Table                                 | Sorting, filtering, pagination out of the box                     |
+| Forms          | React Hook Form + Zod                          | Same schema validates both the form and the API                   |
+| Database       | PostgreSQL                                     | Ideal for relational data, runs next to the app in Docker         |
+| ORM            | Prisma                                         | Typed queries, migrations                                         |
+| Auth           | Better Auth + Microsoft Entra ID provider      | SSO, app roles, stateless encrypted-cookie session                |
+| Intune         | Microsoft Graph API (client credentials)       | Background sync without a signed-in user                          |
+| QR             | `qrcode` (generate), `barcode-detector` (scan) | Lightweight and runs in the browser                               |
+| Repo and CI/CD | GitHub + GitHub Actions                        | Checks every PR; builds the Docker image                          |
+| Hosting        | Docker Compose on a company Linux server       | Own hardware; Caddy gets the HTTPS certificate automatically      |
+| Secrets        | Environment file on the server                 | Client secrets are not stored in code or in the image             |
+| Local env      | Docker (PostgreSQL)                            | Same environment for the whole team                               |
 
 ## Architecture and key decisions
 
-All logic runs in one Next.js application; the only external pieces are Entra ID, Graph, PostgreSQL, Key Vault and, for migration, Snipe-IT.
+All logic runs in one Next.js application; the only external pieces are Entra ID, Graph, PostgreSQL and, for migration, Snipe-IT.
 
 [embedded content: System architecture · 1 application, 5 external services]
 
@@ -126,11 +126,11 @@ The project is split into 7 phases; each task is one Claude Code session and one
 
 ### Phase 0 — Setup
 
-- [ ] Scan one QR label and record its format
-- [ ] Create the repo on GitHub, set up branch rules (`main` protected, merge via PR)
+- [x] Scan one QR label and record its format
+- [x] Create the repo on GitHub, set up branch rules (`main` protected, merge via PR)
 - [x] Next.js + TypeScript + Tailwind + shadcn/ui project
 - [x] Local PostgreSQL via `docker-compose.yml`
-- [ ] Install Prisma, first empty migration (Prisma installed, migration not created yet)
+- [x] Install Prisma, first migration
 - [x] ESLint, Prettier, `.env.example`
 - [x] Add `CLAUDE.md` and `docs/PLAN.md` to the repo
 
@@ -199,13 +199,13 @@ not elevated. Port 3000 is free and `npm run dev` serves on http://localhost:300
 - [x] Field ownership: name, OS, OS version and check-in from Intune (locked in the form for any asset linked to Intune, whatever its source); business fields manual
 - [x] Show the Intune user as an assignment suggestion: a hint on the asset page (checkout preselects them when the asset is free) and "Holder differs from Intune" on the dashboard; the holder is never changed automatically
 - [x] "Sync from Intune" on the Azure sync page and `POST /api/cron/intune-sync`
-- [ ] Schedule the Intune sync (hourly) on the chosen host
+- [ ] Schedule the Intune sync (hourly): the scheduler container of the server's compose file (Phase 6)
 - [x] Sync one device from its detail page: clicking the Intune card's title pulls that device from Graph; the cloud's outline cycles through colors while it runs. A PC not linked to Intune yet is marked "Not in Intune"; a Snipe-IT import shows only in the history
 - [x] Keep the last sync problem per asset (`intuneSyncProblem`, e.g. the device named after its tag has another serial) until a sync finds it fine; shown in the Intune card (also for an asset it could not link, to sync it again once fixed) and under "Intune sync problems" on the dashboard
 - [x] "Request check-in" in the Intune card (Graph `syncDevice` with `DeviceManagementManagedDevices.PrivilegedOperations.All`, granted in both tenants), sent to the tenant the device is enrolled in (`intuneTenantId`, kept by the sync) and noted in the asset's history
 - [x] Sync log page (`SyncRun`): the Azure sync page (`/admin/sync`) runs each sync and lists recent runs; each sync is one entry in `lib/sync/sync-jobs.ts`
 - [x] User sync from Entra ID (`User.Read.All` + `GroupMember.Read.All` Application permissions): members of the employees group; name, email, department, job title; "Sync from Entra" on the Azure sync page and `POST /api/cron/user-sync`
-- [ ] Schedule the user sync (daily) on the chosen host
+- [ ] Schedule the user sync (daily): the same scheduler
 
 **Acceptance criterion:** running sync twice in a row creates no duplicates and manual changes are not lost.
 
@@ -223,9 +223,12 @@ not elevated. Port 3000 is free and `npm run dev` serves on http://localhost:300
 
 ### Phase 6 — Deploy
 
-- [ ] Azure Database for PostgreSQL and App Service
-- [ ] Connect Key Vault via the App Service Managed Identity
-- [ ] GitHub Actions: lint, build, migration, deploy
+Production runs on a company Linux server reachable from the internet, with Docker Compose.
+
+- [x] Docker image (`Dockerfile`): the app from Next.js' standalone output, run as an unprivileged user, with a health check on `/api/health`; a `tools` target holds the full source for one-off commands (migrations, seed, Snipe-IT migration). No settings in the image: they are read when the app runs, so one image works anywhere (the auth instance is created on first use)
+- [ ] Server compose file: app, PostgreSQL (not exposed), Caddy (HTTPS from Let's Encrypt), scheduler for the syncs, nightly database backup; an example environment file
+- [ ] GitHub Actions: lint, typecheck and build on every PR; on `main`, push the images to GitHub Container Registry. The server pulls them (`docker compose pull && docker compose up -d`), so nothing reaches into it
+- [ ] `docs/DEPLOY.md`: server setup (Docker, DNS, ports 80/443, environment file), updates, migrations, backup and restore; try it on a test domain first
 - [ ] Add the production redirect URI to Entra
 - [ ] Final migration, redirect the old domain to the new system
 - [ ] Keep Snipe-IT read-only for a while, then shut it down
@@ -251,13 +254,13 @@ The project context for Claude Code lives in `CLAUDE.md` at the repo root; Claud
 
 The biggest risk is legacy QR labels no longer working; this is verified in Phase 0.
 
-| Risk                                                          | Impact                      | Mitigation                                                                           |
-| ------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------ |
-| QR has a different format than expected                       | Labels must be reprinted    | Scan a label first; build the route accordingly                                      |
-| Old domain is lost                                            | All labels return 404       | Keep the domain or set up a redirect                                                 |
-| Serial numbers are written differently in Intune and Snipe-IT | Duplicate assets            | Normalize before comparing (uppercase, no spaces)                                    |
-| Client secret expires                                         | Sync stops                  | Store in Key Vault, put the expiry date in the calendar; later move to a certificate |
-| Project drags on                                              | Parallel work with Snipe-IT | Keep Snipe-IT active until the last phase                                            |
+| Risk                                                          | Impact                      | Mitigation                                                                                              |
+| ------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------- |
+| QR has a different format than expected                       | Labels must be reprinted    | Scan a label first; build the route accordingly                                                         |
+| Old domain is lost                                            | All labels return 404       | Keep the domain or set up a redirect                                                                    |
+| Serial numbers are written differently in Intune and Snipe-IT | Duplicate assets            | Normalize before comparing (uppercase, no spaces)                                                       |
+| Client secret expires                                         | Sync stops                  | Only in the server's environment file; put the expiry date in the calendar; later move to a certificate |
+| Project drags on                                              | Parallel work with Snipe-IT | Keep Snipe-IT active until the last phase                                                               |
 
 Questions that need answers before starting:
 

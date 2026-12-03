@@ -34,13 +34,13 @@ React Hook Form + Zod, PostgreSQL + Prisma, Better Auth (Entra ID), Microsoft Gr
 - Always check roles in Server Actions and route handlers.
 - Assets are never deleted; they become ARCHIVED.
 - Every change is written to AssetEvent.
-- Secrets only in .env / Key Vault.
+- Secrets only in .env (the server's environment file in production); never in the image.
 - Everything in English: UI text, code, comments, docs.
 
 ## Key decisions
 
 - Repo: GitHub (dev-jafaroff/Asset-Management), not Azure DevOps; main is protected, merge via PR
-- CI/CD: GitHub Actions → Azure App Service
+- Hosting: company Linux server, Docker Compose (app, PostgreSQL, Caddy for HTTPS, scheduler); GitHub Actions builds the image, the server pulls it
 - Legacy QR format: https://inventory.myit.az/hardware/<Snipe-IT id>
 - Legacy QR route: /hardware/[id] → lookup by legacySnipeId
 - New QR: /a/[assetTag]

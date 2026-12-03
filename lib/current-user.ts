@@ -6,7 +6,7 @@ import {
   LOGIN_PATH,
   normalizeEmail,
 } from "@/lib/auth/entra";
-import { auth } from "@/lib/auth/server";
+import { getAuth } from "@/lib/auth/server";
 import type { Role } from "@/lib/generated/prisma/enums";
 import { prisma } from "@/lib/prisma";
 
@@ -81,7 +81,10 @@ async function syncUserRow({
 // The signed-in person, read once per request. No valid session (or a role
 // missing from it) means the login page.
 export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
-  const session = await auth.api.getSession({ headers: await headers() });
+  // Headers first: they mark this as request-time work, so a build never
+  // gets as far as the auth settings it does not have.
+  const requestHeaders = await headers();
+  const session = await getAuth().api.getSession({ headers: requestHeaders });
   const role = getRoleFromClaims([session?.user.role]);
   if (!session || !role) redirect(LOGIN_PATH);
 
