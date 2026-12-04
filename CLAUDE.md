@@ -16,6 +16,7 @@ React Hook Form + Zod, PostgreSQL + Prisma, Better Auth (Entra ID), Microsoft Gr
 - docker compose up -d — local PostgreSQL
 - npx prisma migrate dev — migration
 - npm run lint
+- npm run typecheck — route types, then tsc
 - npm run format — Prettier
 
 ## Structure
