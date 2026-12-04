@@ -227,7 +227,7 @@ Production runs on a company Linux server reachable from the internet, with Dock
 
 - [x] Docker image (`Dockerfile`): the app from Next.js' standalone output, run as an unprivileged user, with a health check on `/api/health`; a `tools` target holds the full source for one-off commands (migrations, seed, Snipe-IT migration). No settings in the image: they are read when the app runs, so one image works anywhere (the auth instance is created on first use)
 - [x] Server compose file (`compose.prod.yaml`): app, PostgreSQL (not exposed), Caddy (`Caddyfile`, HTTPS from Let's Encrypt), pending migrations applied before the app starts, and a scheduler (crontab in the compose file, Baku time) for the hourly Intune sync, the daily user sync and a nightly `pg_dump` into `./backups` (kept 14 days). Settings from `.env`, as in `.env.production.example`
-- [ ] GitHub Actions: lint, typecheck and build on every PR; on `main`, push the images to GitHub Container Registry. The server pulls them (`docker compose pull && docker compose up -d`), so nothing reaches into it
+- [x] GitHub Actions: every PR runs lint, format check and typecheck (`npm run typecheck`) and builds both images (`.github/workflows/ci.yml`); every merge to `main` pushes them to GitHub Container Registry as `latest` and `sha-<commit>` (`release.yml`). The server pulls them (`docker compose pull && docker compose up -d`), so nothing reaches into it
 - [ ] `docs/DEPLOY.md`: server setup (Docker, DNS, ports 80/443, environment file), updates, migrations, backup and restore; try it on a test domain first
 - [ ] Add the production redirect URI to Entra
 - [ ] Final migration, redirect the old domain to the new system

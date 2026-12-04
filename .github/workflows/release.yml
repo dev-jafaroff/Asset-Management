@@ -1,0 +1,55 @@
+# Every merge to main: build the images and push them to GitHub Container
+# Registry, where the server pulls them (compose.prod.yaml):
+#   ghcr.io/dev-jafaroff/asset-management        the app
+#   ghcr.io/dev-jafaroff/asset-management-tools  migrations and one-off commands
+# Tagged latest and sha-<commit>, so the server can pin or roll back to any
+# merge (AMS_TAG in its .env).
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  # One release at a time; a newer merge waits instead of racing to latest.
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  image:
+    name: Push image (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - target: runner
+            image: asset-management
+          - target: tools
+            image: asset-management-tools
+    steps:
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}
+          tags: |
+            type=raw,value=latest
+            type=sha,format=short
+      - uses: docker/build-push-action@v6
+        with:
+          target: ${{ matrix.target }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.target }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.target }}
