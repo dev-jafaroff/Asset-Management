@@ -18,7 +18,7 @@ Replace Snipe-IT with a simple, compact internal system tailored to the company'
 - New QR generation, label printing and camera scanning
 - CSV export
 
-**Not in the MVP (later):** licenses (separate section: Microsoft 365 read from Graph, other vendors such as Adobe entered manually — maybe synced from vendor admin APIs later), consumables, components, procurement section (its own resources, entered by hand), audit scheduling, maintenance records, mobile app (React Native).
+**Not in the MVP (later, Phase 7):** licenses (separate section: Microsoft 365 read from Graph, other vendors such as Adobe entered manually — maybe synced from vendor admin APIs later), consumables, components, procurement section (its own resources, entered by hand), audit scheduling, maintenance records, mobile app (React Native).
 
 ## Technology stack
 
@@ -228,13 +228,25 @@ Production runs on a company Linux server reachable from the internet, with Dock
 - [x] Docker image (`Dockerfile`): the app from Next.js' standalone output, run as an unprivileged user, with a health check on `/api/health`; a `tools` target holds the full source for one-off commands (migrations, seed, Snipe-IT migration). No settings in the image: they are read when the app runs, so one image works anywhere (the auth instance is created on first use)
 - [x] Server compose file (`compose.prod.yaml`): app, PostgreSQL (not exposed), Caddy (`Caddyfile`, HTTPS from Let's Encrypt), pending migrations applied before the app starts, and a scheduler (crontab in the compose file, Baku time) for the hourly Intune sync, the daily user sync and a nightly `pg_dump` into `./backups` (kept 14 days). Settings from `.env`, as in `.env.production.example`
 - [x] GitHub Actions: every PR runs lint, format check and typecheck (`npm run typecheck`) and builds both images (`.github/workflows/ci.yml`); every merge to `main` pushes them to GitHub Container Registry as `latest` and `sha-<commit>` (`release.yml`). The server pulls them (`docker compose pull && docker compose up -d`), so nothing reaches into it
-- [ ] `docs/DEPLOY.md`: server setup (Docker, DNS, ports 80/443, environment file), updates, migrations, backup and restore; try it on a test domain first
+- [x] `docs/DEPLOY.md`: first install (server, DNS, ports, `.env`, Entra redirect URI, registry sign-in, seed, syncs, Snipe-IT migration), everyday commands, updates and rollback, backups (copied off the server) and restore, cutover
+- [ ] Install on the server with a test domain, following `docs/DEPLOY.md`; try a restore from a backup once
+- [ ] Rebrand before cutover: a logo whose text reads at sidebar size, a simpler favicon, a better app icon (`app/icon*.png`, `app/apple-icon.png`, `public/brand/`) and a new color theme (the theme tokens in `app/globals.css`)
 - [ ] Add the production redirect URI to Entra
 - [ ] Final migration, redirect the old domain to the new system
 - [ ] Keep Snipe-IT read-only for a while, then shut it down
 - [ ] Relabel every device with its new QR label (same tag), then remove the legacy `/hardware/[id]` route
 
 **Acceptance criterion:** the team uses only the new system for one week with no need to go back to Snipe-IT.
+
+### Phase 7 — After launch
+
+The sections left out of the MVP, each planned in detail when it starts:
+
+- [ ] Procurement: its own section and resources (requests, orders, suppliers), entered by hand
+- [ ] Licenses: a separate model, not assets; Microsoft 365 read from Graph, other vendors (e.g. Adobe) entered by hand
+- [ ] Consumables and components
+- [ ] Audit scheduling and maintenance records
+- [ ] Handover PDF for a checkout (optional)
 
 ## Working with Claude
 
