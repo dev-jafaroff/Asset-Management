@@ -1,9 +1,9 @@
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { BrandMark } from "@/components/layout/brand-mark";
 import { PrintButton } from "@/components/shared/print-button";
 import { Button } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/current-user";
@@ -23,7 +23,6 @@ import {
   type UserDetail,
 } from "@/lib/users/queries";
 import { cn, formatDate, formatSortableDate } from "@/lib/utils";
-import logo from "@/public/brand/logo.png";
 
 type ActPageProps = PageProps<"/users/[id]/acts/[act]">;
 
@@ -86,11 +85,7 @@ async function HandoverAct({ params }: Pick<ActPageProps, "params">) {
             <h1 className="text-[18pt] font-semibold">{act.title}</h1>
             <p className="text-neutral-600">{formatDate(new Date())}</p>
           </div>
-          <Image
-            src={logo}
-            alt="Asset Management System"
-            className="h-9 w-auto"
-          />
+          <BrandMark />
         </header>
 
         <dl className="grid grid-cols-[8rem_1fr] gap-x-4 gap-y-1">
