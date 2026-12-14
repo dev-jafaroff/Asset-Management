@@ -1,13 +1,14 @@
-import { getAssetTypeConfig } from "@/lib/assets/asset-types";
+import { findTagSeries } from "@/lib/assets/asset-types";
 import { checkOutAsset } from "@/lib/assets/checkout";
 import { normalizeEmail } from "@/lib/auth/entra";
 import { describeDevice, type IntuneDevice } from "@/lib/intune/devices";
 import { prisma } from "@/lib/prisma";
 import type { SyncTally } from "@/lib/sync/sync-run";
 
-// New PCs from Intune. IT names a new laptop after its label (the next free
-// tag, e.g. "PC-00123") when it installs the OS; once it is in Intune, the
-// sync adds it here with everything Intune knows, so nobody types it twice:
+// New PCs from Intune. IT names a new laptop or mini PC after its label (the
+// next free tag of its series, e.g. "PC-00123" or "MPC-00004") when it
+// installs the OS; once it is in Intune, the sync adds it here with
+// everything Intune knows, so nobody types it twice:
 // - tag and serial from the device; OS and the rest from the matching that
 //   follows (lib/intune/intune-sync.ts);
 // - the model by its name, which Intune and our models share ("83K1"),
@@ -17,15 +18,12 @@ import type { SyncTally } from "@/lib/sync/sync-run";
 //   people of their email domain have: a guess, said so in the history.
 // Without a holder (e.g. a shared device) it is Pending, for IT to finish.
 
-const pcTagPrefix = getAssetTypeConfig("PC").tagPrefix ?? "";
-
-// "PC-00123" for a device named after a PC label; null for any other name.
+// "PC-00123" for a device named after a PC label of any series; null for any
+// other name.
 export function getPcTag(device: IntuneDevice): string | null {
   const name = device.deviceName?.trim().toUpperCase() ?? "";
-  const number = name.slice(pcTagPrefix.length);
-  return pcTagPrefix && name.startsWith(pcTagPrefix) && /^\d+$/.test(number)
-    ? name
-    : null;
+  const series = findTagSeries("PC", name);
+  return series && /^\d+$/.test(name.slice(series.prefix.length)) ? name : null;
 }
 
 type Lookups = {

@@ -48,7 +48,7 @@ React Hook Form + Zod, PostgreSQL + Prisma, Better Auth (Entra ID), Microsoft Gr
 - Intune matching: by serialNumber
 - Intune-owned fields: name, osVersion, lastIntuneSync (read-only in UI)
 - Roles: Entra app roles (ADMIN / EDITOR / VIEWER) on one multi-tenant app; only tenants in AUTH_ALLOWED_TENANT_IDS (EIG, Waverity) sign in
-- Asset types: PC, MONITOR, PRINTER, ACCESS_POINT, CAMERA, OTHER (labeled, tag prefixes PC- / MN- / PR- / AP- / CAM- / OT-), PHONE, VM (no label)
+- Asset types: PC, MONITOR, PRINTER, ACCESS_POINT, CAMERA, OTHER (labeled, tag prefixes PC- / MN- / PR- / AP- / CAM- / OT-; mini PCs are PCs with MPC-), PHONE, VM (no label)
 - OTHER holds one-off devices (e.g. the server room card reader), assigned to a location; the model category says what each is
 - Each type has an assignTo target in lib/assets/asset-types.ts (user / company / location); never branch on type names for assignment
 - Phone number is a column on PHONE assets; SIMs are not separate items

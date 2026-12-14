@@ -134,6 +134,8 @@ type AssetFormProps = {
   isIntuneManaged: boolean;
   options: AssetFormOptions;
   defaultValues: AssetFormValues;
+  // Replaces the tag's usual hint, e.g. with the next tag of each series.
+  tagHint?: string;
   // Saves the values; returns the errors, or opens the asset when it is saved.
   action: (values: AssetFormValues) => Promise<AssetFormErrors>;
   submitLabel: string;
@@ -149,6 +151,7 @@ export function AssetForm({
   isIntuneManaged,
   options,
   defaultValues,
+  tagHint,
   action,
   submitLabel,
   cancelHref,
@@ -165,11 +168,12 @@ export function AssetForm({
   // A new asset named after its tag keeps following the tag, until the name
   // is changed by hand.
   const nameFollowsTag = mode === "create" && isNamedAfterTag(type);
-  const hints: Partial<Record<AssetFormField, string>> = nameFollowsTag
-    ? {
-        name: "Same as the tag. Change it only for a differently named device.",
-      }
-    : {};
+  const hints: Partial<Record<AssetFormField, string>> = {
+    assetTag: tagHint,
+    name: nameFollowsTag
+      ? "Same as the tag. Change it only for a differently named device."
+      : undefined,
+  };
 
   const form = useForm<AssetFormValues, unknown, AssetFormData>({
     resolver: zodResolver(schema),

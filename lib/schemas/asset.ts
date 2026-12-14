@@ -4,7 +4,11 @@ import {
   getRequiredAssetFields,
   type AssetFormField,
 } from "@/lib/assets/asset-form";
-import { assignTargets, getAssetTypeConfig } from "@/lib/assets/asset-types";
+import {
+  assignTargets,
+  findTagSeries,
+  getAssetTypeConfig,
+} from "@/lib/assets/asset-types";
 import { AssetType } from "@/lib/generated/prisma/enums";
 
 export const ASSET_NOTES_MAX_LENGTH = 2000;
@@ -134,20 +138,23 @@ export type AssetFormValues = z.input<typeof assetFormSchema>;
 export type AssetFormData = z.output<typeof assetFormSchema>;
 
 // The form schema with the rules of one type: its required fields, and its
-// tag prefix (a PC's tag starts with "PC-"). Used by the form and the action.
-// Only editable fields get these rules, so a locked value that does not follow
-// them (e.g. an old Snipe-IT tag) never blocks a save.
+// tag series (a PC's tag starts with "PC-" or "MPC-"). Used by the form and
+// the action. Only editable fields get these rules, so a locked value that
+// does not follow them (e.g. an old Snipe-IT tag) never blocks a save.
 export function getAssetFormSchema(
   type: AssetType,
   editableFields: AssetFormField[],
 ) {
-  const { tagPrefix } = getAssetTypeConfig(type);
+  const { tagSeries } = getAssetTypeConfig(type);
   const editable = new Set(editableFields);
   const required = getRequiredAssetFields(type).filter((field) =>
     editable.has(field),
   );
-  // The prefix the tag must start with, when the tag can be changed.
-  const requiredPrefix = editable.has("assetTag") ? tagPrefix : null;
+  // The tag is checked when it can be changed.
+  const checksTag = editable.has("assetTag") && tagSeries.length > 0;
+  const prefixes = new Intl.ListFormat("en", { type: "disjunction" }).format(
+    tagSeries.map((series) => series.prefix),
+  );
 
   return assetFormSchema.superRefine((data, ctx) => {
     for (const field of required) {
@@ -159,15 +166,11 @@ export function getAssetFormSchema(
         });
       }
     }
-    if (
-      requiredPrefix &&
-      data.assetTag &&
-      !data.assetTag.startsWith(requiredPrefix)
-    ) {
+    if (checksTag && data.assetTag && !findTagSeries(type, data.assetTag)) {
       ctx.addIssue({
         code: "custom",
         path: ["assetTag"],
-        message: `The tag must start with ${requiredPrefix}`,
+        message: `The tag must start with ${prefixes}`,
       });
     }
   });

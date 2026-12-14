@@ -25,7 +25,12 @@ import {
   type SnipeHardware,
 } from "./client";
 import { readActivity, toAssetEvents } from "./history";
-import { getAssetType, getManufacturer, getStatusName } from "./mapping";
+import {
+  getAssetTag,
+  getAssetType,
+  getManufacturer,
+  getStatusName,
+} from "./mapping";
 
 const isDryRun = process.argv.includes("--dry-run");
 
@@ -138,6 +143,12 @@ function planAssets(
     const label = getLabel(asset);
     const notes = [text(asset.notes)];
 
+    const snipeTag = text(asset.asset_tag);
+    const assetTag = getAssetTag(snipeTag);
+    if (assetTag !== snipeTag) {
+      notes.push(`Tagged ${snipeTag} in Snipe-IT.`);
+    }
+
     // Serials are unique here; a repeated one stays on the first asset.
     let serial = text(asset.serial);
     if (serial) {
@@ -187,7 +198,7 @@ function planAssets(
     planned.push({
       snipeId: asset.id,
       type,
-      assetTag: text(asset.asset_tag),
+      assetTag,
       serial,
       name: text(asset.name),
       notes: notes.filter(Boolean).join("\n") || null,

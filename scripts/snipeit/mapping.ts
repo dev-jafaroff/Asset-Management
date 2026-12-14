@@ -36,6 +36,21 @@ export function getAssetType(
   return (model && typeByModel[model]) || typeByCategory[category] || null;
 }
 
+// Snipe-IT tag series that were renamed: mini PCs were labeled MP-, and are
+// the MPC- series of PCs here (lib/assets/asset-types.ts).
+const renamedTagPrefixes: Record<string, string> = {
+  "MP-": "MPC-",
+};
+
+// The tag as it is here: Snipe-IT's, with a renamed series' new prefix.
+export function getAssetTag(snipeTag: string | null): string | null {
+  if (!snipeTag) return null;
+  const old = Object.keys(renamedTagPrefixes).find((prefix) =>
+    snipeTag.toUpperCase().startsWith(prefix),
+  );
+  return old ? renamedTagPrefixes[old] + snipeTag.slice(old.length) : snipeTag;
+}
+
 // Snipe-IT status label → ours (prisma/seed.ts). Who holds an asset is
 // kept apart from its status, as Snipe-IT's "Deployed" is. In Snipe-IT,
 // Pending held the devices sent out for repair, and Broken the broken ones

@@ -96,7 +96,7 @@ Core rules:
 - An asset is never physically deleted; it moves to ARCHIVED status.
 - Every change is written to `AssetEvent`; history is append-only, never edited.
 - Users are created automatically on first login or from Graph; there is no manual user management.
-- Asset tag format continues the existing convention: `PC-00001`, `MN-00001`, `PR-00001`, `AP-00001`, `CAM-00001`, `OT-00001`; the next number per prefix is assigned automatically. Phones and VMs have no tag. Migrated items keep the tags printed on their Snipe-IT labels (e.g. `ND-`, `SR-`, `WS-`); new items of those kinds get the prefix of their type.
+- Asset tag format continues the existing convention: `PC-00001`, `MN-00001`, `PR-00001`, `AP-00001`, `CAM-00001`, `OT-00001`; the next number per prefix is assigned automatically. A type can have more than one series (`tagSeries` in `lib/assets/asset-types.ts`): mini PCs are PCs labeled `MPC-00001`; a new asset gets the type's first series, and the form names the next tag of the others. Phones and VMs have no tag. Migrated items keep the tags printed on their Snipe-IT labels (e.g. `ND-`, `SR-`, `WS-`), except renamed series: Snipe-IT's `MP-` mini PCs become `MPC-` (`scripts/snipeit/mapping.ts`, the old tag kept in the notes); new items of those kinds get the prefix of their type.
 - A VM is assigned to a company (`companyId`), never to a user.
 - Access points, cameras and other devices are assigned to a location (`locationId`); in stock they have no location.
 - Accessories in stock = `totalQuantity` minus the sum of open assignments.
