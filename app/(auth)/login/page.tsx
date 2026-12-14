@@ -28,7 +28,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
     <main className="flex min-h-screen items-center justify-center bg-muted p-4">
       <Card className="w-full max-w-sm">
         <CardHeader className="items-center gap-4 text-center">
-          <AppLogo className="justify-center" />
+          <AppLogo size="lg" className="justify-center" />
           <div className="flex flex-col gap-1">
             <CardTitle className="text-lg">Sign in</CardTitle>
             <CardDescription>Use your work Microsoft account.</CardDescription>

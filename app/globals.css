@@ -41,6 +41,9 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-brand-1: var(--brand-1);
+  --color-brand-2: var(--brand-2);
+  --color-brand-3: var(--brand-3);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -60,7 +63,13 @@
   --popover: #ffffff;
   --popover-foreground: #242424;
 
-  --primary: #0f6cbd;
+  /* The blues of the mark (public/brand/mark.png): its rows of cubes, top
+     to bottom, color the words of the name; the middle one is the primary. */
+  --brand-1: #1a85e8;
+  --brand-2: #0062b8;
+  --brand-3: #003f78;
+
+  --primary: #0071d0;
   --primary-foreground: #ffffff;
   --secondary: #f5f5f5;
   --secondary-foreground: #242424;
@@ -72,22 +81,22 @@
 
   --border: #e0e0e0;
   --input: #d1d1d1;
-  --ring: #0f6cbd;
+  --ring: #0071d0;
 
-  --chart-1: #0f6cbd;
-  --chart-2: #479ef5;
+  --chart-1: #0071d0;
+  --chart-2: #3298fc;
   --chart-3: #13a10e;
   --chart-4: #eaa300;
   --chart-5: #8764b8;
 
   --sidebar: #f5f5f5;
   --sidebar-foreground: #242424;
-  --sidebar-primary: #0f6cbd;
+  --sidebar-primary: #0071d0;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #ebebeb;
   --sidebar-accent-foreground: #242424;
   --sidebar-border: #e0e0e0;
-  --sidebar-ring: #0f6cbd;
+  --sidebar-ring: #0071d0;
 }
 
 .dark {
@@ -98,7 +107,12 @@
   --popover: #292929;
   --popover-foreground: #ffffff;
 
-  --primary: #115ea3;
+  /* Lighter blues, so the name reads on a dark background. */
+  --brand-1: #7cd3f5;
+  --brand-2: #5eb0f7;
+  --brand-3: #3298fc;
+
+  --primary: #0067b8;
   --primary-foreground: #ffffff;
   --secondary: #333333;
   --secondary-foreground: #ffffff;
@@ -110,22 +124,22 @@
 
   --border: #3d3d3d;
   --input: #525252;
-  --ring: #479ef5;
+  --ring: #3298fc;
 
-  --chart-1: #479ef5;
-  --chart-2: #0f6cbd;
+  --chart-1: #3298fc;
+  --chart-2: #0071d0;
   --chart-3: #54b054;
   --chart-4: #f2c661;
   --chart-5: #a083c9;
 
   --sidebar: #141414;
   --sidebar-foreground: #ffffff;
-  --sidebar-primary: #115ea3;
+  --sidebar-primary: #0067b8;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #2e2e2e;
   --sidebar-accent-foreground: #ffffff;
   --sidebar-border: #3d3d3d;
-  --sidebar-ring: #479ef5;
+  --sidebar-ring: #3298fc;
 }
 
 @layer base {

@@ -230,7 +230,7 @@ Production runs on a company Linux server reachable from the internet, with Dock
 - [x] GitHub Actions: every PR runs lint, format check and typecheck (`npm run typecheck`) and builds both images (`.github/workflows/ci.yml`); every merge to `main` pushes them to GitHub Container Registry as `latest` and `sha-<commit>` (`release.yml`). The server pulls them (`docker compose pull && docker compose up -d`), so nothing reaches into it
 - [x] `docs/DEPLOY.md`: first install (server, DNS, ports, `.env`, Entra redirect URI, registry sign-in, seed, syncs, Snipe-IT migration), everyday commands, updates and rollback, backups (copied off the server) and restore, cutover
 - [ ] Install on the server with a test domain, following `docs/DEPLOY.md`; try a restore from a backup once
-- [ ] Rebrand before cutover: a logo whose text reads at sidebar size, a simpler favicon, a better app icon (`app/icon*.png`, `app/apple-icon.png`, `public/brand/`) and a new color theme (the theme tokens in `app/globals.css`)
+- [x] Rebrand before cutover: one mark of cubes (`public/brand/mark.png`) is the favicon, the app icons (`app/icon*.png`, `app/apple-icon.png`) and the logo; beside it the name is text, one word per row of cubes in that row's blue (`components/layout/brand-mark.tsx`), so it reads at any size. The theme's primary and the brand colors come from the mark (`app/globals.css`)
 - [ ] Add the production redirect URI to Entra
 - [ ] Final migration, redirect the old domain to the new system
 - [ ] Keep Snipe-IT read-only for a while, then shut it down
