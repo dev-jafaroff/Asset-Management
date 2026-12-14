@@ -36,7 +36,7 @@ The whole project is written in TypeScript as a single Next.js application: fron
 | Intune         | Microsoft Graph API (client credentials)       | Background sync without a signed-in user                          |
 | QR             | `qrcode` (generate), `barcode-detector` (scan) | Lightweight and runs in the browser                               |
 | Repo and CI/CD | GitHub + GitHub Actions                        | Checks every PR; builds the Docker image                          |
-| Hosting        | Docker Compose on a company Linux server       | Own hardware; Caddy gets the HTTPS certificate automatically      |
+| Hosting        | Docker Compose on the company's Docker VM      | Own hardware; HTTPS through the existing Cloudflare Tunnel        |
 | Secrets        | Environment file on the server                 | Client secrets are not stored in code or in the image             |
 | Local env      | Docker (PostgreSQL)                            | Same environment for the whole team                               |
 
@@ -223,13 +223,13 @@ not elevated. Port 3000 is free and `npm run dev` serves on http://localhost:300
 
 ### Phase 6 — Deploy
 
-Production runs on a company Linux server reachable from the internet, with Docker Compose.
+Production runs with Docker Compose on the company's Docker VM (Proxmox), next to the other internal apps; the Cloudflare Tunnel on that VM serves it on the internet with HTTPS.
 
 - [x] Docker image (`Dockerfile`): the app from Next.js' standalone output, run as an unprivileged user, with a health check on `/api/health`; a `tools` target holds the full source for one-off commands (migrations, seed, Snipe-IT migration). No settings in the image: they are read when the app runs, so one image works anywhere (the auth instance is created on first use)
-- [x] Server compose file (`compose.prod.yaml`): app, PostgreSQL (not exposed), Caddy (`Caddyfile`, HTTPS from Let's Encrypt), pending migrations applied before the app starts, and a scheduler (crontab in the compose file, Baku time) for the hourly Intune sync, the daily user sync and a nightly `pg_dump` into `./backups` (kept 14 days). Settings from `.env`, as in `.env.production.example`
+- [x] Server compose file (`compose.prod.yaml`): app (on `127.0.0.1:AMS_PORT` of the VM, for the Cloudflare Tunnel, which brings HTTPS; the first version had Caddy with Let's Encrypt, dropped once the tunnel was known), PostgreSQL (not exposed), pending migrations applied before the app starts, and a scheduler (crontab in the compose file, Baku time) for the hourly Intune sync, the daily user sync and a nightly `pg_dump` into `./backups` (kept 14 days). Settings from `.env`, as in `.env.production.example`
 - [x] GitHub Actions: every PR runs lint, format check and typecheck (`npm run typecheck`) and builds both images (`.github/workflows/ci.yml`); every merge to `main` pushes them to GitHub Container Registry as `latest` and `sha-<commit>` (`release.yml`). The server pulls them (`docker compose pull && docker compose up -d`), so nothing reaches into it
-- [x] `docs/DEPLOY.md`: first install (server, DNS, ports, `.env`, Entra redirect URI, registry sign-in, seed, syncs, Snipe-IT migration), everyday commands, updates and rollback, backups (copied off the server) and restore, cutover
-- [ ] Install on the server with a test domain, following `docs/DEPLOY.md`; try a restore from a backup once
+- [x] `docs/DEPLOY.md`: first install (files, `.env`, the tunnel's public hostname, Entra redirect URI, registry sign-in, seed, syncs, Snipe-IT migration), everyday commands, updates and rollback, backups (copied off the VM) and restore, cutover
+- [ ] Install on the Docker VM with the test domain `ams.myit.az`, following `docs/DEPLOY.md`; try a restore from a backup once
 - [x] Rebrand before cutover: one mark of cubes (`public/brand/mark.png`) is the favicon, the app icons (`app/icon*.png`, `app/apple-icon.png`) and the logo; beside it the name is text, one word per row of cubes in that row's blue (`components/layout/brand-mark.tsx`), so it reads at any size. The theme's primary and the brand colors come from the mark (`app/globals.css`)
 - [ ] Add the production redirect URI to Entra
 - [ ] Final migration, redirect the old domain to the new system
