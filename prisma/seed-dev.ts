@@ -244,7 +244,7 @@ function pickLocation(
   refs: Refs,
 ): number | undefined {
   if (config.assignTo === "location" && !assigned) return undefined;
-  return config.tagPrefix
+  return config.tagSeries.length > 0
     ? faker.helpers.arrayElement(refs.locationIds)
     : undefined;
 }
@@ -273,14 +273,14 @@ function typeFields(
   const model = faker.helpers.arrayElement(refs.modelsByType.get(type) ?? []);
   const [minCost, maxCost] = purchaseCostRanges[type] ?? [0, 0];
   const config = getAssetTypeConfig(type);
+  // The usual series of the type.
+  const [series] = config.tagSeries;
   const common = {
     serial: serial(),
     modelId: model.id,
     purchaseCost: faker.commerce.price({ min: minCost, max: maxCost }),
     purchaseDate: faker.date.past({ years: 4 }),
-    ...(config.tagPrefix && {
-      assetTag: formatAssetTag(config.tagPrefix, index),
-    }),
+    ...(series && { assetTag: formatAssetTag(series.prefix, index) }),
     locationId: pickLocation(config, assigned, refs),
   };
 

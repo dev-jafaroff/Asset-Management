@@ -5,12 +5,19 @@ import type { AssetType } from "@/lib/generated/prisma/enums";
 export const assignTargets = ["user", "company", "location"] as const;
 export type AssignTarget = (typeof assignTargets)[number];
 
+// A series of labels within a type: its tag prefix, and what the devices
+// labeled with it are called (in a sentence), e.g. mini PCs are PCs labeled
+// MPC-.
+export type TagSeries = { prefix: string; label: string };
+
 export type AssetTypeConfig = {
   type: AssetType;
   slug: string;
   label: string;
   singularLabel: string;
-  tagPrefix: string | null;
+  // The labels of this type; the first is the usual one, which a new asset
+  // gets. Empty for types without a label.
+  tagSeries: readonly TagSeries[];
   assignTo: AssignTarget;
   // Every device of this type should be enrolled in Intune; one the sync has
   // not linked yet is marked "Not in Intune".
@@ -23,7 +30,10 @@ export const assetTypeConfigs: readonly AssetTypeConfig[] = [
     slug: "pcs",
     label: "PCs",
     singularLabel: "PC",
-    tagPrefix: "PC-",
+    tagSeries: [
+      { prefix: "PC-", label: "PC" },
+      { prefix: "MPC-", label: "mini PC" },
+    ],
     assignTo: "user",
     enrolledInIntune: true,
   },
@@ -32,7 +42,7 @@ export const assetTypeConfigs: readonly AssetTypeConfig[] = [
     slug: "monitors",
     label: "Monitors",
     singularLabel: "Monitor",
-    tagPrefix: "MN-",
+    tagSeries: [{ prefix: "MN-", label: "monitor" }],
     assignTo: "user",
   },
   {
@@ -41,7 +51,7 @@ export const assetTypeConfigs: readonly AssetTypeConfig[] = [
     label: "Printers",
     singularLabel: "Printer",
     // The series the Snipe-IT labels started.
-    tagPrefix: "PR-",
+    tagSeries: [{ prefix: "PR-", label: "printer" }],
     // Shared office printers stand in a room.
     assignTo: "location",
   },
@@ -50,7 +60,7 @@ export const assetTypeConfigs: readonly AssetTypeConfig[] = [
     slug: "phones",
     label: "Phones",
     singularLabel: "Phone",
-    tagPrefix: null,
+    tagSeries: [],
     assignTo: "user",
   },
   {
@@ -58,7 +68,7 @@ export const assetTypeConfigs: readonly AssetTypeConfig[] = [
     slug: "vms",
     label: "Virtual machines",
     singularLabel: "Virtual machine",
-    tagPrefix: null,
+    tagSeries: [],
     // Many users share one VM.
     assignTo: "company",
   },
@@ -67,7 +77,7 @@ export const assetTypeConfigs: readonly AssetTypeConfig[] = [
     slug: "access-points",
     label: "Access points",
     singularLabel: "Access point",
-    tagPrefix: "AP-",
+    tagSeries: [{ prefix: "AP-", label: "access point" }],
     // Installed at a location; network details live in UniFi.
     assignTo: "location",
   },
@@ -76,7 +86,7 @@ export const assetTypeConfigs: readonly AssetTypeConfig[] = [
     slug: "cameras",
     label: "Cameras",
     singularLabel: "Camera",
-    tagPrefix: "CAM-",
+    tagSeries: [{ prefix: "CAM-", label: "camera" }],
     assignTo: "location",
   },
   {
@@ -84,7 +94,7 @@ export const assetTypeConfigs: readonly AssetTypeConfig[] = [
     slug: "other",
     label: "Other",
     singularLabel: "Other device",
-    tagPrefix: "OT-",
+    tagSeries: [{ prefix: "OT-", label: "other device" }],
     // Devices with only one or two of a kind, e.g. the server room card reader.
     // The model's category says what each one is; a kind that grows gets its own type.
     assignTo: "location",
@@ -124,6 +134,22 @@ const TAG_SEQUENCE_DIGITS = 5;
 // formatAssetTag("PC-", 7) → "PC-00007"
 export function formatAssetTag(tagPrefix: string, sequence: number): string {
   return `${tagPrefix}${String(sequence).padStart(TAG_SEQUENCE_DIGITS, "0")}`;
+}
+
+// Whether assets of this type carry a label with a tag.
+export function hasAssetTag(type: AssetType): boolean {
+  return getAssetTypeConfig(type).tagSeries.length > 0;
+}
+
+// The series a tag belongs to, e.g. mini PC for "MPC-00004"; undefined for a
+// tag outside the type's series (e.g. an old Snipe-IT one).
+export function findTagSeries(
+  type: AssetType,
+  tag: string,
+): TagSeries | undefined {
+  return getAssetTypeConfig(type).tagSeries.find((series) =>
+    tag.startsWith(series.prefix),
+  );
 }
 
 export function getAssetTypeBySlug(slug: string): AssetTypeConfig | undefined {

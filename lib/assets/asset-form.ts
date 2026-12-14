@@ -1,5 +1,6 @@
 import {
   getAssetTypeConfig,
+  hasAssetTag,
   type AssignTarget,
 } from "@/lib/assets/asset-types";
 import type { AssetDetail } from "@/lib/assets/asset-detail";
@@ -135,12 +136,12 @@ export function getAssetFormSections(
   type: AssetType,
   mode: AssetFormMode,
 ): AssetFormSection[] {
-  const { tagPrefix, assignTo } = getAssetTypeConfig(type);
+  const { assignTo } = getAssetTypeConfig(type);
   const { identity = [], section, hasSerial = true } = typeFormConfigs[type];
   const holderField = holderFields[assignTo];
 
   const details: AssetFormField[] = [
-    ...(tagPrefix ? (["assetTag"] as const) : []),
+    ...(hasAssetTag(type) ? (["assetTag"] as const) : []),
     ...identity,
     ...(hasSerial ? (["serial"] as const) : []),
     "modelId",
@@ -209,11 +210,10 @@ export function isNamedAfterTag(type: AssetType): boolean {
 
 // Fields the form cannot be saved without.
 export function getRequiredAssetFields(type: AssetType): AssetFormField[] {
-  const { tagPrefix } = getAssetTypeConfig(type);
   const { required = ["modelId"] } = typeFormConfigs[type];
   return [
     "statusId",
-    ...(tagPrefix ? (["assetTag"] as const) : []),
+    ...(hasAssetTag(type) ? (["assetTag"] as const) : []),
     ...required,
   ];
 }

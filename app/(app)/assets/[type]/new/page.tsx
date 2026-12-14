@@ -5,7 +5,7 @@ import { AssetForm, AssetFormFallback } from "@/components/assets/asset-form";
 import { PageHeader } from "@/components/layout/page-header";
 import { getNewAssetFormValues } from "@/lib/assets/asset-form";
 import { getAssetFormOptions } from "@/lib/assets/asset-form-options";
-import { getNextAssetTag } from "@/lib/assets/asset-tags";
+import { getNewAssetTagHint, getNextAssetTags } from "@/lib/assets/asset-tags";
 import {
   ASSETS_PATH,
   getAssetNoun,
@@ -47,9 +47,9 @@ async function NewAssetContent({ params }: Pick<NewAssetPageProps, "params">) {
   // The "New" button is hidden too; this covers a typed or shared link.
   if (!can(user.role, "asset:edit")) redirect(listPath);
 
-  const [options, nextTag] = await Promise.all([
+  const [options, nextTags] = await Promise.all([
     getAssetFormOptions(),
-    config.tagPrefix ? getNextAssetTag(config.tagPrefix) : "",
+    getNextAssetTags(config.type),
   ]);
 
   return (
@@ -68,9 +68,10 @@ async function NewAssetContent({ params }: Pick<NewAssetPageProps, "params">) {
         isIntuneManaged={false}
         options={options}
         defaultValues={getNewAssetFormValues(config.type, {
-          assetTag: nextTag,
+          assetTag: nextTags[0]?.tag ?? "",
           statusId: options.defaultStatusId,
         })}
+        tagHint={getNewAssetTagHint(nextTags)}
         action={createAsset.bind(null, config.type)}
         submitLabel={`Add ${getAssetNoun(config)}`}
         cancelHref={listPath}
