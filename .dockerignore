@@ -18,5 +18,4 @@ Dockerfile
 .dockerignore
 docker-compose.yml
 compose*.yaml
-Caddyfile
 backups

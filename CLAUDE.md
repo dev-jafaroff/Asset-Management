@@ -41,7 +41,7 @@ React Hook Form + Zod, PostgreSQL + Prisma, Better Auth (Entra ID), Microsoft Gr
 ## Key decisions
 
 - Repo: GitHub (dev-jafaroff/Asset-Management), not Azure DevOps; main is protected, merge via PR
-- Hosting: company Linux server, Docker Compose (app, PostgreSQL, Caddy for HTTPS, scheduler); GitHub Actions builds the image, the server pulls it
+- Hosting: the company's Docker VM (Proxmox, shared with other apps), Docker Compose (app on 127.0.0.1:AMS_PORT, PostgreSQL, scheduler); HTTPS via the existing Cloudflare Tunnel; GitHub Actions builds the image, the server pulls it
 - Legacy QR format: https://inventory.myit.az/hardware/<Snipe-IT id>
 - Legacy QR route: /hardware/[id] → lookup by legacySnipeId
 - New QR: /a/[assetTag]

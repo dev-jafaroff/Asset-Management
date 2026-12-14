@@ -10,9 +10,9 @@ GitHub ── merge to main ──▶ GitHub Actions (release.yml) ──▶ Git
                                                                       │
                                                      docker compose pull
                                                                       ▼
-Internet ──443──▶ caddy ──▶ app ──▶ db                 company Linux server
-                            ▲        ▲                         (/opt/ams)
-                            └─ scheduler (syncs, backup)
+Internet ──https──▶ Cloudflare ══tunnel══▶ cloudflared ──▶ 127.0.0.1:3080 ──▶ app ──▶ db
+                                           (Docker VM in Proxmox, /opt/ams)       ▲      ▲
+                                                                          scheduler (syncs, backup)
 ```
 
 - **Images**, built by GitHub Actions on every merge to `main`, tagged `latest`
@@ -20,15 +20,17 @@ Internet ──443──▶ caddy ──▶ app ──▶ db                 com
   - `ghcr.io/dev-jafaroff/asset-management`: the app.
   - `ghcr.io/dev-jafaroff/asset-management-tools`: the full source, for
     migrations and one-off commands.
-- **The server** holds three files in `/opt/ams` and nothing else from the
-  repo: `compose.prod.yaml`, `Caddyfile` and `.env`. It pulls the images; GitHub
-  never reaches into it.
+- **The server** is the Docker VM that runs the other internal apps. It holds
+  two files in `/opt/ams` and nothing else from the repo: `compose.prod.yaml`
+  and `.env`. It pulls the images; GitHub never reaches into it.
+- **HTTPS** comes from Cloudflare: the Cloudflare Tunnel (`cloudflared`, a
+  service on the same VM) forwards the public hostname to the app's port on
+  the VM. No port is opened to the internet and no certificate is kept here.
 - **Services** (`compose.prod.yaml`):
 
   | Service     | What it does                                                                                     |
   | ----------- | ------------------------------------------------------------------------------------------------ |
-  | `caddy`     | HTTPS on ports 80/443, certificate from Let's Encrypt, renewed by itself                         |
-  | `app`       | The app                                                                                          |
+  | `app`       | The app, on `127.0.0.1:${AMS_PORT}` (3080) of the VM                                             |
   | `db`        | PostgreSQL 17; no port outside the compose network                                               |
   | `migrate`   | Applies pending migrations, then exits; every `up` runs it before the app starts                 |
   | `scheduler` | Intune sync hourly, user sync daily at 06:00, database backup nightly at 02:00 (Baku time, `TZ`) |
@@ -40,30 +42,26 @@ All commands below run in `/opt/ams`. The `.env` there sets
 
 ### 1. Server
 
-- Ubuntu LTS (or another Linux with Docker), 2 CPU, 4 GB RAM, 40 GB disk is
-  plenty.
-- Docker Engine with the Compose plugin, from Docker's own apt repository
-  (https://docs.docker.com/engine/install/ubuntu/), not the snap.
-- Firewall: open 22 (SSH, from the office only if possible), 80 and 443 (TCP,
-  and 443 UDP for HTTP/3). Port 80 must stay open: Let's Encrypt checks the
-  domain through it, and Caddy redirects it to HTTPS.
-- DNS: an A record for the domain pointing at the server's public address.
-  Start with a test domain (e.g. `ams-test.myit.az`); `inventory.myit.az` moves
-  only at cutover (below).
+The Docker VM already has what is needed: Ubuntu, Docker Engine with the
+Compose plugin, and `cloudflared` running as a service. The app needs about
+1 GB of memory and a few GB of disk. `AMS_PORT` must be free:
+
+```bash
+ss -tln | grep -c ':3080 '    # 0 = free
+```
 
 ### 2. Files
 
-From a checkout of the repo on your own machine:
+Copy `compose.prod.yaml` and `.env.production.example` from the repo into
+`/opt/ams` (MobaXterm's SFTP panel, or `scp` from your machine):
 
 ```bash
-ssh <server> 'sudo mkdir -p /opt/ams && sudo chown $USER /opt/ams'
-scp compose.prod.yaml Caddyfile .env.production.example <server>:/opt/ams/
+sudo mkdir -p /opt/ams && sudo chown $USER /opt/ams
 ```
 
-On the server:
+Then, in `/opt/ams`:
 
 ```bash
-cd /opt/ams
 mv .env.production.example .env
 chmod 600 .env
 nano .env
@@ -81,14 +79,19 @@ with a client secret made for the server (Entra: the app registration,
 Certificates & secrets). Compose refuses to start while a required value is
 empty.
 
-### 3. Entra
+### 3. Cloudflare
+
+In Cloudflare Zero Trust, Networks, Tunnels, the VM's tunnel, add a public
+hostname: `ams.myit.az` (`AMS_DOMAIN`), service `HTTP`, URL
+`localhost:3080` (`AMS_PORT`). Cloudflare creates the DNS record itself.
+
+### 4. Entra
 
 In the app registration, Authentication, add the web redirect URI
-`https://<AMS_DOMAIN>/api/auth/callback/microsoft` (the test domain now, the
-production one at cutover). Your own account needs the ADMIN app role
-(Enterprise applications, Users and groups).
+`https://<AMS_DOMAIN>/api/auth/callback/microsoft`. Your own account needs the
+ADMIN app role (Enterprise applications, Users and groups).
 
-### 4. Registry sign-in
+### 5. Registry sign-in
 
 The images are private. Make a GitHub personal access token (classic) with
 only `read:packages`, then on the server:
@@ -100,7 +103,7 @@ docker login ghcr.io -u <github user>
 and paste the token as the password. Docker keeps it in
 `~/.docker/config.json`; nothing else on the server needs it.
 
-### 5. Start
+### 6. Start
 
 ```bash
 docker compose pull
@@ -108,15 +111,15 @@ docker compose up -d
 docker compose ps
 ```
 
-`migrate` shows `Exited (0)`, the others `Up`, and `app` `(healthy)`. The
-first start may take a minute while Caddy gets the certificate
-(`docker compose logs caddy`). Then:
+`migrate` shows `Exited (0)`, the others `Up`, and `app` `(healthy)`. Then:
 
 ```bash
-curl https://<AMS_DOMAIN>/api/health    # {"status":"ok","database":"up"}
+curl http://localhost:3080/api/health     # on the VM
+curl https://<AMS_DOMAIN>/api/health      # through the tunnel
+# both: {"status":"ok","database":"up"}
 ```
 
-### 6. Data
+### 7. Data
 
 ```bash
 # Statuses, companies, accessory categories
@@ -138,7 +141,7 @@ docker compose exec scheduler ams-job intune-sync
 Afterwards empty `SNIPEIT_API_TOKEN` in `.env` again (and revoke the token in
 Snipe-IT once it is read-only).
 
-### 7. Check
+### 8. Check
 
 Sign in, open a few assets, and scan five random labels, old and new, with a
 phone.
@@ -148,7 +151,7 @@ phone.
 | Task                      | Command                                                              |
 | ------------------------- | -------------------------------------------------------------------- |
 | State                     | `docker compose ps`                                                  |
-| Logs                      | `docker compose logs -f app` (or `caddy`, `scheduler`, `migrate`)    |
+| Logs                      | `docker compose logs -f app` (or `scheduler`, `migrate`)             |
 | Run a sync now            | `docker compose exec scheduler ams-job intune-sync` (or `user-sync`) |
 | Back up now               | `docker compose exec scheduler ams-job backup`                       |
 | Restart after `.env` edit | `docker compose up -d` (recreates what changed)                      |
@@ -166,8 +169,8 @@ docker compose up -d
 ```
 
 `migrate` applies new migrations before the new app starts; nothing else to
-do. Changes to `compose.prod.yaml` or `Caddyfile` in the repo are copied to the
-server by hand (`scp`, as in the first install), then `docker compose up -d`.
+do. Changes to `compose.prod.yaml` in the repo are copied to the server by
+hand, as in the first install, then `docker compose up -d`.
 
 **Roll back** to an earlier merge: set `AMS_TAG=sha-<commit>` in `.env` (the
 tags are on the package pages of the repo), then `docker compose up -d`. Back
@@ -178,12 +181,12 @@ changed the database, restore the backup taken before it (below).
 
 The scheduler writes `backups/ams-<date>-<time>.dump` (`pg_dump`, custom
 format) every night and deletes those older than `BACKUP_KEEP_DAYS` (14).
-They are on the same disk as the database, so **copy them off the server**
-too, e.g. a nightly `rsync` of `/opt/ams/backups/` to a file share or another
-machine.
+They are on the same disk as the database, so **copy them off the VM** too,
+e.g. a nightly `rsync` of `/opt/ams/backups/` to a file share, or the VM's
+Proxmox backup.
 
 What a backup does not hold: `.env` (keep the secrets in the team's password
-manager) and Caddy's certificates (it gets new ones).
+manager).
 
 ### Restore
 
@@ -195,24 +198,25 @@ docker compose up -d
 ```
 
 `--clean` replaces what is in the database with the backup. Try a restore
-once on the test server, so it is known to work before it is needed.
+once on the test domain, so it is known to work before it is needed.
 
 ### Moving to another server
 
-Install as above, stop at step 5 with only `db` started
+Install as above, stop at step 6 with only `db` started
 (`docker compose up -d db`), restore the latest dump, then
-`docker compose up -d`. Point the DNS at the new server.
+`docker compose up -d`. Point the tunnel's public hostname at the new server.
 
 ## Cutover
 
-The test domain has been used for a while; then:
+The test domain (`ams.myit.az`) has been used for a while; then:
 
 1. Announce a time; make Snipe-IT read-only (or tell people not to edit it).
 2. Start from a fresh database, as the migration needs an empty asset table:
    `docker compose down`, `docker volume rm ams_pgdata`,
-   `docker compose up -d`, then step 6 for the final data.
-3. Point `inventory.myit.az` at the server; set `AMS_DOMAIN=inventory.myit.az`
-   in `.env`; `docker compose up -d`. Caddy gets the new certificate.
+   `docker compose up -d`, then step 7 for the final data.
+3. Move `inventory.myit.az` (the address on the old labels) to the tunnel:
+   a public hostname to `localhost:3080`, like the test one. Set
+   `AMS_DOMAIN=inventory.myit.az` in `.env`; `docker compose up -d`.
 4. Add `https://inventory.myit.az/api/auth/callback/microsoft` in Entra (and
    remove the test one later).
 5. Old labels (`/hardware/<id>`) keep working; relabel devices with the new

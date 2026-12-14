@@ -1,5 +1,7 @@
-# The production server: the app behind Caddy (HTTPS), its database, and a
-# scheduler for the syncs and the nightly backup.
+# The production server: the app, its database, and a scheduler for the
+# syncs and the nightly backup. The app listens on the server itself only
+# (127.0.0.1:AMS_PORT); the Cloudflare Tunnel on the server brings it to the
+# internet with HTTPS.
 #
 #   docker compose pull
 #   docker compose up -d
@@ -58,28 +60,13 @@ services:
       <<: *app-database
       BETTER_AUTH_URL: https://${AMS_DOMAIN:?set AMS_DOMAIN in .env}
     env_file: .env
+    # Reachable from the server only: the tunnel's public hostname points at
+    # http://localhost:<AMS_PORT>.
+    ports:
+      - "127.0.0.1:${AMS_PORT:-3080}:3000"
     depends_on:
       migrate:
         condition: service_completed_successfully
-    logging: *logging
-
-  caddy:
-    image: caddy:2
-    restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
-    environment:
-      AMS_DOMAIN: ${AMS_DOMAIN}
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      # The certificates; losing them means asking Let's Encrypt again.
-      - caddy_data:/data
-      - caddy_config:/config
-    depends_on:
-      app:
-        condition: service_healthy
     logging: *logging
 
   # Runs the jobs in its crontab: the syncs through the app's cron endpoints,
@@ -150,5 +137,3 @@ configs:
 
 volumes:
   pgdata:
-  caddy_data:
-  caddy_config:
