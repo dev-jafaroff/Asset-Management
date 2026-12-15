@@ -229,9 +229,11 @@ Production runs with Docker Compose on the company's Docker VM (Proxmox), next t
 - [x] Server compose file (`compose.prod.yaml`): app (on `127.0.0.1:AMS_PORT` of the VM, for the Cloudflare Tunnel, which brings HTTPS; the first version had Caddy with Let's Encrypt, dropped once the tunnel was known), PostgreSQL (not exposed), pending migrations applied before the app starts, and a scheduler (crontab in the compose file, Baku time) for the hourly Intune sync, the daily user sync and a nightly `pg_dump` into `./backups` (kept 14 days). Settings from `.env`, as in `.env.production.example`
 - [x] GitHub Actions: every PR runs lint, format check and typecheck (`npm run typecheck`) and builds both images (`.github/workflows/ci.yml`); every merge to `main` pushes them to GitHub Container Registry as `latest` and `sha-<commit>` (`release.yml`). The server pulls them (`docker compose pull && docker compose up -d`), so nothing reaches into it
 - [x] `docs/DEPLOY.md`: first install (files, `.env`, the tunnel's public hostname, Entra redirect URI, registry sign-in, seed, syncs, Snipe-IT migration), everyday commands, updates and rollback, backups (copied off the VM) and restore, cutover
-- [ ] Install on the Docker VM with the test domain `ams.myit.az`, following `docs/DEPLOY.md`; try a restore from a backup once
+- [x] Install on the Docker VM with the test domain `ams.myit.az`, following `docs/DEPLOY.md`: Snipe-IT migrated (323 of 323 assets, 791 history events), Intune and Entra synced, a backup taken. The scheduler starts only after the migration, or its Intune sync fills the empty database first
+- [ ] Try a restore from a backup once, into a scratch database
+- [ ] Copy the backups off the VM, to where the company's other backups go
 - [x] Rebrand before cutover: one mark of cubes (`public/brand/mark.png`) is the favicon, the app icons (`app/icon*.png`, `app/apple-icon.png`) and the logo; beside it the name is text, one word per row of cubes in that row's blue (`components/layout/brand-mark.tsx`), so it reads at any size. The theme's primary and the brand colors come from the mark (`app/globals.css`)
-- [ ] Add the production redirect URI to Entra
+- [ ] Add the production redirect URI (`inventory.myit.az`) to Entra; the test domain's is in
 - [ ] Final migration, redirect the old domain to the new system
 - [ ] Keep Snipe-IT read-only for a while, then shut it down
 - [ ] Relabel every device with its new QR label (same tag), then remove the legacy `/hardware/[id]` route

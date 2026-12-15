@@ -107,11 +107,14 @@ and paste the token as the password. Docker keeps it in
 
 ```bash
 docker compose pull
-docker compose up -d
-docker compose ps
+# The app and its database only: the scheduler waits until the data is in
+# (step 7), or its hourly Intune sync would add every PC-named device to the
+# empty database and the Snipe-IT migration would refuse to run.
+docker compose up -d app
+docker compose ps -a
 ```
 
-`migrate` shows `Exited (0)`, the others `Up`, and `app` `(healthy)`. Then:
+`migrate` shows `Exited (0)`, `db` and `app` `Up (healthy)`. Then:
 
 ```bash
 curl http://localhost:3080/api/health     # on the VM
@@ -125,8 +128,9 @@ curl https://<AMS_DOMAIN>/api/health      # through the tunnel
 # Statuses, companies, accessory categories
 docker compose run --rm migrate npx prisma db seed
 
-# Employees from Entra, so people can be found by email
-docker compose exec scheduler ams-job user-sync
+# Employees from Entra, so people can be found by email (a one-off scheduler
+# container, its output here)
+docker compose run --rm scheduler ams-job user-sync
 
 # Snipe-IT: set SNIPEIT_URL and SNIPEIT_API_TOKEN in .env first.
 # --dry-run reads both sides and writes nothing; the real run needs an empty
@@ -134,8 +138,10 @@ docker compose exec scheduler ams-job user-sync
 docker compose run --rm migrate npm run snipeit:migrate -- --dry-run
 docker compose run --rm migrate npm run snipeit:migrate
 
-# Intune, after the assets are in
+# Now the scheduler, and a first Intune sync, after the assets are in
+docker compose up -d
 docker compose exec scheduler ams-job intune-sync
+docker compose logs scheduler --tail 5
 ```
 
 Afterwards empty `SNIPEIT_API_TOKEN` in `.env` again (and revoke the token in
