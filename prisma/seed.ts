@@ -3,11 +3,11 @@ import type { StatusType } from "@/lib/generated/prisma/enums";
 import { prisma } from "@/lib/prisma";
 
 const statuses: { name: string; type: StatusType; color: string }[] = [
-  { name: "In stock", type: "DEPLOYABLE", color: "#107C10" },
-  { name: "In storage", type: "DEPLOYABLE", color: "#038387" },
-  { name: "Pending", type: "PENDING", color: "#CA5010" },
-  { name: "In repair", type: "UNDEPLOYABLE", color: "#D13438" },
-  { name: "Broken", type: "UNDEPLOYABLE", color: "#8764B8" },
+  { name: "In stock", type: "DEPLOYABLE", color: "#00CC00" },
+  { name: "In storage", type: "DEPLOYABLE", color: "#16B8FE" },
+  { name: "Pending", type: "PENDING", color: "#FC9403" },
+  { name: "In repair", type: "UNDEPLOYABLE", color: "#FF0008" },
+  { name: "Broken", type: "UNDEPLOYABLE", color: "#BB5FEC" },
   { name: "Archived", type: "ARCHIVED", color: "#616161" },
 ];
 

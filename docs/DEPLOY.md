@@ -214,18 +214,17 @@ Install as above, stop at step 6 with only `db` started
 
 ## Cutover
 
-The test domain (`ams.myit.az`) has been used for a while; then:
+The data was migrated once, at the first install, and the team has worked in
+AMS since; Snipe-IT is no longer edited. The cutover only moves the address,
+so the database stays as it is:
 
-1. Announce a time; make Snipe-IT read-only (or tell people not to edit it).
-2. Start from a fresh database, as the migration needs an empty asset table:
-   `docker compose down`, `docker volume rm ams_pgdata`,
-   `docker compose up -d`, then step 7 for the final data.
-3. Move `inventory.myit.az` (the address on the old labels) to the tunnel:
+1. Add `https://inventory.myit.az/api/auth/callback/microsoft` in Entra (and
+   remove the test one later).
+2. Move `inventory.myit.az` (the address on the old labels) to the tunnel:
    a public hostname to `localhost:3080`, like the test one. Set
    `AMS_DOMAIN=inventory.myit.az` in `.env`; `docker compose up -d`.
-4. Add `https://inventory.myit.az/api/auth/callback/microsoft` in Entra (and
-   remove the test one later).
-5. Old labels (`/hardware/<id>`) keep working; relabel devices with the new
+3. Tell people the new system is at the old address.
+4. Old labels (`/hardware/<id>`) keep working; relabel devices with the new
    labels, and once every label is new, remove the legacy route.
-6. Keep Snipe-IT read-only (on another address) for a while, then shut it
+5. Keep Snipe-IT read-only (on another address) for a while, then shut it
    down.
