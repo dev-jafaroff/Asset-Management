@@ -234,7 +234,8 @@ Production runs with Docker Compose on the company's Docker VM (Proxmox), next t
 - [ ] Copy the backups off the VM, to where the company's other backups go
 - [x] Rebrand before cutover: one mark of cubes (`public/brand/mark.png`) is the favicon, the app icons (`app/icon*.png`, `app/apple-icon.png`) and the logo; beside it the name is text, one word per row of cubes in that row's blue (`components/layout/brand-mark.tsx`), so it reads at any size. The theme's primary and the brand colors come from the mark (`app/globals.css`)
 - [ ] Add the production redirect URI (`inventory.myit.az`) to Entra; the test domain's is in
-- [ ] Final migration, redirect the old domain to the new system
+- [x] Work in AMS from 2026-12-16: the first install's migration is the final one, and Snipe-IT is no longer edited
+- [ ] Move the old domain (`inventory.myit.az`) to the new system; the database stays as it is
 - [ ] Keep Snipe-IT read-only for a while, then shut it down
 - [ ] Relabel every device with its new QR label (same tag), then remove the legacy `/hardware/[id]` route
 
