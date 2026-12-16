@@ -1,0 +1,394 @@
+# The API of the Asset Management System for other systems, e.g. OAS
+# (onboarding and offboarding). Open it in any OpenAPI viewer, e.g. paste it
+# into https://editor.swagger.io.
+openapi: 3.1.0
+info:
+  title: Asset Management System API
+  version: "1"
+  description: |
+    Lets another system hand assets to a person and take them back, e.g. when
+    an employee joins or leaves.
+
+    **Authentication.** Every request sends the system's key:
+    `Authorization: Bearer <key>`. Keys are issued by IT, one per system, and
+    kept on the AMS server; a missing or unknown key gets `401`.
+
+    **People** are identified by their email (as in Entra ID). AMS knows the
+    members of the employees group in Entra ID, synced daily; when a checkout
+    names someone AMS does not know yet (e.g. hired today), AMS syncs with
+    Entra ID first.
+
+    **Assets** are identified by their tag, the code on their label, e.g.
+    `PC-00042`. Only labeled assets that go to a person are handed out
+    through the API: PCs (also mini PCs, `MPC-`) and monitors. Phones have no
+    label and are handed out in AMS; they are still listed with what a
+    person holds, and taken back by checkin-all.
+
+    **History.** Every change is written to the asset's history as
+    "Via OAS", followed by the note when one is sent. With `performedBy`,
+    the history also names who did it, when they are in AMS too.
+
+    **Errors** are JSON: `{ "error": "<what went wrong>" }`, written to be
+    shown to a person.
+servers:
+  - url: https://ams.myit.az/api/v1
+    description: Test address; moves to https://inventory.myit.az/api/v1
+security:
+  - apiKey: []
+
+paths:
+  /users/{email}/assets:
+    get:
+      summary: What a person holds
+      description: Their assets and accessories, e.g. the checklist of an offboarding.
+      operationId: getHeldItems
+      parameters:
+        - $ref: "#/components/parameters/email"
+      responses:
+        "200":
+          description: The person and what they hold (both lists may be empty).
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [person, assets, accessories]
+                properties:
+                  person:
+                    $ref: "#/components/schemas/Person"
+                  assets:
+                    type: array
+                    items:
+                      allOf:
+                        - $ref: "#/components/schemas/Asset"
+                        - type: object
+                          required: [checkedOutAt]
+                          properties:
+                            checkedOutAt:
+                              type: [string, "null"]
+                              format: date-time
+                              description: When they got it; null for assets moved from Snipe-IT without that date.
+                  accessories:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Accessory"
+              example:
+                person:
+                  email: jane.doe@example.com
+                  displayName: Jane Doe
+                  isActive: true
+                assets:
+                  - assetTag: PC-00042
+                    type: PC
+                    name: PC-00042
+                    model: Dell Latitude 5440
+                    category: Laptop
+                    serial: 5CG1234XYZ
+                    status: Assigned
+                    checkedOutAt: "2026-03-02T09:15:00.000Z"
+                accessories:
+                  - name: Logitech MX Master 3
+                    category: Mouse
+                    quantity: 1
+                    assignedAt: "2026-03-02T09:16:00.000Z"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /users/{email}/checkin-all:
+    post:
+      summary: Take back everything (offboarding)
+      description: |
+        Checks in every asset the person holds, giving each the same status,
+        and returns all their accessories. An asset that cannot be taken back
+        is listed under `skipped`; the others are still done. Safe to repeat:
+        a person who holds nothing gets zeros.
+      operationId: checkInAll
+      parameters:
+        - $ref: "#/components/parameters/email"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  description: |
+                    The status the assets get, by name (any case), e.g.
+                    `In repair`. Default `In storage`. The names are those in
+                    AMS (Admin → Lookups → Statuses).
+                  example: In storage
+                note:
+                  $ref: "#/components/schemas/Note"
+                performedBy:
+                  $ref: "#/components/schemas/PerformedBy"
+            example:
+              note: Last day 2026-12-31
+              performedBy: hr.person@example.com
+      responses:
+        "200":
+          description: What was taken back.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [person, checkedIn, accessoriesReturned, skipped]
+                properties:
+                  person:
+                    $ref: "#/components/schemas/Person"
+                  checkedIn:
+                    type: integer
+                    description: Assets checked in.
+                  accessoriesReturned:
+                    type: integer
+                    description: Accessory pieces returned (two mice count 2).
+                  skipped:
+                    type: array
+                    items:
+                      type: object
+                      required: [asset, reason]
+                      properties:
+                        asset:
+                          type: string
+                          description: Its tag, or name when it has none.
+                        reason:
+                          type: string
+              example:
+                person:
+                  email: jane.doe@example.com
+                  displayName: Jane Doe
+                  isActive: false
+                checkedIn: 2
+                accessoriesReturned: 3
+                skipped: []
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /assets/available:
+    get:
+      summary: Assets ready to hand out
+      description: |
+        Labeled assets that can go to a person now: their status is one of
+        the "ready" ones (`In stock`, `In storage`) and no one has them.
+      operationId: listAvailableAssets
+      parameters:
+        - name: type
+          in: query
+          required: false
+          description: Only this type; all of them when left out.
+          schema:
+            $ref: "#/components/schemas/PersonAssetType"
+      responses:
+        "200":
+          description: The assets, by type and tag.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [assets]
+                properties:
+                  assets:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Asset"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /assets/{assetTag}/checkout:
+    post:
+      summary: Hand an asset to a person (onboarding)
+      description: |
+        Checks the asset out to the person. Refused with `409` when it cannot
+        go to them: it is already checked out, its status is not a ready one
+        (e.g. `In repair`), it is not a person's kind of asset (e.g. a
+        printer), or the person's account is disabled.
+      operationId: checkOut
+      parameters:
+        - name: assetTag
+          in: path
+          required: true
+          description: The tag on its label, any case.
+          schema:
+            type: string
+            example: PC-00042
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  description: Who gets it.
+                note:
+                  $ref: "#/components/schemas/Note"
+                performedBy:
+                  $ref: "#/components/schemas/PerformedBy"
+            example:
+              email: jane.doe@example.com
+              note: First day
+              performedBy: hr.person@example.com
+      responses:
+        "200":
+          description: Checked out; the asset as it is now.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [person, asset]
+                properties:
+                  person:
+                    $ref: "#/components/schemas/Person"
+                  asset:
+                    $ref: "#/components/schemas/Asset"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: It cannot go to them now; `error` says why.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: It is already checked out.
+
+components:
+  securitySchemes:
+    apiKey:
+      type: http
+      scheme: bearer
+      description: The key IT issued for the calling system.
+
+  parameters:
+    email:
+      name: email
+      in: path
+      required: true
+      description: The person's email, as in Entra ID (any case).
+      schema:
+        type: string
+        format: email
+        example: jane.doe@example.com
+
+  schemas:
+    Person:
+      type: object
+      required: [email, displayName, isActive]
+      properties:
+        email:
+          type: string
+        displayName:
+          type: string
+        isActive:
+          type: boolean
+          description: False once their account is disabled in Entra ID.
+
+    PersonAssetType:
+      type: string
+      enum: [PC, MONITOR]
+
+    Asset:
+      type: object
+      required: [assetTag, type, name, model, category, serial, status]
+      properties:
+        assetTag:
+          type: [string, "null"]
+          description: The code on its label; null for phones.
+          example: PC-00042
+        type:
+          type: string
+          description: |
+            PC, MONITOR or PHONE for a person's assets (PRINTER, VM,
+            ACCESS_POINT, CAMERA and OTHER go to a location or company).
+        name:
+          type: [string, "null"]
+          description: The device name, e.g. a PC's name in Intune.
+        model:
+          type: [string, "null"]
+          example: Dell Latitude 5440
+        category:
+          type: [string, "null"]
+          example: Laptop
+        serial:
+          type: [string, "null"]
+        status:
+          type: string
+          description: |
+            Its status as AMS shows it: `Assigned` while someone has it,
+            otherwise its status, e.g. `In stock`, `In repair`.
+
+    Accessory:
+      type: object
+      required: [name, category, quantity, assignedAt]
+      properties:
+        name:
+          type: string
+        category:
+          type: string
+        quantity:
+          type: integer
+        assignedAt:
+          type: string
+          format: date-time
+
+    Note:
+      type: string
+      maxLength: 500
+      description: 'Written to the history after "Via OAS: ".'
+
+    PerformedBy:
+      type: string
+      format: email
+      description: |
+        The email of the person who did it in the calling system, named in
+        the history when AMS knows them; otherwise only "Via OAS" is.
+
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+  responses:
+    BadRequest:
+      description: The request is not valid, e.g. a malformed email or an unknown status.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: "email: Must be an email address."
+    Unauthorized:
+      description: The key is missing or unknown.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: Unknown or missing API key.
+    NotFound:
+      description: No such person or asset.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: No asset has the tag PC-09999.

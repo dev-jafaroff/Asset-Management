@@ -244,6 +244,7 @@ Production runs with Docker Compose on the company's Docker VM (Proxmox), next t
 
 The sections left out of the MVP, each planned in detail when it starts:
 
+- [x] API for other systems (`/api/v1`, `docs/api.yaml`): OAS hands out assets by tag on onboarding and takes everything back on offboarding; people by email (an unknown one syncs with Entra first), one key per system in `API_KEYS`, every change in the history as "Via OAS". Shares the checkout and "check in all" code with the pages (`lib/assets/checkout.ts`, `checkInEverything`)
 - [ ] Procurement: its own section and resources (requests, orders, suppliers), entered by hand
 - [ ] Licenses: a separate model, not assets; Microsoft 365 read from Graph, other vendors (e.g. Adobe) entered by hand
 - [ ] Consumables and components

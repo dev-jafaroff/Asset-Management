@@ -23,7 +23,10 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Everything except the login page, Better Auth's own endpoints, the health
-  // check, the scheduled jobs (they check CRON_SECRET themselves), Next's
-  // files and the files in public/ (anything with a dot).
-  matcher: ["/((?!login|api/auth|api/health|api/cron|_next/|.*\\..*).*)"],
+  // check, the scheduled jobs (they check CRON_SECRET themselves), the API
+  // for other systems (it checks API_KEYS itself), Next's files and the files
+  // in public/ (anything with a dot).
+  matcher: [
+    "/((?!login|api/auth|api/health|api/cron|api/v1/|_next/|.*\\..*).*)",
+  ],
 };

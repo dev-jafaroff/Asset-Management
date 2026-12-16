@@ -1,7 +1,7 @@
-import { timingSafeEqual } from "node:crypto";
 import type { SyncKind } from "@/lib/generated/prisma/enums";
 import { Prisma } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { hasBearerSecret } from "@/lib/secrets";
 import { formatCount } from "@/lib/utils";
 
 // What every sync (users from Entra, devices from Intune) shares: the
@@ -72,9 +72,7 @@ export async function runSync(
 export function isScheduledRequest(request: Request): boolean {
   const secret = process.env.CRON_SECRET;
   if (!secret) return false;
-  const expected = Buffer.from(`Bearer ${secret}`);
-  const given = Buffer.from(request.headers.get("authorization") ?? "");
-  return given.length === expected.length && timingSafeEqual(given, expected);
+  return hasBearerSecret(request, secret);
 }
 
 // The scheduler's reply: 409 while another run is going, otherwise the

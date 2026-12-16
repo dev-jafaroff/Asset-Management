@@ -165,6 +165,21 @@ phone.
 
 Syncs also run from the Azure sync page in the app, which lists every run.
 
+## API keys
+
+Other systems (e.g. OAS for onboarding and offboarding) hand out and take
+back assets through the API, `https://<AMS_DOMAIN>/api/v1`, described in
+`docs/api.yaml`. Each has its own key:
+
+1. `openssl rand -hex 32` on the server.
+2. Add it to `API_KEYS` in `.env` as `name:key`, comma between systems, e.g.
+   `API_KEYS="oas:<key>"`. The name is written to the history ("Via OAS").
+3. `docker compose up -d`, then check (`401` means the key is not in):
+   `curl -H "Authorization: Bearer <key>" https://<AMS_DOMAIN>/api/v1/assets/available`
+4. Hand the key to the system's owner privately, never in a ticket or chat.
+
+To revoke a key, remove it from `API_KEYS` and `docker compose up -d`.
+
 ## Updates
 
 Every merge to `main` publishes new images. To install them:

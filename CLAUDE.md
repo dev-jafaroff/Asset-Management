@@ -58,6 +58,7 @@ React Hook Form + Zod, PostgreSQL + Prisma, Better Auth (Entra ID), Microsoft Gr
 - Licenses are not assets: separate model, later, read from Graph
 - Users: members of the employees group (USER_SYNC_GROUPS) synced from Entra via Graph (lib/users/user-sync.ts); /users/[id] shows everything assigned
 - Scheduled jobs: POST /api/cron/* with CRON_SECRET (lib/sync/sync-run.ts), host-agnostic
+- API for other systems (OAS): /api/v1/* with a per-system key from API_KEYS (lib/api/), documented in docs/api.yaml; assets by tag, people by email, no database ids; keep the doc in step with the routes
 - Auth: lib/auth/ (Better Auth, stateless cookie session); proxy.ts guards every route; getCurrentUser() in lib/current-user.ts reads the session and syncs the User row
 
 @AGENTS.md
