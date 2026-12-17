@@ -205,11 +205,15 @@ function getUserDetailSelect(userId: number) {
   } satisfies Prisma.UserSelect;
 }
 
-export type UserDetail = NonNullable<Awaited<ReturnType<typeof findUser>>>;
+export type UserDetail = NonNullable<
+  Awaited<ReturnType<typeof findUserDetail>>
+>;
 export type UserAsset = UserDetail["assignedAssets"][number];
 export type UserAccessory = UserDetail["accessories"][number];
 
-function findUser(id: number) {
+// The person and everything they hold, as their page shows it; also read by
+// the API (lib/api/assets.ts).
+export function findUserDetail(id: number) {
   return prisma.user.findUnique({
     where: { id },
     select: getUserDetailSelect(id),
@@ -217,7 +221,7 @@ function findUser(id: number) {
 }
 
 // Wrapped in cache(), so the page and its metadata share one query per request.
-const getUserDetail = cache(findUser);
+const getUserDetail = cache(findUserDetail);
 
 // The person of a /users/[id] page; an unknown id is a 404.
 export async function getRouteUser(route: { id: string }): Promise<UserDetail> {

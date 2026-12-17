@@ -1,8 +1,11 @@
 import { refresh } from "next/cache";
 import type { z } from "zod";
-import type {
-  AssetChangeResult,
-  AssignmentErrors,
+import { returnAllAccessories } from "@/lib/accessories/assignments";
+import { openAssignmentWhere } from "@/lib/accessories/queries";
+import {
+  checkInAsset,
+  type AssetChangeResult,
+  type AssignmentErrors,
 } from "@/lib/assets/checkout";
 import { getAssetDisplayName } from "@/lib/assets/format";
 import { assetListSelect } from "@/lib/assets/queries";
@@ -77,6 +80,44 @@ export async function runBulk(
     done: assetIds.length - refusals.size,
     skipped: await nameSkippedAssets(refusals),
   };
+}
+
+// Offboarding, on the person's page and through the API: takes back
+// everything they hold, each asset with the same status and note, then all
+// their accessories. Null when they hold nothing.
+export async function checkInEverything({
+  userId,
+  actorId,
+  statusId,
+  note,
+}: {
+  userId: number;
+  actorId: number | null;
+  statusId: number;
+  note: string | null;
+}): Promise<BulkSummary | null> {
+  const [assets, hasAccessories] = await Promise.all([
+    prisma.asset.findMany({
+      where: { assignedToId: userId },
+      select: { id: true },
+      orderBy: [{ type: "asc" }, { assetTag: "asc" }, { id: "asc" }],
+    }),
+    prisma.accessoryAssignment
+      .count({ where: { ...openAssignmentWhere, userId } })
+      .then((count) => count > 0),
+  ]);
+  if (assets.length === 0 && !hasAccessories) return null;
+
+  const summary = await runBulk(
+    assets.map((asset) => asset.id),
+    (assetId) =>
+      checkInAsset({ assetId, actorId, note, statusId, fromUserId: userId }),
+  );
+  // Accessories have no status, so they all come back as they are.
+  const accessories = hasAccessories
+    ? await returnAllAccessories({ userId, actorId })
+    : 0;
+  return { ...summary, accessories };
 }
 
 // The refused assets by the name the list shows, in the list's order.
