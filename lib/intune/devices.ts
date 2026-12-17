@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { joinMakerAndModel } from "@/lib/assets/format";
 import { graphGetAll, graphPostAction } from "@/lib/graph/client";
 
 // Devices managed by Intune, read from Graph with the app's own token
@@ -105,7 +106,7 @@ export function describeDevice(device: IntuneDevice): string {
   const details = [
     device.operatingSystem,
     device.serialNumber && `serial ${device.serialNumber}`,
-    [device.manufacturer, device.model].filter(Boolean).join(" "),
+    joinMakerAndModel(device.manufacturer, device.model),
   ].filter(Boolean);
   return `${device.deviceName ?? "A device"} (${details.join(", ")})`;
 }

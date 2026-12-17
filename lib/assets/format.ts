@@ -44,7 +44,22 @@ export function getAssetSubtitle(asset: AssetIdentity): string {
 
 export function formatModelName(model: AssetModelName | null): string | null {
   if (!model) return null;
-  return [model.manufacturer, model.name].filter(Boolean).join(" ");
+  return joinMakerAndModel(model.manufacturer, model.name) || null;
+}
+
+// e.g. "Dell Latitude 5440". Some makers put their name in the model itself
+// (Intune reports HP's as "HP 250 G8 Notebook PC"), and the stored name must
+// stay as Intune spells it to match the next sync, so the maker is left out
+// here instead of showing "HP HP 250 G8 Notebook PC".
+export function joinMakerAndModel(
+  manufacturer: string | null | undefined,
+  model: string | null | undefined,
+): string {
+  if (!manufacturer || !model) return manufacturer || model || "";
+  const named = model
+    .toLowerCase()
+    .startsWith(`${manufacturer.toLowerCase()} `);
+  return named ? model : `${manufacturer} ${model}`;
 }
 
 const holderNames: Record<
