@@ -65,6 +65,15 @@ export async function runSync(
   return { status: "done", ...tally };
 }
 
+// Whether a run of this kind started in the last `ms`, finished or not.
+export async function hasRecentRun(kind: SyncKind, ms: number) {
+  const run = await prisma.syncRun.findFirst({
+    where: { kind, startedAt: { gt: new Date(Date.now() - ms) } },
+    select: { id: true },
+  });
+  return run !== null;
+}
+
 // ─── Schedule ────────────────────────────────────────────────────────────────
 
 // The scheduler sends "Authorization: Bearer <CRON_SECRET>". Without
