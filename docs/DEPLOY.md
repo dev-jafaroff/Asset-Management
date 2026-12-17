@@ -11,7 +11,7 @@ GitHub ── merge to main ──▶ GitHub Actions (release.yml) ──▶ Git
                                                      docker compose pull
                                                                       ▼
 Internet ──https──▶ Cloudflare ══tunnel══▶ cloudflared ──▶ 127.0.0.1:3080 ──▶ app ──▶ db
-                                           (Docker VM in Proxmox, /opt/ams)       ▲      ▲
+                                           (Docker VM in Proxmox, /srv/ams)       ▲      ▲
                                                                           scheduler (syncs, backup)
 ```
 
@@ -21,7 +21,7 @@ Internet ──https──▶ Cloudflare ══tunnel══▶ cloudflared ─�
   - `ghcr.io/dev-jafaroff/asset-management-tools`: the full source, for
     migrations and one-off commands.
 - **The server** is the Docker VM that runs the other internal apps. It holds
-  two files in `/opt/ams` and nothing else from the repo: `compose.prod.yaml`
+  two files in `/srv/ams` and nothing else from the repo: `compose.prod.yaml`
   and `.env`. It pulls the images; GitHub never reaches into it.
 - **HTTPS** comes from Cloudflare: the Cloudflare Tunnel (`cloudflared`, a
   service on the same VM) forwards the public hostname to the app's port on
@@ -35,7 +35,7 @@ Internet ──https──▶ Cloudflare ══tunnel══▶ cloudflared ─�
   | `migrate`   | Applies pending migrations, then exits; every `up` runs it before the app starts                 |
   | `scheduler` | Intune sync hourly, user sync daily at 06:00, database backup nightly at 02:00 (Baku time, `TZ`) |
 
-All commands below run in `/opt/ams`. The `.env` there sets
+All commands below run in `/srv/ams`. The `.env` there sets
 `COMPOSE_FILE=compose.prod.yaml`, so a plain `docker compose` uses it.
 
 ## First install
@@ -53,13 +53,13 @@ ss -tln | grep -c ':3080 '    # 0 = free
 ### 2. Files
 
 Copy `compose.prod.yaml` and `.env.production.example` from the repo into
-`/opt/ams` (MobaXterm's SFTP panel, or `scp` from your machine):
+`/srv/ams` (MobaXterm's SFTP panel, or `scp` from your machine):
 
 ```bash
-sudo mkdir -p /opt/ams && sudo chown $USER /opt/ams
+sudo mkdir -p /srv/ams && sudo chown $USER /srv/ams
 ```
 
-Then, in `/opt/ams`:
+Then, in `/srv/ams`:
 
 ```bash
 mv .env.production.example .env
@@ -203,7 +203,7 @@ changed the database, restore the backup taken before it (below).
 The scheduler writes `backups/ams-<date>-<time>.dump` (`pg_dump`, custom
 format) every night and deletes those older than `BACKUP_KEEP_DAYS` (14).
 They are on the same disk as the database, so **copy them off the VM** too,
-e.g. a nightly `rsync` of `/opt/ams/backups/` to a file share, or the VM's
+e.g. a nightly `rsync` of `/srv/ams/backups/` to a file share, or the VM's
 Proxmox backup.
 
 What a backup does not hold: `.env` (keep the secrets in the team's password
