@@ -3,6 +3,7 @@ import { ApiError } from "@/lib/api/api-handler";
 import type { Prisma } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { apiEmailSchema } from "@/lib/schemas/api";
+import { hasRecentRun } from "@/lib/sync/sync-run";
 import { syncUsers } from "@/lib/users/user-sync";
 
 // People as the API finds them: by email, the key other systems know them by.
@@ -21,6 +22,10 @@ export function toApiPerson({ email, displayName, isActive }: Person) {
   return { email, displayName, isActive };
 }
 
+// A caller retrying an unknown email starts at most one user sync this often,
+// so a tight retry loop does not hammer Graph.
+const MISSING_PERSON_SYNC_MS = 60 * 1000;
+
 // The person with this email; 404 when AMS does not know them. With
 // `syncIfMissing`, an unknown email first starts a sync with Entra ID: a new
 // employee onboarded today is not in AMS until the daily user sync.
@@ -31,7 +36,11 @@ export async function getPerson(
   const find = () =>
     prisma.user.findUnique({ where: { email }, select: personSelect });
   let person = await find();
-  if (!person && syncIfMissing) {
+  if (
+    !person &&
+    syncIfMissing &&
+    !(await hasRecentRun("USERS", MISSING_PERSON_SYNC_MS))
+  ) {
     await syncUsers();
     person = await find();
   }

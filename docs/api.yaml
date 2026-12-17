@@ -16,7 +16,7 @@ info:
     **People** are identified by their email (as in Entra ID). AMS knows the
     members of the employees group in Entra ID, synced daily; when a checkout
     names someone AMS does not know yet (e.g. hired today), AMS syncs with
-    Entra ID first.
+    Entra ID first (at most once a minute).
 
     **Assets** are identified by their tag, the code on their label, e.g.
     `PC-00042`. Only labeled assets that go to a person are handed out
@@ -259,7 +259,20 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
         "404":
-          $ref: "#/components/responses/NotFound"
+          description: >-
+            No such asset, or no one with this email even after a sync with
+            Entra ID: the person may not be in the employees group yet. Retry
+            later, e.g. every 5 minutes for half an hour, then ask IT. AMS
+            syncs at most once a minute for unknown emails, so faster retries
+            only get the same answer.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: >-
+                  No one has the email jane.doe@example.com in AMS. People come
+                  from the employees group in Entra ID.
         "409":
           description: It cannot go to them now; `error` says why.
           content:
