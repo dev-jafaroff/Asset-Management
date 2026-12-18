@@ -7,6 +7,7 @@ import {
   RefreshCw,
   type LucideIcon,
 } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { IconTile } from "@/components/shared/icon-tile";
 import {
@@ -21,7 +22,10 @@ import {
   type AssetHistoryEvent,
   type FieldChange,
 } from "@/lib/assets/asset-detail";
-import type { AssetEventType } from "@/lib/generated/prisma/enums";
+import { getAssetPath } from "@/lib/assets/asset-types";
+import { getAssetDisplayName } from "@/lib/assets/format";
+import type { AssetEventType, AssetType } from "@/lib/generated/prisma/enums";
+import { getUserPath } from "@/lib/users/queries";
 import { DateTime } from "@/components/shared/date-time";
 
 type EventStyle = {
@@ -103,6 +107,38 @@ function ChangeList({ changes }: { changes: FieldChange[] }) {
   );
 }
 
+const LINK_CLASS = "font-medium text-primary hover:underline";
+
+type LinkedPerson = { id: number; displayName: string };
+
+// A person in a history entry, linked to their page.
+export function PersonLink({
+  person,
+  className = LINK_CLASS,
+}: {
+  person: LinkedPerson;
+  className?: string;
+}) {
+  return (
+    <Link href={getUserPath(person.id)} className={className}>
+      {person.displayName}
+    </Link>
+  );
+}
+
+type LinkedAsset = Parameters<typeof getAssetDisplayName>[0] & {
+  type: AssetType;
+};
+
+// An asset in a history entry, linked to its page.
+export function AssetLink({ asset }: { asset: LinkedAsset }) {
+  return (
+    <Link href={getAssetPath(asset.type, asset.id)} className={LINK_CLASS}>
+      {getAssetDisplayName(asset)}
+    </Link>
+  );
+}
+
 // What an event is about, after its label: the person on an asset page
 // ("Checked out to Aysel Huseynova"), the asset on a person's page.
 export type HistorySubject<Event> = (
@@ -122,7 +158,7 @@ type TimelineItemProps = {
   tone?: string;
   // What happened, e.g. "Checked out PC-00016 to Aysel Huseynova".
   title: ReactNode;
-  actor: { displayName: string } | null;
+  actor: LinkedPerson | null;
   date: Date;
   changes?: FieldChange[];
   note?: string | null;
@@ -154,7 +190,16 @@ export function TimelineItem({
       <div className="min-w-0 flex-1 pt-1">
         <p>{title}</p>
         <p className="text-xs text-muted-foreground">
-          {actor && `by ${actor.displayName} · `}
+          {actor && (
+            <>
+              by{" "}
+              <PersonLink
+                person={actor}
+                className="hover:text-foreground hover:underline"
+              />
+              {" · "}
+            </>
+          )}
           <DateTime date={date} />
         </p>
         {changes.length > 0 && <ChangeList changes={changes} />}
@@ -238,9 +283,7 @@ const assetEventSubject: HistorySubject<AssetHistoryEvent> = (event, style) =>
   event.targetUser && (
     <>
       {`${style.targetPreposition} `}
-      <span className="font-medium text-primary">
-        {event.targetUser.displayName}
-      </span>
+      <PersonLink person={event.targetUser} />
     </>
   );
 
