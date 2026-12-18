@@ -105,14 +105,19 @@ Core rules:
 
 Status labels live in the database and can be edited in Lookup tables; list tabs and the sidebar follow them. "Assigned" is not a label: it is derived from the holder (a user, or a company for VMs).
 
-| Label      | Type         | Meaning                                           |
-| ---------- | ------------ | ------------------------------------------------- |
-| In stock   | DEPLOYABLE   | New, unopened; ready to hand out                  |
-| In storage | DEPLOYABLE   | Used and returned; ready to hand out              |
-| Pending    | PENDING      | With IT but not ready to hand out yet (see below) |
-| In repair  | UNDEPLOYABLE | Sent for repair (at the service)                  |
-| Broken     | UNDEPLOYABLE | Broken, kept in the office; not sent for repair   |
-| Archived   | ARCHIVED     | Retired; kept for history, never deleted          |
+| Label       | Type         | Meaning                                           |
+| ----------- | ------------ | ------------------------------------------------- |
+| In stock    | DEPLOYABLE   | New, unopened; ready to hand out                  |
+| In storage  | DEPLOYABLE   | Used and returned; ready to hand out              |
+| Pending     | PENDING      | With IT but not ready to hand out yet (see below) |
+| In repair   | UNDEPLOYABLE | Sent for repair (at the service)                  |
+| Broken      | UNDEPLOYABLE | Broken, kept in the office; not sent for repair   |
+| Archived    | ARCHIVED     | Retired; kept for history, never deleted          |
+| Lost        | ARCHIVED     | Lost; out of use                                  |
+| Stolen      | ARCHIVED     | Stolen; out of use                                |
+| Written off | ARCHIVED     | Broken beyond use or repair; disposed of          |
+
+The ARCHIVED statuses are disposal: a device that is lost, stolen or written off gets one, also straight from a person (the status change checks it in, so the history says whose it was). Broken stays for a device that can still be repaired.
 
 In Snipe-IT, Pending held the devices at the service; they are migrated as In repair, and Broken as Broken. From now on Pending is used for:
 
@@ -246,7 +251,10 @@ Production runs with Docker Compose on the company's Docker VM (Proxmox), next t
 The sections left out of the MVP, each planned in detail when it starts:
 
 - [x] API for other systems (`/api/v1`, `docs/api.yaml`): OAS hands out assets by tag on onboarding and takes everything back on offboarding; people by email (an unknown one syncs with Entra first), one key per system in `API_KEYS`, every change in the history as "Via OAS". Shares the checkout and "check in all" code with the pages (`lib/assets/checkout.ts`, `checkInEverything`)
-- [ ] Procurement: its own section and resources (requests, orders, suppliers), entered by hand
+- [x] Disposal: Lost, Stolen and Written off statuses (ARCHIVED); giving one to a handed-out device checks it in
+- [ ] Procurement: its own section, apart from IT devices, for furniture, household appliances and office supplies: name, category, quantity, company, supplier (name, contact person, phone, email, VÖEN), price and currency, purchase date, warranty end, an attached file (in SharePoint, not on the server), disposal by quantity. Requests and orders stay in the procurement team's own system, written in-house; delivered goods arrive through the API, never entered by hand
+- [ ] Warranty end on IT devices too, shown under Needs attention when it is near
+- [ ] Delivered IT devices from the procurement system, through the API: created In stock (new, unopened)
 - [ ] Licenses: a separate model, not assets; Microsoft 365 read from Graph, other vendors (e.g. Adobe) entered by hand
 - [ ] Consumables and components
 - [ ] Audit scheduling and maintenance records

@@ -104,6 +104,36 @@ export function checkOutAsset({
   });
 }
 
+type AssignmentState = Prisma.AssetGetPayload<{
+  select: typeof assignmentSelect;
+}>;
+
+// Clears the holder, sets the status and writes the CHECKIN event.
+async function takeBack(
+  tx: Prisma.TransactionClient,
+  asset: AssignmentState,
+  {
+    actorId,
+    note,
+    statusId,
+  }: Omit<AssetChange, "assetId"> & {
+    statusId: number;
+  },
+): Promise<void> {
+  const { assignTo } = getAssetTypeConfig(asset.type);
+  const checkedIn = await tx.asset.update({
+    where: { id: asset.id },
+    data: { ...holderData[assignTo](null), statusId },
+    select: assignmentSelect,
+  });
+  await recordAssetCheckin(tx, {
+    before: asset,
+    after: checkedIn,
+    actorId,
+    note,
+  });
+}
+
 // Takes the asset back and gives it the chosen status, e.g. "In storage".
 // `fromUserId` is the person it is taken from, when that is what was asked
 // (e.g. "check in all" on their page); it is refused if someone else has it.
@@ -128,24 +158,15 @@ export function checkInAsset({
       return "It is no longer checked out to them.";
     }
 
-    const { assignTo } = getAssetTypeConfig(asset.type);
-    const checkedIn = await tx.asset.update({
-      where: { id: assetId },
-      data: { ...holderData[assignTo](null), statusId },
-      select: assignmentSelect,
-    });
-    await recordAssetCheckin(tx, {
-      before: asset,
-      after: checkedIn,
-      actorId,
-      note,
-    });
+    await takeBack(tx, asset, { actorId, note, statusId });
     return null;
   });
 }
 
 // Gives the asset another status, e.g. "In repair", and writes it to the
-// history. A handed-out asset keeps its holder, but cannot be archived.
+// history. A handed-out asset keeps its holder, unless the status takes it
+// out of use (an ARCHIVED one: Lost, Stolen, Written off, Archived): then it
+// is checked in with that status, so the history says whose it was.
 export function changeAssetStatus({
   assetId,
   actorId,
@@ -164,7 +185,8 @@ export function changeAssetStatus({
     });
     if (!status) return "This status no longer exists.";
     if (status.type === "ARCHIVED" && isAssetAssigned(asset)) {
-      return "It is checked out: check it in first.";
+      await takeBack(tx, asset, { actorId, note, statusId });
+      return null;
     }
 
     const changed = await tx.asset.update({
