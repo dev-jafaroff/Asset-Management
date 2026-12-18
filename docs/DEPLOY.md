@@ -202,9 +202,10 @@ changed the database, restore the backup taken before it (below).
 
 The scheduler writes `backups/ams-<date>-<time>.dump` (`pg_dump`, custom
 format) every night and deletes those older than `BACKUP_KEEP_DAYS` (14).
-They are on the same disk as the database, so **copy them off the VM** too,
-e.g. a nightly `rsync` of `/srv/ams/backups/` to a file share, or the VM's
-Proxmox backup.
+They are on the same disk as the database; the regular backup of the whole
+VM to a separate disk takes them off it. Restore from these dumps, not from a
+copy of the VM's database files: a dump is consistent, files copied while
+PostgreSQL runs may not be.
 
 What a backup does not hold: `.env` (keep the secrets in the team's password
 manager).

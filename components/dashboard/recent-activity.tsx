@@ -1,15 +1,13 @@
-import Link from "next/link";
 import { connection } from "next/server";
 import {
+  AssetLink,
   History,
   HistoryFallback,
+  PersonLink,
   type HistorySubject,
 } from "@/components/assets/asset-history";
 import type { AssetEventWithAsset } from "@/lib/assets/asset-detail";
-import { getAssetPath } from "@/lib/assets/asset-types";
-import { getAssetDisplayName } from "@/lib/assets/format";
 import { listRecentActivity } from "@/lib/dashboard/queries";
-import { getUserPath } from "@/lib/users/queries";
 
 const TITLE = "Recent activity";
 
@@ -20,21 +18,11 @@ const recentEventSubject: HistorySubject<AssetEventWithAsset> = (
   style,
 ) => (
   <>
-    <Link
-      href={getAssetPath(event.asset.type, event.asset.id)}
-      className="font-medium text-primary hover:underline"
-    >
-      {getAssetDisplayName(event.asset)}
-    </Link>
+    <AssetLink asset={event.asset} />
     {style.targetPreposition && event.targetUser && (
       <>
         {` ${style.targetPreposition} `}
-        <Link
-          href={getUserPath(event.targetUser.id)}
-          className="font-medium text-primary hover:underline"
-        >
-          {event.targetUser.displayName}
-        </Link>
+        <PersonLink person={event.targetUser} />
       </>
     )}
   </>

@@ -3,7 +3,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { checkInAllFromUser } from "@/app/(app)/users/[id]/actions";
-import { History, HistoryFallback } from "@/components/assets/asset-history";
+import {
+  AssetLink,
+  History,
+  HistoryFallback,
+} from "@/components/assets/asset-history";
 import { AssetTypeIcon } from "@/components/assets/asset-icons";
 import { StatusBadge } from "@/components/assets/status-badge";
 import { PageHeader } from "@/components/layout/page-header";
@@ -243,14 +247,7 @@ async function UserHistory({ userId }: { userId: number }) {
   return (
     <History
       events={events}
-      subject={(event) => (
-        <Link
-          href={getAssetPath(event.asset.type, event.asset.id)}
-          className="font-medium text-primary hover:underline"
-        >
-          {getAssetDisplayName(event.asset)}
-        </Link>
-      )}
+      subject={(event) => <AssetLink asset={event.asset} />}
     />
   );
 }

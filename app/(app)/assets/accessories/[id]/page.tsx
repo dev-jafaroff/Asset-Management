@@ -11,6 +11,7 @@ import { ReturnAccessoryDialog } from "@/components/accessories/return-accessory
 import {
   HistoryCard,
   HistoryFallback,
+  PersonLink,
   TimelineItem,
 } from "@/components/assets/asset-history";
 import { PageHeader } from "@/components/layout/page-header";
@@ -254,21 +255,6 @@ async function HoldersCard({
 }
 
 // ─── History ─────────────────────────────────────────────────────────────────
-
-function PersonLink({
-  person,
-}: {
-  person: { id: number; displayName: string };
-}) {
-  return (
-    <Link
-      href={getUserPath(person.id)}
-      className="font-medium text-primary hover:underline"
-    >
-      {person.displayName}
-    </Link>
-  );
-}
 
 // What each kind of entry shows, e.g. "Assigned 2 to Aysel Huseynova".
 function getTimelineEntry(entry: AccessoryHistoryEntry) {
