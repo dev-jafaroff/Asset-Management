@@ -8,7 +8,11 @@ const statuses: { name: string; type: StatusType; color: string }[] = [
   { name: "Pending", type: "PENDING", color: "#FC9403" },
   { name: "In repair", type: "UNDEPLOYABLE", color: "#FF0008" },
   { name: "Broken", type: "UNDEPLOYABLE", color: "#BB5FEC" },
+  // Out of use for good: retired, or gone (see docs/PLAN.md, Statuses).
   { name: "Archived", type: "ARCHIVED", color: "#616161" },
+  { name: "Lost", type: "ARCHIVED", color: "#8D6E63" },
+  { name: "Stolen", type: "ARCHIVED", color: "#C2185B" },
+  { name: "Written off", type: "ARCHIVED", color: "#37474F" },
 ];
 
 const companies = ["DRL", "eiLink", "EIG", "Waverity"];

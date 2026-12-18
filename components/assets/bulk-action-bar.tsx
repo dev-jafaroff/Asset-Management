@@ -199,7 +199,7 @@ function StatusDialog({ title, statuses, onSubmit }: StatusDialogProps) {
       triggerLabel="Change status"
       triggerIcon={CircleDot}
       title={title}
-      description="Who or where they are assigned to stays the same."
+      description="They stay with whoever has them, unless the status takes them out of use."
       submitLabel="Change status"
       notePlaceholder="Optional, e.g. Sent for repair, ticket 1234"
       onOpen={() => setStatusId(null)}
@@ -216,7 +216,7 @@ function StatusDialog({ title, statuses, onSubmit }: StatusDialogProps) {
           choices={statuses}
           placeholder="Choose a status"
           error={fieldErrors.statusId}
-          description="Archived only works for assets that are checked in."
+          description="A status that takes them out of use, e.g. Lost, also checks them in."
         />
       )}
     </AssignmentDialog>
