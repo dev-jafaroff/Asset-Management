@@ -2,7 +2,7 @@ import type { FormOption } from "@/lib/assets/asset-form-options";
 import type { Prisma } from "@/lib/generated/prisma/client";
 import type { StatusType } from "@/lib/generated/prisma/enums";
 import { prisma } from "@/lib/prisma";
-import { lookupSlugs, type LookupSlug } from "@/lib/schemas/lookup";
+import { adminLookupSlugs, type AdminLookupSlug } from "@/lib/schemas/lookup";
 import { formatCount } from "@/lib/utils";
 
 // The admin page of the small tables that assets point to: categories,
@@ -12,9 +12,9 @@ export const LOOKUPS_PATH = "/admin/lookups";
 export const LOOKUP_TAB_PARAM = "table";
 
 // `noun` names one row, e.g. "New category".
-type LookupTab = { slug: LookupSlug; label: string; noun: string };
+type LookupTab = { slug: AdminLookupSlug; label: string; noun: string };
 
-const lookupTabLabels: Record<LookupSlug, Omit<LookupTab, "slug">> = {
+const lookupTabLabels: Record<AdminLookupSlug, Omit<LookupTab, "slug">> = {
   statuses: { label: "Statuses", noun: "status" },
   models: { label: "Models", noun: "model" },
   categories: { label: "Categories", noun: "category" },
@@ -22,8 +22,8 @@ const lookupTabLabels: Record<LookupSlug, Omit<LookupTab, "slug">> = {
   locations: { label: "Locations", noun: "location" },
 };
 
-// In the order of lookupSlugs; the first tab is the default.
-const lookupTabs: LookupTab[] = lookupSlugs.map((slug) => ({
+// In the order of adminLookupSlugs; the first tab is the default.
+const lookupTabs: LookupTab[] = adminLookupSlugs.map((slug) => ({
   slug,
   ...lookupTabLabels[slug],
 }));
@@ -41,7 +41,7 @@ export const statusTypeOptions = Object.entries(statusTypeLabels).map(
   ([value, label]) => ({ value, label }),
 );
 
-function searchTerms(search?: string) {
+export function searchTerms(search?: string) {
   return (search?.split(/\s+/).filter(Boolean) ?? []).map((term) => ({
     contains: term,
     mode: "insensitive" as const,
@@ -49,7 +49,7 @@ function searchTerms(search?: string) {
 }
 
 // Every word must be in the name, e.g. "floor 2" finds "HQ — Floor 2".
-function nameWhere(search?: string) {
+export function nameWhere(search?: string) {
   return { AND: searchTerms(search).map((name) => ({ name })) };
 }
 
@@ -65,7 +65,7 @@ function modelWhere(search?: string): Prisma.AssetModelWhereInput {
 // e.g. "12 assets", "Not used". `inUse` rows cannot be deleted.
 export type LookupUsage = { inUse: boolean; label: string };
 
-function describeUsage(
+export function describeUsage(
   ...counts: [count: number, singular: string, plural?: string][]
 ): LookupUsage {
   const used = counts.filter(([count]) => count > 0);
@@ -99,7 +99,7 @@ export async function listLookupTabsWithCounts(
       prisma.location.count({ where }),
       prisma.statusLabel.count({ where }),
     ]);
-  const counts: Record<LookupSlug, number> = {
+  const counts: Record<AdminLookupSlug, number> = {
     categories,
     models,
     companies,
@@ -164,29 +164,41 @@ export async function listModels(search?: string) {
   }));
 }
 
+// Companies and locations hold procurement items too, which also keep them
+// from being deleted.
+const assetsAndItemsCount = {
+  _count: { select: { assets: true, procurementItems: true } },
+} as const;
+
 export async function listCompanies(search?: string) {
   const companies = await prisma.company.findMany({
     where: nameWhere(search),
-    select: { id: true, name: true, _count: { select: { assets: true } } },
+    select: { id: true, name: true, ...assetsAndItemsCount },
     orderBy: { name: "asc" },
   });
   return companies.map(({ _count, ...company }) => ({
     ...company,
     assetCount: _count.assets,
-    usage: describeUsage([_count.assets, "asset"]),
+    usage: describeUsage(
+      [_count.assets, "asset"],
+      [_count.procurementItems, "procurement item"],
+    ),
   }));
 }
 
 export async function listLocations(search?: string) {
   const locations = await prisma.location.findMany({
     where: nameWhere(search),
-    select: { id: true, name: true, _count: { select: { assets: true } } },
+    select: { id: true, name: true, ...assetsAndItemsCount },
     orderBy: { name: "asc" },
   });
   return locations.map(({ _count, ...location }) => ({
     ...location,
     assetCount: _count.assets,
-    usage: describeUsage([_count.assets, "asset"]),
+    usage: describeUsage(
+      [_count.assets, "asset"],
+      [_count.procurementItems, "procurement item"],
+    ),
   }));
 }
 

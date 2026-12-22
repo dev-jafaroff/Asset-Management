@@ -335,7 +335,7 @@ model ProcurementItem {
   companyId  Int
   company    Company               @relation(fields: [companyId], references: [id])
   locationId Int?
-  location   Location?             @relation(fields: [locationId], references: [id])
+  location   Location?             @relation(fields: [locationId], references: [id], onDelete: Restrict)
   note       String?
   purchases  ProcurementPurchase[]
   disposals  ProcurementDisposal[]
@@ -360,7 +360,7 @@ model ProcurementPurchase {
   purchasedOn DateTime        @db.Date
   warrantyEnd DateTime?       @db.Date
   supplierId  Int?
-  supplier    Supplier?       @relation(fields: [supplierId], references: [id])
+  supplier    Supplier?       @relation(fields: [supplierId], references: [id], onDelete: Restrict)
   note        String?
   actorId     Int?
   actor       User?           @relation(fields: [actorId], references: [id], onDelete: Restrict)
