@@ -1,19 +1,6 @@
 import "dotenv/config";
-import type { StatusType } from "@/lib/generated/prisma/enums";
 import { prisma } from "@/lib/prisma";
-
-const statuses: { name: string; type: StatusType; color: string }[] = [
-  { name: "In stock", type: "DEPLOYABLE", color: "#00CC00" },
-  { name: "In storage", type: "DEPLOYABLE", color: "#16B8FE" },
-  { name: "Pending", type: "PENDING", color: "#FC9403" },
-  { name: "In repair", type: "UNDEPLOYABLE", color: "#FF0008" },
-  { name: "Broken", type: "UNDEPLOYABLE", color: "#BB5FEC" },
-  // Out of use for good: retired, or gone (see docs/PLAN.md, Statuses).
-  { name: "Archived", type: "ARCHIVED", color: "#919191" },
-  { name: "Lost", type: "ARCHIVED", color: "#A26F5D" },
-  { name: "Stolen", type: "ARCHIVED", color: "#FFEA00" },
-  { name: "Written off", type: "ARCHIVED", color: "#000000" },
-];
+import { defaultStatuses } from "@/lib/schemas/lookup";
 
 const companies = ["DRL", "eiLink", "EIG", "Waverity"];
 
@@ -29,7 +16,8 @@ const accessoryCategories = [
 ];
 
 async function seedStatuses() {
-  for (const status of statuses) {
+  // Only the missing ones: a status edited in Lookup tables keeps its changes.
+  for (const status of defaultStatuses) {
     await prisma.statusLabel.upsert({
       where: { name: status.name },
       update: {},

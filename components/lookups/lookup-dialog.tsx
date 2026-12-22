@@ -43,6 +43,8 @@ export function LookupDialog({
   const isNew = values === undefined;
   const startValues = values ?? getEmptyLookupValues(fields);
   const [current, setCurrent] = useState(startValues);
+  // The row's name as saved, which its defaults go by while it is renamed.
+  const savedName = typeof values?.name === "string" ? values.name : null;
 
   return (
     <AssignmentDialog
@@ -65,6 +67,7 @@ export function LookupDialog({
           <LookupFieldControl
             key={field.name}
             field={field}
+            savedName={savedName}
             value={current[field.name] ?? null}
             error={fieldErrors[field.name]}
             onChange={(value) => {
@@ -80,6 +83,7 @@ export function LookupDialog({
 
 type FieldControlProps = {
   field: LookupField;
+  savedName: string | null;
   value: string | number | null;
   error?: string;
   onChange: (value: string | number | null) => void;
@@ -88,6 +92,7 @@ type FieldControlProps = {
 // One field, drawn by its kind.
 function LookupFieldControl({
   field,
+  savedName,
   value,
   error,
   onChange,
@@ -163,6 +168,9 @@ function LookupFieldControl({
         <ColorPicker
           labelId={`${id}-label`}
           colors={field.colors}
+          defaultColor={
+            (savedName !== null && field.defaults?.[savedName]) || null
+          }
           value={text ?? ""}
           invalid={Boolean(error)}
           onChange={onChange}
@@ -291,70 +299,136 @@ function IconPicker({
 
 const hexColorPattern = /^#[0-9a-f]{6}$/i;
 
-// Quick swatches, a picker for any other color, and the color's code, which
-// can also be typed, e.g. #2563eb.
+type Swatch = { value: string; label: string; tag?: string };
+
+function isSameColor(a: string, b: string): boolean {
+  return a.toLowerCase() === b.toLowerCase();
+}
+
+// The swatches, always as many as the quick picks: the row's default color
+// first, then the color made with the picker, then quick picks to fill up.
+function getSwatches(
+  colors: readonly Swatch[],
+  defaultColor: string | null,
+  customColor: string | null,
+): Swatch[] {
+  const fixed: Swatch[] = [];
+  if (defaultColor) {
+    fixed.push({ value: defaultColor, label: "Default color", tag: "Default" });
+  }
+  if (customColor) {
+    fixed.push({ value: customColor, label: "Your color", tag: "Custom" });
+  }
+  const picks = colors.filter(
+    (color) => !fixed.some((swatch) => isSameColor(swatch.value, color.value)),
+  );
+  return [...fixed, ...picks].slice(0, colors.length);
+}
+
+// A color on its own: not the default and not a quick pick.
+function asCustomColor(
+  value: string,
+  colors: readonly Swatch[],
+  defaultColor: string | null,
+): string | null {
+  const isKnown =
+    (defaultColor !== null && isSameColor(value, defaultColor)) ||
+    colors.some((color) => isSameColor(value, color.value));
+  return hexColorPattern.test(value) && !isKnown ? value : null;
+}
+
+// Swatches (the row's default first, marked, and a color made here, marked
+// too), the color picker for any other color, always shown as such, and the
+// color's code, which can also be typed, e.g. #2563eb.
 function ColorPicker({
   labelId,
   colors,
+  defaultColor,
   value,
   invalid,
   onChange,
 }: {
   labelId: string;
-  colors: readonly { value: string; label: string }[];
+  colors: readonly Swatch[];
+  // The row's own default, e.g. green for "In stock"; null for new rows.
+  defaultColor: string | null;
   value: string;
   invalid: boolean;
   onChange: (value: string) => void;
 }) {
-  const isValid = hexColorPattern.test(value);
-  const isPreset = colors.some(
-    (color) => color.value.toLowerCase() === value.toLowerCase(),
+  // Stays a swatch after another one is chosen, so it can be chosen again.
+  const [customColor, setCustomColor] = useState(() =>
+    asCustomColor(value, colors, defaultColor),
   );
-  const isCustom = isValid && !isPreset;
+  const change = (next: string) => {
+    const custom = asCustomColor(next, colors, defaultColor);
+    if (custom) setCustomColor(custom);
+    onChange(next);
+  };
+  const swatches = getSwatches(colors, defaultColor, customColor);
   const swatchClassName =
     "size-6 rounded-md outline-offset-2 aria-checked:outline-2 aria-checked:outline-foreground";
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <RadioGroup labelId={labelId} className="flex flex-wrap gap-2">
-        {colors.map((color) => (
-          <Radio
-            key={color.value}
-            label={color.label}
-            checked={color.value.toLowerCase() === value.toLowerCase()}
-            onSelect={() => onChange(color.value)}
-            className={swatchClassName}
-            style={{ backgroundColor: color.value }}
-          />
+    <div className="flex flex-wrap items-start gap-2">
+      <RadioGroup
+        labelId={labelId}
+        className="flex flex-wrap items-start gap-2"
+      >
+        {swatches.map((swatch) => (
+          <SwatchTag key={swatch.value} tag={swatch.tag}>
+            <Radio
+              label={swatch.label}
+              checked={isSameColor(swatch.value, value)}
+              onSelect={() => change(swatch.value)}
+              className={swatchClassName}
+              style={{ backgroundColor: swatch.value }}
+            />
+          </SwatchTag>
         ))}
       </RadioGroup>
-      {/* Any other color, from the browser's color picker. Rainbow until
-          one is picked, then that color. */}
-      <label
-        title="Any color"
-        className={cn(
-          "relative size-6 cursor-pointer rounded-md bg-[conic-gradient(red,yellow,lime,aqua,blue,magenta,red)] outline-offset-2 focus-within:ring-2 focus-within:ring-ring",
-          isCustom && "outline-2 outline-foreground",
-        )}
-        style={isCustom ? { background: value } : undefined}
-      >
-        <input
-          type="color"
-          aria-label="Any color"
-          value={isValid ? value.toLowerCase() : "#000000"}
-          onChange={(event) => onChange(event.target.value)}
-          className="absolute inset-0 size-full cursor-pointer opacity-0"
-        />
-      </label>
+      {/* Any other color, from the browser's color picker; always the
+          rainbow, so it reads as "pick your own". */}
+      <SwatchTag tag="RGB">
+        <label
+          title="Pick any color"
+          className="relative block size-6 cursor-pointer rounded-md bg-[conic-gradient(red,yellow,lime,aqua,blue,magenta,red)] focus-within:ring-2 focus-within:ring-ring"
+        >
+          <input
+            type="color"
+            aria-label="Pick any color"
+            value={
+              hexColorPattern.test(value) ? value.toLowerCase() : "#000000"
+            }
+            onChange={(event) => change(event.target.value)}
+            className="absolute inset-0 size-full cursor-pointer opacity-0"
+          />
+        </label>
+      </SwatchTag>
       <Input
         aria-label="Color code"
         value={value}
-        onChange={(event) => onChange(event.target.value.trim())}
+        onChange={(event) => change(event.target.value.trim())}
         maxLength={7}
         placeholder="#2563eb"
         aria-invalid={invalid || undefined}
         className="w-28 font-mono"
       />
+    </div>
+  );
+}
+
+// A swatch with a small word under it, e.g. "Default"; untagged ones keep
+// the same top line.
+function SwatchTag({ tag, children }: { tag?: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col items-center gap-1">
+      {children}
+      {tag && (
+        <span className="text-[10px] leading-none text-muted-foreground">
+          {tag}
+        </span>
+      )}
     </div>
   );
 }
