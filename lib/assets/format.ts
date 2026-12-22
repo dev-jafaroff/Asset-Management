@@ -20,7 +20,7 @@ export type DisplayStatus = { label: string; color: string };
 // "Assigned" is derived from the assignment, not stored as a status label.
 export const ASSIGNED_STATUS: DisplayStatus = {
   label: "Assigned",
-  color: "var(--primary)",
+  color: "#0018CC",
 };
 
 // Labeled assets are known by their tag, VMs by their name, phones by their model.
