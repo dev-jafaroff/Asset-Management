@@ -44,6 +44,7 @@ import {
 import { can } from "@/lib/permissions";
 import {
   categoryIconOptions,
+  defaultStatusColors,
   statusColorOptions,
   type LookupField,
   type LookupSlug,
@@ -231,6 +232,7 @@ async function loadLookupTable(
             label: "Color",
             kind: "color",
             colors: statusColorOptions,
+            defaults: defaultStatusColors,
           },
         ],
         rows: (await listStatuses(search)).map((status) => ({
