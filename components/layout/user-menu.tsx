@@ -19,6 +19,7 @@ import type { CurrentUser } from "@/lib/current-user";
 const roleLabels: Record<CurrentUser["role"], string> = {
   ADMIN: "Admin",
   EDITOR: "Editor",
+  PROCUREMENT: "Procurement",
   VIEWER: "Viewer",
 };
 

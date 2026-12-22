@@ -4,6 +4,12 @@ import { defaultStatuses } from "@/lib/schemas/lookup";
 
 const companies = ["DRL", "eiLink", "EIG", "Waverity"];
 
+const procurementCategories = [
+  "Furniture",
+  "Household appliances",
+  "Office supplies",
+];
+
 // Icons are keys of components/assets/asset-icons.tsx.
 const accessoryCategories = [
   { name: "Keyboard", icon: "keyboard" },
@@ -46,10 +52,21 @@ async function seedCategories() {
   }
 }
 
+async function seedProcurementCategories() {
+  for (const name of procurementCategories) {
+    await prisma.procurementCategory.upsert({
+      where: { name },
+      update: {},
+      create: { name },
+    });
+  }
+}
+
 async function main() {
   await seedStatuses();
   await seedCompanies();
   await seedCategories();
+  await seedProcurementCategories();
   console.log("Seed completed.");
 }
 

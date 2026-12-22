@@ -24,7 +24,14 @@ export function getReturnPath(value: unknown): string {
 
 // The app role values in the Entra app registration are the Role names.
 // Strongest first, so a person with several roles gets the strongest one.
-const rolesByRank: readonly Role[] = ["ADMIN", "EDITOR", "VIEWER"];
+// PROCUREMENT and EDITOR are meant for different people; someone given both
+// is an EDITOR.
+const rolesByRank: readonly Role[] = [
+  "ADMIN",
+  "EDITOR",
+  "PROCUREMENT",
+  "VIEWER",
+];
 
 // getRoleFromClaims(["VIEWER", "EDITOR"]) → "EDITOR"; no app role → null.
 export function getRoleFromClaims(roles: unknown): Role | null {
