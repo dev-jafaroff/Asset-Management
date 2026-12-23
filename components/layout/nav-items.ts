@@ -1,4 +1,5 @@
 import {
+  Armchair,
   House,
   Keyboard,
   KeyRound,
@@ -96,6 +97,13 @@ export const navSections: NavSection[] = [
     title: "Procurement",
     roles: ["ADMIN", "PROCUREMENT"],
     items: [
+      {
+        label: "Items",
+        href: "/procurement",
+        icon: Armchair,
+        exact: true,
+        rememberState: true,
+      },
       {
         label: "Suppliers",
         href: "/procurement/suppliers",

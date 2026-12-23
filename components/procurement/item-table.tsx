@@ -1,0 +1,71 @@
+import { ListTable } from "@/components/shared/list-layout";
+import { Badge } from "@/components/ui/badge";
+import {
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import type { ProcurementItemListItem } from "@/lib/procurement/queries";
+import { cn } from "@/lib/utils";
+
+const NONE = "—";
+
+// Procurement items, one stock each, with the latest purchase.
+export function ItemTable({ items }: { items: ProcurementItemListItem[] }) {
+  return (
+    <ListTable>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Name</TableHead>
+          <TableHead>Category</TableHead>
+          <TableHead>Company</TableHead>
+          <TableHead>Location</TableHead>
+          <TableHead className="text-right">Quantity</TableHead>
+          <TableHead className="text-right">Last price</TableHead>
+          <TableHead>Last purchased</TableHead>
+          <TableHead>Supplier</TableHead>
+          <TableHead>Warranty until</TableHead>
+          <TableHead>Last disposed</TableHead>
+        </TableRow>
+      </TableHeader>
+
+      <TableBody>
+        {items.map((item) => (
+          <TableRow key={item.id}>
+            <TableCell className="font-medium">{item.name}</TableCell>
+            <TableCell>{item.category}</TableCell>
+            <TableCell>{item.company}</TableCell>
+            <TableCell>{item.location ?? NONE}</TableCell>
+            <TableCell className="text-right tabular-nums">
+              {item.quantity > 0 ? (
+                item.quantity
+              ) : (
+                <Badge variant="outline">None left</Badge>
+              )}
+            </TableCell>
+            <TableCell className="text-right whitespace-nowrap tabular-nums">
+              {item.price ?? NONE}
+            </TableCell>
+            <TableCell className="whitespace-nowrap">
+              {item.purchasedOn ?? NONE}
+            </TableCell>
+            <TableCell>{item.supplier ?? NONE}</TableCell>
+            <TableCell
+              className={cn(
+                "whitespace-nowrap",
+                item.warrantyOver && "text-muted-foreground",
+              )}
+            >
+              {item.warrantyEnd ?? NONE}
+            </TableCell>
+            <TableCell className="whitespace-nowrap">
+              {item.disposedOn ?? NONE}
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </ListTable>
+  );
+}
