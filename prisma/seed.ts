@@ -21,6 +21,21 @@ const accessoryCategories = [
   { name: "Charger", icon: "charger" },
 ];
 
+// Icons of the asset categories brought over from Snipe-IT. They are not
+// created here, only given an icon where they exist and have none yet.
+const assetCategoryIcons = [
+  { name: "Monitors", icon: "monitor" },
+  { name: "Network Devices", icon: "switch" },
+  { name: "Personal Computers", icon: "laptop" },
+  { name: "Printers", icon: "printer" },
+  { name: "Servers", icon: "server" },
+  { name: "Storages", icon: "hard-drive" },
+  { name: "TV", icon: "tv" },
+  { name: "UPS", icon: "ups" },
+  { name: "Video Conferencing System", icon: "speaker" },
+  { name: "WorkStations", icon: "desktop" },
+];
+
 async function seedStatuses() {
   // Only the missing ones: a status edited in Lookup tables keeps its changes.
   for (const status of defaultStatuses) {
@@ -48,6 +63,16 @@ async function seedCategories() {
       where: { name: category.name },
       update: {},
       create: category,
+    });
+  }
+  // Only an empty icon is filled: one picked in Lookup tables stays.
+  for (const { name, icon } of [
+    ...accessoryCategories,
+    ...assetCategoryIcons,
+  ]) {
+    await prisma.category.updateMany({
+      where: { name, icon: null },
+      data: { icon },
     });
   }
 }
