@@ -4,6 +4,7 @@ import { ASSETS_PATH } from "@/lib/assets/asset-types";
 import { getCurrentUser } from "@/lib/current-user";
 import { MobileNav } from "./mobile-nav";
 import { SidebarNav } from "./sidebar-nav";
+import { ThemeMenu } from "./theme-menu";
 import { UserMenu, UserMenuFallback } from "./user-menu";
 
 export function AppHeader() {
@@ -20,7 +21,8 @@ export function AppHeader() {
         className="max-w-sm"
       />
 
-      <div className="ml-auto">
+      <div className="ml-auto flex items-center gap-1">
+        <ThemeMenu />
         <Suspense fallback={<UserMenuFallback />}>
           <SignedInUserMenu />
         </Suspense>
