@@ -1,8 +1,11 @@
 import { AssetFilters } from "@/components/assets/asset-filters";
+import {
+  AssetExportButton,
+  AssetSelectionProvider,
+} from "@/components/assets/asset-selection";
 import { AssetTable } from "@/components/assets/asset-table";
 import { ColumnMenu } from "@/components/assets/column-menu";
 import { StatusTabs } from "@/components/assets/status-tabs";
-import { ExportButton } from "@/components/shared/export-button";
 import { ListSearch } from "@/components/shared/list-search";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getPermittedBulkActionOptions } from "@/lib/assets/asset-form-options";
@@ -82,37 +85,39 @@ export async function AssetList({
         />
       </div>
 
-      <StatusTabs
-        activeSlug={activeTab.slug}
-        actions={
-          <div className="flex gap-2">
-            <ExportButton
-              href={buildHref(ASSET_EXPORT_PATH, params, {
-                [ASSET_EXPORT_TYPE_PARAM]:
-                  type && getAssetTypeConfig(type).slug,
-              })}
-            />
-            <ColumnMenu type={type} />
-          </div>
-        }
-        tabs={tabs.map((tab) => ({
-          slug: tab.slug,
-          label: tab.label,
-          color: tab.color,
-          count: tab.count,
-          href: buildHref(basePath, params, {
-            [STATUS_PARAM]: toStatusParam(tab.slug),
-          }),
-        }))}
-      />
+      <AssetSelectionProvider assets={assets}>
+        <StatusTabs
+          activeSlug={activeTab.slug}
+          actions={
+            <div className="flex gap-2">
+              <AssetExportButton
+                href={buildHref(ASSET_EXPORT_PATH, params, {
+                  [ASSET_EXPORT_TYPE_PARAM]:
+                    type && getAssetTypeConfig(type).slug,
+                })}
+              />
+              <ColumnMenu type={type} />
+            </div>
+          }
+          tabs={tabs.map((tab) => ({
+            slug: tab.slug,
+            label: tab.label,
+            color: tab.color,
+            count: tab.count,
+            href: buildHref(basePath, params, {
+              [STATUS_PARAM]: toStatusParam(tab.slug),
+            }),
+          }))}
+        />
 
-      {assets.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          {getEmptyMessage(search, Object.keys(filters).length > 0)}
-        </p>
-      ) : (
-        <AssetTable assets={assets} type={type} bulkOptions={bulkOptions} />
-      )}
+        {assets.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            {getEmptyMessage(search, Object.keys(filters).length > 0)}
+          </p>
+        ) : (
+          <AssetTable type={type} bulkOptions={bulkOptions} />
+        )}
+      </AssetSelectionProvider>
     </div>
   );
 }

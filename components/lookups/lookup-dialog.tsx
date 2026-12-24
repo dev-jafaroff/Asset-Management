@@ -14,6 +14,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import type { AssignmentErrors } from "@/lib/assets/checkout";
 import {
   getEmptyLookupValues,
@@ -126,16 +127,27 @@ function LookupFieldControl({
         )}
       </FieldLabel>
 
-      {field.kind === "text" && (
-        <Input
-          id={id}
-          value={text ?? ""}
-          onChange={(event) => onChange(event.target.value)}
-          maxLength={LOOKUP_NAME_MAX_LENGTH}
-          placeholder={field.placeholder}
-          aria-invalid={error ? true : undefined}
-        />
-      )}
+      {field.kind === "text" &&
+        (field.multiline ? (
+          <Textarea
+            id={id}
+            value={text ?? ""}
+            onChange={(event) => onChange(event.target.value)}
+            maxLength={field.maxLength ?? LOOKUP_NAME_MAX_LENGTH}
+            placeholder={field.placeholder}
+            aria-invalid={error ? true : undefined}
+          />
+        ) : (
+          <Input
+            id={id}
+            type={field.inputType}
+            value={text ?? ""}
+            onChange={(event) => onChange(event.target.value)}
+            maxLength={field.maxLength ?? LOOKUP_NAME_MAX_LENGTH}
+            placeholder={field.placeholder}
+            aria-invalid={error ? true : undefined}
+          />
+        ))}
 
       {field.kind === "segmented" && (
         <RadioGroup

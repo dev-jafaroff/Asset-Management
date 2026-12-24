@@ -5,7 +5,7 @@ import type { z } from "zod";
 import type { AssignmentErrors } from "@/lib/assets/checkout";
 import { getCurrentUser } from "@/lib/current-user";
 import { Prisma } from "@/lib/generated/prisma/client";
-import { can } from "@/lib/permissions";
+import { can, type Permission } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { getFirstFieldErrors } from "@/lib/schemas/asset";
 import {
@@ -16,6 +16,7 @@ import {
   modelSchema,
   namedLookupSchema,
   statusSchema,
+  supplierSchema,
   type LookupSlug,
   type LookupValues,
 } from "@/lib/schemas/lookup";
@@ -91,6 +92,24 @@ const lookupSavers: Record<LookupSlug, LookupSave> = {
   ),
   // The type says what a status means (e.g. archived), so it is fixed while
   // assets use it: changing it would quietly change all of them.
+  suppliers: lookupSaver(
+    supplierSchema,
+    "Another supplier already has this name.",
+    async (id, data) => {
+      await (id === null
+        ? prisma.supplier.create({ data })
+        : prisma.supplier.update({ where: { id }, data }));
+    },
+  ),
+  "procurement-categories": lookupSaver(
+    namedLookupSchema,
+    "Another category already has this name.",
+    async (id, data) => {
+      await (id === null
+        ? prisma.procurementCategory.create({ data })
+        : prisma.procurementCategory.update({ where: { id }, data }));
+    },
+  ),
   statuses: lookupSaver(
     statusSchema,
     "Another status already has this name.",
@@ -118,18 +137,42 @@ const lookupSavers: Record<LookupSlug, LookupSave> = {
   ),
 };
 
-// Only admins change lookup tables. Returns the table, or the message to
-// show when the user or the table is not allowed.
+// Who may change a table, and what everyone else is told.
+type LookupAccess = { permission: Permission; refusal: string };
+
+const adminsOnly: LookupAccess = {
+  permission: "lookup:manage",
+  refusal: "Only admins can change lookup tables.",
+};
+
+const procurementStaff: LookupAccess = {
+  permission: "procurement:edit",
+  refusal: "Only procurement staff and admins can change this table.",
+};
+
+const lookupAccess: Record<LookupSlug, LookupAccess> = {
+  statuses: adminsOnly,
+  models: adminsOnly,
+  categories: adminsOnly,
+  companies: adminsOnly,
+  locations: adminsOnly,
+  suppliers: procurementStaff,
+  "procurement-categories": procurementStaff,
+};
+
+// Returns the table, or the message to show when the table is unknown or
+// the user may not change it.
 async function authorizeLookup(
   slug: unknown,
 ): Promise<{ table: LookupSlug } | { errors: AssignmentErrors }> {
-  const user = await getCurrentUser();
-  if (!can(user.role, "lookup:manage")) {
-    return { errors: { message: "Only admins can change lookup tables." } };
-  }
   const table = lookupSlugSchema.safeParse(slug);
   if (!table.success) {
     return { errors: { message: "Unknown table. Reload the page." } };
+  }
+  const access = lookupAccess[table.data];
+  const user = await getCurrentUser();
+  if (!can(user.role, access.permission)) {
+    return { errors: { message: access.refusal } };
   }
   return { table: table.data };
 }
@@ -158,6 +201,9 @@ const lookupDeleters: Record<LookupSlug, (id: number) => Promise<unknown>> = {
   categories: (id) => prisma.category.delete({ where: { id } }),
   companies: (id) => prisma.company.delete({ where: { id } }),
   locations: (id) => prisma.location.delete({ where: { id } }),
+  suppliers: (id) => prisma.supplier.delete({ where: { id } }),
+  "procurement-categories": (id) =>
+    prisma.procurementCategory.delete({ where: { id } }),
 };
 
 // Deletes a row nothing uses; null when done. A row in use is refused by the

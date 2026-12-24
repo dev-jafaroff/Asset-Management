@@ -9,19 +9,22 @@ import {
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense, type CSSProperties, type ReactNode } from "react";
-import { saveLookup } from "@/app/(app)/admin/lookups/actions";
+import { Suspense, type CSSProperties } from "react";
 import { CategoryIcon } from "@/components/assets/asset-icons";
 import { PageHeader } from "@/components/layout/page-header";
-import { LookupDialog } from "@/components/lookups/lookup-dialog";
 import {
-  LookupTable,
-  type LookupColumn,
-  type LookupForm,
-  type LookupRow,
+  LookupSection,
+  LookupSectionFallback,
+  nameField,
+  RowName,
+  RowUsage,
+} from "@/components/lookups/lookup-section";
+import type {
+  LookupColumn,
+  LookupForm,
+  LookupRow,
 } from "@/components/lookups/lookup-table";
 import { ListPage } from "@/components/shared/list-layout";
-import { ListSearch } from "@/components/shared/list-search";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCurrentUser } from "@/lib/current-user";
@@ -47,7 +50,7 @@ import {
   defaultStatusColors,
   statusColorOptions,
   type LookupField,
-  type LookupSlug,
+  type AdminLookupSlug,
 } from "@/lib/schemas/lookup";
 import {
   buildHref,
@@ -99,40 +102,22 @@ async function LookupList({
     noun: activeTab.noun,
     fields,
   };
-  const tableName = activeTab.label.toLowerCase();
 
   return (
     <div className="flex min-h-0 flex-col gap-5 md:flex-row">
       <LookupNav tabs={tabs} activeSlug={activeTab.slug} />
-
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <ListSearch
-            label={`Search ${tableName}`}
-            placeholder={`Search ${tableName}…`}
-            className="max-w-xs"
-          />
-          <LookupDialog
-            noun={form.noun}
-            fields={form.fields}
-            onSave={saveLookup.bind(null, form.slug, null)}
-          />
-        </div>
-        {rows.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            {search
-              ? `No ${tableName} match “${search}”.`
-              : `No ${tableName} yet.`}
-          </p>
-        ) : (
-          <LookupTable columns={columns} rows={rows} form={form} />
-        )}
-      </div>
+      <LookupSection
+        label={activeTab.label}
+        form={form}
+        columns={columns}
+        rows={rows}
+        search={search}
+      />
     </div>
   );
 }
 
-const lookupTabIcons: Record<LookupSlug, LucideIcon> = {
+const lookupTabIcons: Record<AdminLookupSlug, LucideIcon> = {
   statuses: CircleDot,
   models: Boxes,
   categories: LayoutGrid,
@@ -146,7 +131,7 @@ function LookupNav({
   activeSlug,
 }: {
   tabs: LookupTabWithCount[];
-  activeSlug: LookupSlug;
+  activeSlug: AdminLookupSlug;
 }) {
   return (
     <nav
@@ -185,25 +170,14 @@ function LookupNav({
   );
 }
 
-const nameField = {
-  name: "name",
-  label: "Name",
-  kind: "text",
-} as const satisfies LookupField;
-
 const assetsColumn: LookupColumn = {
   label: "Assets",
   className: "text-right tabular-nums",
 };
 
-// The name of a row, as the first thing to read in it.
-function RowName({ children }: { children: ReactNode }) {
-  return <span className="font-semibold">{children}</span>;
-}
-
 // The columns, rows and dialog fields of one tab.
 async function loadLookupTable(
-  slug: LookupSlug,
+  slug: AdminLookupSlug,
   search?: string,
 ): Promise<{
   columns: LookupColumn[];
@@ -322,12 +296,7 @@ async function loadLookupTable(
               <CategoryIcon iconKey={category.icon} />
               <RowName>{category.name}</RowName>
             </span>,
-            <span
-              key="usage"
-              className={cn(!category.usage.inUse && "text-muted-foreground")}
-            >
-              {category.usage.label}
-            </span>,
+            <RowUsage key="usage" usage={category.usage} />,
           ],
         })),
       };
@@ -370,14 +339,7 @@ function LookupListFallback() {
           <Skeleton key={index} className="h-8" />
         ))}
       </div>
-      <div className="flex flex-1 flex-col gap-4">
-        <Skeleton className="h-8 w-full max-w-xs" />
-        <div className="flex flex-col gap-3 rounded-lg border bg-card p-4">
-          {Array.from({ length: 5 }, (_, index) => (
-            <Skeleton key={index} className="h-5" />
-          ))}
-        </div>
-      </div>
+      <LookupSectionFallback />
       <span className="sr-only">Loading lookup tables…</span>
     </div>
   );

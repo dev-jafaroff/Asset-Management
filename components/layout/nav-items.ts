@@ -1,4 +1,5 @@
 import {
+  Armchair,
   House,
   Keyboard,
   KeyRound,
@@ -6,7 +7,9 @@ import {
   Package,
   RefreshCw,
   ScanLine,
+  Shapes,
   Tags,
+  Truck,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -88,6 +91,31 @@ export const navSections: NavSection[] = [
       },
       { label: "Licenses", href: "/licenses", icon: KeyRound },
       { label: "Scan", href: SCAN_PATH, icon: ScanLine },
+    ],
+  },
+  {
+    title: "Procurement",
+    roles: ["ADMIN", "PROCUREMENT"],
+    items: [
+      {
+        label: "Items",
+        href: "/procurement",
+        icon: Armchair,
+        exact: true,
+        rememberState: true,
+      },
+      {
+        label: "Suppliers",
+        href: "/procurement/suppliers",
+        icon: Truck,
+        rememberState: true,
+      },
+      {
+        label: "Categories",
+        href: "/procurement/categories",
+        icon: Shapes,
+        rememberState: true,
+      },
     ],
   },
   {

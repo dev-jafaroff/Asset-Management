@@ -1,9 +1,13 @@
 import { z } from "zod";
 import { StatusType } from "@/lib/generated/prisma/enums";
-import { requiredChoice } from "@/lib/schemas/asset";
+import {
+  optionalPattern,
+  optionalText,
+  requiredChoice,
+} from "@/lib/schemas/asset";
 
 // The tabs of the lookup tables page, each one table, in the page's order.
-export const lookupSlugs = [
+export const adminLookupSlugs = [
   "statuses",
   "models",
   "categories",
@@ -11,9 +15,21 @@ export const lookupSlugs = [
   "locations",
 ] as const;
 
-export type LookupSlug = (typeof lookupSlugs)[number];
+// The tables of the procurement section, each on its own page.
+export const procurementLookupSlugs = [
+  "suppliers",
+  "procurement-categories",
+] as const;
 
-export const lookupSlugSchema = z.enum(lookupSlugs);
+export type AdminLookupSlug = (typeof adminLookupSlugs)[number];
+export type ProcurementLookupSlug = (typeof procurementLookupSlugs)[number];
+// Every table the lookup dialogs save to.
+export type LookupSlug = AdminLookupSlug | ProcurementLookupSlug;
+
+export const lookupSlugSchema = z.enum([
+  ...adminLookupSlugs,
+  ...procurementLookupSlugs,
+]);
 // An existing row.
 export const lookupRowIdSchema = z.number().int().positive();
 // Null when the dialog adds a new row.
@@ -157,7 +173,17 @@ type LookupFieldBase = {
 
 export type LookupField = LookupFieldBase &
   (
-    | { kind: "text"; placeholder?: string; optional?: boolean }
+    | {
+        kind: "text";
+        placeholder?: string;
+        optional?: boolean;
+        // Several lines, for a note; one line otherwise.
+        multiline?: boolean;
+        // Defaults to LOOKUP_NAME_MAX_LENGTH.
+        maxLength?: number;
+        // So phones show a number pad, and browsers can fill in emails.
+        inputType?: "email" | "tel";
+      }
     // A row of another table, e.g. a model's category.
     | {
         kind: "choice";
@@ -222,8 +248,27 @@ export const modelSchema = z.object({
   categoryId: requiredChoice("Choose a category."),
 });
 
-// Companies and locations only have a name.
+// Companies, locations and procurement categories only have a name.
 export const namedLookupSchema = z.object({ name: nameSchema });
+
+export const LOOKUP_NOTE_MAX_LENGTH = 500;
+
+// Optional text in a lookup dialog, e.g. a supplier's phone.
+const optionalLookupText = optionalText(LOOKUP_NAME_MAX_LENGTH);
+
+export const supplierSchema = z.object({
+  name: nameSchema,
+  contactName: optionalLookupText,
+  phone: optionalLookupText,
+  email: optionalPattern(
+    LOOKUP_NAME_MAX_LENGTH,
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+    "Enter an email like sales@example.com.",
+  ),
+  // VÖEN, the Azerbaijani tax id: ten digits.
+  taxId: optionalPattern(10, /^\d{10}$/, "A VÖEN has 10 digits."),
+  note: optionalText(LOOKUP_NOTE_MAX_LENGTH),
+});
 
 export const statusSchema = z.object({
   name: nameSchema,

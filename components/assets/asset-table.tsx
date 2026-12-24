@@ -1,13 +1,13 @@
 "use client";
 
-import { useTable, type RowSelectionState } from "@tanstack/react-table";
+import { useTable } from "@tanstack/react-table";
 import Link from "next/link";
-import { useState } from "react";
 import {
   assetTableFeatures,
   getAssetColumns,
 } from "@/components/assets/asset-columns";
 import { AssetTypeIcon } from "@/components/assets/asset-icons";
+import { useAssetSelection } from "@/components/assets/asset-selection";
 import { BulkActionBar } from "@/components/assets/bulk-action-bar";
 import { useAssetColumnVisibility } from "@/components/assets/column-menu";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -23,11 +23,9 @@ import { useRowNavigation } from "@/hooks/use-row-navigation";
 import type { BulkActionOptions } from "@/lib/assets/asset-form-options";
 import { getAssetPath } from "@/lib/assets/asset-types";
 import { getAssetDisplayName } from "@/lib/assets/format";
-import type { AssetListItem } from "@/lib/assets/queries";
 import type { AssetType } from "@/lib/generated/prisma/enums";
 
 type AssetTableProps = {
-  assets: AssetListItem[];
   // Omitted on "All assets": shows the generic column set.
   type?: AssetType;
   // The lists of the bulk action dialogs; only given to people who may edit,
@@ -35,22 +33,12 @@ type AssetTableProps = {
   bulkOptions?: BulkActionOptions;
 };
 
-// The selected rows, by asset id. A selection belongs to the rows on screen:
-// another page, tab or filter, or a reload after an action, starts empty.
-function useRowSelection(assets: AssetListItem[]) {
-  const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
-  const [selectedFrom, setSelectedFrom] = useState(assets);
-  if (selectedFrom !== assets) {
-    setSelectedFrom(assets);
-    setRowSelection({});
-  }
-  return [rowSelection, setRowSelection] as const;
-}
-
-export function AssetTable({ assets, type, bulkOptions }: AssetTableProps) {
+// The rows and their selection come from AssetSelectionProvider, which the
+// Export button above the list reads too.
+export function AssetTable({ type, bulkOptions }: AssetTableProps) {
   const getRowLinkProps = useRowNavigation();
   const { visibility } = useAssetColumnVisibility(type);
-  const [rowSelection, setRowSelection] = useRowSelection(assets);
+  const { assets, rowSelection, setRowSelection } = useAssetSelection();
   const selectable = bulkOptions !== undefined;
   const table = useTable({
     features: assetTableFeatures,

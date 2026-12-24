@@ -43,7 +43,7 @@ export type AssetNotesInput = z.infer<typeof assetNotesSchema>;
 // ─── Asset form ──────────────────────────────────────────────────────────────
 
 // Text inputs give "" when empty; it is stored as null.
-function optionalText(maxLength: number) {
+export function optionalText(maxLength: number) {
   return z
     .string()
     .trim()
@@ -52,7 +52,11 @@ function optionalText(maxLength: number) {
 }
 
 // Same, for text that must match a pattern when it is filled in.
-function optionalPattern(maxLength: number, pattern: RegExp, message: string) {
+export function optionalPattern(
+  maxLength: number,
+  pattern: RegExp,
+  message: string,
+) {
   return z
     .string()
     .trim()
