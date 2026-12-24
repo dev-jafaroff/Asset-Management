@@ -2,6 +2,7 @@ import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const EXPORT_HINT = "Download as an Excel file";
+const EXPORT_SELECTED_HINT = "Download the selected rows as an Excel file";
 
 // Downloads a list as it is shown: `href` is the list's export route with
 // the list's params (tab, search, filters).
@@ -40,9 +41,14 @@ export function ExportSelectedButton({
       {ids.map((id) => (
         <input key={id} type="hidden" name={field} value={id} />
       ))}
-      <Button type="submit" variant="outline" size="sm" title={EXPORT_HINT}>
+      <Button
+        type="submit"
+        variant="outline"
+        size="sm"
+        title={EXPORT_SELECTED_HINT}
+      >
         <Download aria-hidden />
-        Export
+        Export selected
       </Button>
     </form>
   );
