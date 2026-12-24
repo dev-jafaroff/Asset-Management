@@ -18,7 +18,7 @@ Replace Snipe-IT with a simple, compact internal system tailored to the company'
 - New QR generation, label printing and camera scanning
 - CSV export
 
-**Not in the MVP (later, Phase 7):** licenses (separate section: Microsoft 365 read from Graph, other vendors such as Adobe entered manually — maybe synced from vendor admin APIs later), consumables, components, procurement section (its own resources, entered by hand), audit scheduling, maintenance records, mobile app (React Native).
+**Not in the MVP (later, Phase 7):** licenses (separate section: Microsoft 365 read from Graph, other vendors such as Adobe entered manually — maybe synced from vendor admin APIs later), consumables, components, procurement section (its own resources, entered by hand), audit scheduling, maintenance records, languages (AZ / RU / EN), light and dark mode, mobile app (React Native).
 
 ## Technology stack
 
@@ -252,9 +252,11 @@ The sections left out of the MVP, each planned in detail when it starts:
 
 - [x] API for other systems (`/api/v1`, `docs/api.yaml`): OAS hands out assets by tag on onboarding and takes everything back on offboarding; people by email (an unknown one syncs with Entra first), one key per system in `API_KEYS`, every change in the history as "Via OAS". Shares the checkout and "check in all" code with the pages (`lib/assets/checkout.ts`, `checkInEverything`)
 - [x] Disposal: Lost, Stolen and Written off statuses (ARCHIVED); giving one to a handed-out device checks it in
-- [ ] Procurement: its own section, apart from IT devices, for furniture, household appliances and office supplies: name, category, quantity, company, supplier (name, contact person, phone, email, VÖEN), price and currency, purchase date, warranty end, an attached file (in SharePoint, not on the server), disposal by quantity. Requests and orders stay in the procurement team's own system, written in-house; delivered goods arrive through the API, never entered by hand
+- [x] Procurement: its own section (`/procurement`), apart from IT devices, for furniture, household appliances and office supplies, entered by hand and synced with no other system. One stock per item and company; each purchase is a batch with its quantity, unit price and currency (AZN / USD / EUR), date, supplier and warranty end; disposal by quantity with a reason (broken, lost, stolen, other), never more than is left. Suppliers (name, contact person, phone, email, VÖEN) and procurement categories are kept by procurement staff; the PROCUREMENT role edits the section and reads the rest. The item list exports to Excel
+- [ ] Procurement: an attached file per purchase (in SharePoint, not on the server)
 - [ ] Warranty end on IT devices too, shown under Needs attention when it is near
-- [ ] Delivered IT devices from the procurement system, through the API: created In stock (new, unopened)
+- [ ] Languages: AZ, RU and EN, picked with a flag menu in the header, left of the profile; English stays the default and the language of code, comments and docs
+- [ ] Light and dark mode, picked in the header, left of the language menu
 - [ ] Licenses: a separate model, not assets; Microsoft 365 read from Graph, other vendors (e.g. Adobe) entered by hand
 - [ ] Consumables and components
 - [ ] Audit scheduling and maintenance records
