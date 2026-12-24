@@ -3,13 +3,13 @@ import type { Prisma } from "@/lib/generated/prisma/client";
 import type { Currency } from "@/lib/generated/prisma/enums";
 import { describeUsage, nameWhere, searchTerms } from "@/lib/lookups/queries";
 import { prisma } from "@/lib/prisma";
-import { formatDate } from "@/lib/utils";
 
 // The procurement section: furniture, household appliances and office
 // supplies, kept apart from IT assets and entered by hand.
 
 export const PROCUREMENT_PATH = "/procurement";
 export const NEW_PROCUREMENT_ITEM_PATH = `${PROCUREMENT_PATH}/new`;
+export const PROCUREMENT_EXPORT_PATH = `${PROCUREMENT_PATH}/export`;
 
 export function getProcurementItemPath(id: number): string {
   return `${PROCUREMENT_PATH}/${id}`;
@@ -28,7 +28,7 @@ const priceFormat = new Intl.NumberFormat("en-GB", {
 
 // A unit price with its currency, e.g. "120.00 AZN".
 export function formatPrice(
-  price: Prisma.Decimal | null,
+  price: Prisma.Decimal | number | null,
   currency: Currency | null,
 ): string | null {
   if (price === null || currency === null) return null;
@@ -51,8 +51,8 @@ function itemWhere(search?: string): Prisma.ProcurementItemWhereInput {
   };
 }
 
-// One row of the item list, ready to show: prices and dates are text
-// already, so the table and a later export read them the same way.
+// One row of the item list. Prices and dates stay numbers and dates, so the
+// export can sort and sum them; the table formats them.
 export type ProcurementItemListItem = {
   id: number;
   name: string;
@@ -62,13 +62,13 @@ export type ProcurementItemListItem = {
   // Bought minus disposed of.
   quantity: number;
   // Of the latest purchase.
-  price: string | null;
-  purchasedOn: string | null;
+  unitPrice: number | null;
+  currency: Currency | null;
+  purchasedOn: Date | null;
   supplier: string | null;
-  // The warranty that runs longest, and whether it is over.
-  warrantyEnd: string | null;
-  warrantyOver: boolean;
-  disposedOn: string | null;
+  // The warranty that runs longest.
+  warrantyEnd: Date | null;
+  disposedOn: Date | null;
 };
 
 export async function listProcurementItems(
@@ -114,12 +114,9 @@ export async function listProcurementItems(
   ]);
   const bought = new Map(purchases.map((row) => [row.itemId, row]));
   const disposed = new Map(disposals.map((row) => [row.itemId, row]));
-  const now = new Date();
 
   return items.map((item) => {
     const [latest] = item.purchases;
-    const warrantyEnd = bought.get(item.id)?._max.warrantyEnd ?? null;
-    const disposedOn = disposed.get(item.id)?._max.disposedOn ?? null;
     return {
       id: item.id,
       name: item.name,
@@ -129,12 +126,12 @@ export async function listProcurementItems(
       quantity:
         (bought.get(item.id)?._sum.quantity ?? 0) -
         (disposed.get(item.id)?._sum.quantity ?? 0),
-      price: latest ? formatPrice(latest.unitPrice, latest.currency) : null,
-      purchasedOn: latest ? formatDate(latest.purchasedOn) : null,
+      unitPrice: latest?.unitPrice == null ? null : Number(latest.unitPrice),
+      currency: latest?.currency ?? null,
+      purchasedOn: latest?.purchasedOn ?? null,
       supplier: latest?.supplier?.name ?? null,
-      warrantyEnd: warrantyEnd && formatDate(warrantyEnd),
-      warrantyOver: warrantyEnd !== null && warrantyEnd < now,
-      disposedOn: disposedOn && formatDate(disposedOn),
+      warrantyEnd: bought.get(item.id)?._max.warrantyEnd ?? null,
+      disposedOn: disposed.get(item.id)?._max.disposedOn ?? null,
     };
   });
 }

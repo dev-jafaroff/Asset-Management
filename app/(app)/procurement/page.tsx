@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { PageHeader } from "@/components/layout/page-header";
 import { LookupSectionFallback } from "@/components/lookups/lookup-section";
 import { ItemTable } from "@/components/procurement/item-table";
+import { ExportButton } from "@/components/shared/export-button";
 import { ListPage } from "@/components/shared/list-layout";
 import { ListSearch } from "@/components/shared/list-search";
 import { RequirePermission } from "@/components/shared/require-permission";
@@ -15,8 +16,14 @@ import { can } from "@/lib/permissions";
 import {
   listProcurementItems,
   NEW_PROCUREMENT_ITEM_PATH,
+  PROCUREMENT_EXPORT_PATH,
 } from "@/lib/procurement/queries";
-import { getParam, SEARCH_PARAM, type SearchParams } from "@/lib/search-params";
+import {
+  buildHref,
+  getParam,
+  SEARCH_PARAM,
+  type SearchParams,
+} from "@/lib/search-params";
 
 export const metadata: Metadata = { title: "Procurement items" };
 
@@ -57,16 +64,20 @@ async function ItemList({
   const user = await getCurrentUser();
   if (!can(user.role, "procurement:edit")) notFound();
 
-  const search = getParam(await searchParams, SEARCH_PARAM);
+  const params = await searchParams;
+  const search = getParam(params, SEARCH_PARAM);
   const items = await listProcurementItems(search);
 
   return (
     <div className="flex min-h-0 flex-col gap-4">
-      <ListSearch
-        label="Search items"
-        placeholder="Search by name, category, company or supplier"
-        className="max-w-sm"
-      />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <ListSearch
+          label="Search items"
+          placeholder="Search by name, category, company or supplier"
+          className="max-w-sm"
+        />
+        <ExportButton href={buildHref(PROCUREMENT_EXPORT_PATH, params)} />
+      </div>
       {items.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           {search ? `No items match “${search}”.` : "No items yet."}

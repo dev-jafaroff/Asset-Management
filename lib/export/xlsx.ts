@@ -1,6 +1,6 @@
 import { Workbook } from "exceljs";
 import { getCurrentUser } from "@/lib/current-user";
-import { can } from "@/lib/permissions";
+import { can, type Permission } from "@/lib/permissions";
 import { formatSortableDate, formatSortableDateTime } from "@/lib/utils";
 
 // Text stays text (serials keep their leading zeros, phone numbers their
@@ -28,6 +28,8 @@ export type ExportFile = {
   name: string;
   // The sheet's name in Excel, e.g. "PCs".
   sheet: string;
+  // Who may download it, when the list itself is not open to everyone.
+  permission?: Permission;
 };
 
 const formats: Record<ExportFormat, { numFmt: string; width: number }> = {
@@ -101,8 +103,11 @@ export async function exportXlsx<Row>(
   load: () => Promise<ExportTable<Row>>,
 ): Promise<Response> {
   const user = await getCurrentUser();
-  if (!can(user.role, "list:export")) {
-    return new Response("You cannot export lists.", { status: 403 });
+  if (
+    !can(user.role, "list:export") ||
+    (file.permission && !can(user.role, file.permission))
+  ) {
+    return new Response("You cannot export this list.", { status: 403 });
   }
 
   const filename = `${file.name}-${formatSortableDate(new Date())}.xlsx`;

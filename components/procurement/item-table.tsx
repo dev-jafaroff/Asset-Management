@@ -9,16 +9,22 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
+  formatPrice,
   getProcurementItemPath,
   type ProcurementItemListItem,
 } from "@/lib/procurement/queries";
-import { cn } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
 
 const NONE = "—";
+
+function formatDay(date: Date | null): string {
+  return date ? formatDate(date) : NONE;
+}
 
 // Procurement items, one stock each, with the latest purchase; the name
 // opens the item.
 export function ItemTable({ items }: { items: ProcurementItemListItem[] }) {
+  const now = new Date();
   return (
     <ListTable>
       <TableHeader>
@@ -58,22 +64,24 @@ export function ItemTable({ items }: { items: ProcurementItemListItem[] }) {
               )}
             </TableCell>
             <TableCell className="text-right whitespace-nowrap tabular-nums">
-              {item.price ?? NONE}
+              {formatPrice(item.unitPrice, item.currency) ?? NONE}
             </TableCell>
             <TableCell className="whitespace-nowrap">
-              {item.purchasedOn ?? NONE}
+              {formatDay(item.purchasedOn)}
             </TableCell>
             <TableCell>{item.supplier ?? NONE}</TableCell>
             <TableCell
               className={cn(
                 "whitespace-nowrap",
-                item.warrantyOver && "text-muted-foreground",
+                item.warrantyEnd !== null &&
+                  item.warrantyEnd < now &&
+                  "text-muted-foreground",
               )}
             >
-              {item.warrantyEnd ?? NONE}
+              {formatDay(item.warrantyEnd)}
             </TableCell>
             <TableCell className="whitespace-nowrap">
-              {item.disposedOn ?? NONE}
+              {formatDay(item.disposedOn)}
             </TableCell>
           </TableRow>
         ))}
