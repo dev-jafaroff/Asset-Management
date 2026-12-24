@@ -31,18 +31,20 @@ export type TypeStatusCount = {
 
 export type TypeBreakdown = {
   type: AssetType;
+  // Assets still in use; archived ones are not counted.
   total: number;
   // In the order of the list's status tabs, with assets only.
   statuses: TypeStatusCount[];
+  // Archived statuses (e.g. Written off), shown apart from those in use.
+  archived: TypeStatusCount[];
 };
 
 // Every type with its assets per status, as the lists show it ("Assigned"
-// for a deployable asset that is handed out). Archived assets are left out:
-// they are no longer in use.
+// for a deployable asset that is handed out). Archived assets are kept
+// apart: they are no longer in use, but still worth seeing.
 export async function listTypeBreakdowns(): Promise<TypeBreakdown[]> {
   const [assets, statusLabels] = await Promise.all([
     prisma.asset.findMany({
-      where: { status: { type: { not: "ARCHIVED" } } },
       select: {
         type: true,
         status: assetListSelect.status,
@@ -56,22 +58,27 @@ export async function listTypeBreakdowns(): Promise<TypeBreakdown[]> {
   const tabOrder = buildStatusTabs(statusLabels).map((tab) => tab.slug);
 
   return assetTypeConfigs.map((config) => {
-    const counts = new Map<string, TypeStatusCount>();
+    const inUse = new Map<string, TypeStatusCount>();
+    const archived = new Map<string, TypeStatusCount>();
     for (const asset of assets) {
       if (asset.type !== config.type) continue;
+      const counts = asset.status.type === "ARCHIVED" ? archived : inUse;
       const status = getAssetDisplayStatus(asset);
       const slug = toStatusSlug(status.label);
       const known = counts.get(slug);
       if (known) known.count++;
       else counts.set(slug, { slug, ...status, count: 1 });
     }
-    const statuses = [...counts.values()].sort(
-      (a, b) => tabOrder.indexOf(a.slug) - tabOrder.indexOf(b.slug),
-    );
+    const inTabOrder = (counts: Map<string, TypeStatusCount>) =>
+      [...counts.values()].sort(
+        (a, b) => tabOrder.indexOf(a.slug) - tabOrder.indexOf(b.slug),
+      );
+    const statuses = inTabOrder(inUse);
     return {
       type: config.type,
       total: statuses.reduce((sum, status) => sum + status.count, 0),
       statuses,
+      archived: inTabOrder(archived),
     };
   });
 }

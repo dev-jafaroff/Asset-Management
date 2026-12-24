@@ -30,7 +30,8 @@ function AssetsByTypeCard({ children }: { children: ReactNode }) {
       <CardHeader>
         <CardTitle>Assets by type</CardTitle>
         <CardDescription>
-          How each type is split by status. Archived assets are not counted.
+          How each type is split by status. Archived assets are listed apart and
+          not counted.
         </CardDescription>
       </CardHeader>
       <CardContent>{children}</CardContent>
@@ -88,7 +89,13 @@ function TypeRow({ breakdown }: { breakdown: TypeBreakdown }) {
         {breakdown.total === 0 ? (
           <>
             <span aria-hidden className="h-2 rounded-full bg-muted" />
-            <span className="text-xs text-muted-foreground">None yet</span>
+            <span className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+              {breakdown.archived.length === 0 ? "None yet" : "None in use"}
+              <ArchivedCounts
+                typeSlug={config.slug}
+                archived={breakdown.archived}
+              />
+            </span>
           </>
         ) : (
           <>
@@ -124,12 +131,38 @@ function TypeRow({ breakdown }: { breakdown: TypeBreakdown }) {
                   {status.label}
                 </Link>
               ))}
+              <ArchivedCounts
+                typeSlug={config.slug}
+                archived={breakdown.archived}
+              />
             </span>
           </>
         )}
       </div>
     </li>
   );
+}
+
+// After the counts in use, muted: archived assets are out of the bar and
+// the total, but each still opens its tab.
+function ArchivedCounts({
+  typeSlug,
+  archived,
+}: {
+  typeSlug: string;
+  archived: TypeStatusCount[];
+}) {
+  return archived.map((status) => (
+    <Link
+      key={status.slug}
+      href={getStatusHref(typeSlug, status)}
+      className="inline-flex items-center gap-1.5 opacity-70 hover:text-foreground hover:opacity-100"
+    >
+      <StatusDot color={status.color} />
+      <span className="tabular-nums">{status.count}</span>
+      {status.label}
+    </Link>
+  ));
 }
 
 export function AssetsByTypeFallback() {
