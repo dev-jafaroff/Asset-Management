@@ -39,6 +39,7 @@ async function NewItemForm() {
 
   return (
     <ItemForm
+      mode="new"
       {...await getProcurementItemFormOptions()}
       defaultValues={{
         name: "",
@@ -46,15 +47,9 @@ async function NewItemForm() {
         companyId: null,
         locationId: null,
         note: "",
-        quantity: "",
-        purchasedOn: "",
-        unitPrice: "",
-        currency: "AZN",
-        warrantyEnd: "",
-        supplierId: null,
-        purchaseNote: "",
       }}
       action={submitNewProcurementItem}
+      submitLabel="Add item"
       cancelHref={PROCUREMENT_PATH}
     />
   );

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Currency } from "@/lib/generated/prisma/enums";
+import { Currency, DisposalReason } from "@/lib/generated/prisma/enums";
 import {
   optionalPattern,
   optionalText,
@@ -152,3 +152,78 @@ export const newProcurementItemSchema = z
 
 export type NewProcurementItemValues = z.input<typeof newProcurementItemSchema>;
 export type NewProcurementItemData = z.output<typeof newProcurementItemSchema>;
+
+// The edit form: the item alone. Its stock changes by purchases and
+// disposals on its page.
+export const procurementItemSchema = z.object(itemShape);
+
+export type ProcurementItemValues = z.input<typeof procurementItemSchema>;
+export type ProcurementItemData = z.output<typeof procurementItemSchema>;
+
+// The edit form in the browser: one form serves new and edit, so it holds
+// the first purchase's fields too. Here they stay empty and unchecked.
+export const procurementItemEditFormSchema = procurementItemSchema.extend({
+  quantity: z.string(),
+  unitPrice: z.string(),
+  currency: z.enum(Currency).nullable(),
+  purchasedOn: z.string(),
+  warrantyEnd: z.string(),
+  supplierId: optionalId,
+  purchaseNote: z.string(),
+});
+
+// Another batch of an item, from its page.
+export const procurementPurchaseSchema = z
+  .object({
+    ...purchaseShape,
+    note: optionalText(PROCUREMENT_NOTE_MAX_LENGTH),
+  })
+  .superRefine(checkPurchase)
+  .transform(withoutLoneCurrency);
+
+export type ProcurementPurchaseValues = z.input<
+  typeof procurementPurchaseSchema
+>;
+export type ProcurementPurchaseData = z.output<
+  typeof procurementPurchaseSchema
+>;
+
+// ─── Disposal ────────────────────────────────────────────────────────────────
+
+export const disposalReasonLabels: Record<DisposalReason, string> = {
+  BROKEN: "Broken",
+  LOST: "Lost",
+  STOLEN: "Stolen",
+  OTHER: "Other",
+};
+
+export const disposalReasonOptions = Object.entries(disposalReasonLabels).map(
+  ([value, label]) => ({ value: value as DisposalReason, label }),
+);
+
+// Some of an item taken out of use for good; never more than is left,
+// which the server checks under a lock.
+export const procurementDisposalSchema = z.object({
+  quantity: purchaseShape.quantity,
+  // The dialog starts with none chosen.
+  reason: z
+    .enum(DisposalReason)
+    .nullable()
+    .transform((reason, ctx) => {
+      if (reason !== null) return reason;
+      ctx.addIssue({ code: "custom", message: "Choose a reason." });
+      return z.NEVER;
+    }),
+  disposedOn: requiredDate("Enter the date.").refine(
+    (date) => date <= new Date(),
+    "The date cannot be in the future.",
+  ),
+  note: optionalText(PROCUREMENT_NOTE_MAX_LENGTH),
+});
+
+export type ProcurementDisposalValues = z.input<
+  typeof procurementDisposalSchema
+>;
+export type ProcurementDisposalData = z.output<
+  typeof procurementDisposalSchema
+>;

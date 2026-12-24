@@ -8,30 +8,28 @@ import {
   useForm,
   type Control,
   type FieldPath,
+  type Resolver,
 } from "react-hook-form";
 import { FieldShell } from "@/components/assets/asset-form";
-import { ChoiceSelect, type Choice } from "@/components/shared/choice-select";
+import {
+  ChoiceSelect,
+  KeySelect,
+  type Choice,
+} from "@/components/shared/choice-select";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import type { AssignmentErrors } from "@/lib/assets/checkout";
-import type { Currency } from "@/lib/generated/prisma/enums";
 import {
   currencyOptions,
   newProcurementItemSchema,
   PROCUREMENT_NAME_MAX_LENGTH,
   PROCUREMENT_NOTE_MAX_LENGTH,
   PROCUREMENT_QUANTITY_MAX,
-  type NewProcurementItemData,
+  procurementItemEditFormSchema,
   type NewProcurementItemValues,
+  type ProcurementItemValues,
 } from "@/lib/schemas/procurement";
 
 type FormValues = NewProcurementItemValues;
@@ -53,31 +51,54 @@ const formFields = [
 
 type FormField = (typeof formFields)[number];
 
+// The first purchase starts empty; prices are mostly in manats.
+const emptyPurchase = {
+  quantity: "",
+  purchasedOn: "",
+  unitPrice: "",
+  currency: "AZN",
+  warrantyEnd: "",
+  supplierId: null,
+  purchaseNote: "",
+} as const satisfies Omit<FormValues, keyof ProcurementItemValues>;
+
+// Only a new item asks for its first purchase; an edit checks the item
+// alone. Raw: the form keeps what was typed, and the server parses it.
+const formResolvers = {
+  new: zodResolver(newProcurementItemSchema, undefined, { raw: true }),
+  edit: zodResolver(procurementItemEditFormSchema, undefined, { raw: true }),
+} as const satisfies Record<string, Resolver<FormValues>>;
+
 type ItemFormProps = {
+  mode: keyof typeof formResolvers;
   categories: Choice[];
   companies: Choice[];
   locations: Choice[];
   suppliers: Choice[];
-  defaultValues: FormValues;
+  defaultValues: ProcurementItemValues;
   // Saves the form; returns the errors when it cannot be saved.
   action: (values: FormValues) => Promise<AssignmentErrors>;
+  submitLabel: string;
   cancelHref: string;
 };
 
-// A new procurement item and its first purchase. Later purchases are added
-// on the item's page, so every batch of one product stays in one stock.
+// A new procurement item with its first purchase, or the edit of one. Later
+// purchases are added on the item's page, so every batch of one product
+// stays in one stock.
 export function ItemForm({
+  mode,
   categories,
   companies,
   locations,
   suppliers,
   defaultValues,
   action,
+  submitLabel,
   cancelHref,
 }: ItemFormProps) {
-  const form = useForm<FormValues, unknown, NewProcurementItemData>({
-    resolver: zodResolver(newProcurementItemSchema),
-    defaultValues,
+  const form = useForm<FormValues>({
+    resolver: formResolvers[mode],
+    defaultValues: { ...emptyPurchase, ...defaultValues },
     // Check a field once it is left, then again on every change.
     mode: "onTouched",
   });
@@ -156,64 +177,66 @@ export function ItemForm({
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>First purchase</CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
-          <TextField
-            control={control}
-            name="quantity"
-            label="Quantity"
-            required
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={PROCUREMENT_QUANTITY_MAX}
-            className="w-32"
-          />
-          <TextField
-            control={control}
-            name="purchasedOn"
-            label="Purchase date"
-            required
-            type="date"
-            className="w-44"
-            description="For stock from before AMS, the best date you know."
-          />
-          <TextField
-            control={control}
-            name="unitPrice"
-            label="Unit price"
-            inputMode="decimal"
-            placeholder="0.00"
-            className="w-44"
-            description="Per piece; leave it empty when nobody knows it."
-          />
-          <CurrencyField control={control} />
-          <TextField
-            control={control}
-            name="warrantyEnd"
-            label="Warranty until"
-            type="date"
-            className="w-44"
-          />
-          <ChoiceField
-            control={control}
-            name="supplierId"
-            label="Supplier"
-            choices={suppliers}
-            placeholder="No supplier"
-            clearable
-            searchable
-          />
-          <NoteField
-            control={control}
-            name="purchaseNote"
-            placeholder="Optional, e.g. invoice number"
-          />
-        </CardContent>
-      </Card>
+      {mode === "new" && (
+        <Card>
+          <CardHeader>
+            <CardTitle>First purchase</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-4 sm:grid-cols-2">
+            <TextField
+              control={control}
+              name="quantity"
+              label="Quantity"
+              required
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={PROCUREMENT_QUANTITY_MAX}
+              className="w-32"
+            />
+            <TextField
+              control={control}
+              name="purchasedOn"
+              label="Purchase date"
+              required
+              type="date"
+              className="w-44"
+              description="For stock from before AMS, the best date you know."
+            />
+            <TextField
+              control={control}
+              name="unitPrice"
+              label="Unit price"
+              inputMode="decimal"
+              placeholder="0.00"
+              className="w-44"
+              description="Per piece; leave it empty when nobody knows it."
+            />
+            <CurrencyField control={control} />
+            <TextField
+              control={control}
+              name="warrantyEnd"
+              label="Warranty until"
+              type="date"
+              className="w-44"
+            />
+            <ChoiceField
+              control={control}
+              name="supplierId"
+              label="Supplier"
+              choices={suppliers}
+              placeholder="No supplier"
+              clearable
+              searchable
+            />
+            <NoteField
+              control={control}
+              name="purchaseNote"
+              placeholder="Optional, e.g. invoice number"
+            />
+          </CardContent>
+        </Card>
+      )}
 
       {formError && (
         <p role="alert" className="text-sm text-destructive">
@@ -222,7 +245,7 @@ export function ItemForm({
       )}
       <div className="flex items-center gap-2">
         <Button type="submit" disabled={isSaving}>
-          {isSaving ? "Saving…" : "Add item"}
+          {isSaving ? "Saving…" : submitLabel}
         </Button>
         <Button
           variant="ghost"
@@ -239,7 +262,7 @@ export function ItemForm({
 // ─── Fields ──────────────────────────────────────────────────────────────────
 
 type FieldProps<Name extends FormField> = {
-  control: Control<FormValues, unknown, NewProcurementItemData>;
+  control: Control<FormValues>;
   name: Name;
 };
 
@@ -381,28 +404,17 @@ function CurrencyField({ control }: Omit<FieldProps<"currency">, "name">) {
           required={false}
           error={fieldState.error?.message}
         >
-          <Select
-            items={currencyOptions}
+          <KeySelect
+            id={id}
             value={field.value}
-            onValueChange={(value: Currency | null) => field.onChange(value)}
-          >
-            <SelectTrigger
-              id={id}
-              ref={field.ref}
-              onBlur={field.onBlur}
-              aria-invalid={fieldState.invalid || undefined}
-              className="w-44"
-            >
-              <SelectValue placeholder="Choose a currency" />
-            </SelectTrigger>
-            <SelectContent>
-              {currencyOptions.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            onChange={field.onChange}
+            onBlur={field.onBlur}
+            inputRef={field.ref}
+            options={currencyOptions}
+            placeholder="Choose a currency"
+            invalid={fieldState.invalid}
+            className="w-44"
+          />
         </FieldShell>
       )}
     />

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ListTable } from "@/components/shared/list-layout";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -7,12 +8,16 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { ProcurementItemListItem } from "@/lib/procurement/queries";
+import {
+  getProcurementItemPath,
+  type ProcurementItemListItem,
+} from "@/lib/procurement/queries";
 import { cn } from "@/lib/utils";
 
 const NONE = "—";
 
-// Procurement items, one stock each, with the latest purchase.
+// Procurement items, one stock each, with the latest purchase; the name
+// opens the item.
 export function ItemTable({ items }: { items: ProcurementItemListItem[] }) {
   return (
     <ListTable>
@@ -34,7 +39,14 @@ export function ItemTable({ items }: { items: ProcurementItemListItem[] }) {
       <TableBody>
         {items.map((item) => (
           <TableRow key={item.id}>
-            <TableCell className="font-medium">{item.name}</TableCell>
+            <TableCell>
+              <Link
+                href={getProcurementItemPath(item.id)}
+                className="font-medium text-primary hover:underline"
+              >
+                {item.name}
+              </Link>
+            </TableCell>
             <TableCell>{item.category}</TableCell>
             <TableCell>{item.company}</TableCell>
             <TableCell>{item.location ?? NONE}</TableCell>

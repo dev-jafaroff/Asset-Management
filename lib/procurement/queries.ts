@@ -11,6 +11,14 @@ import { formatDate } from "@/lib/utils";
 export const PROCUREMENT_PATH = "/procurement";
 export const NEW_PROCUREMENT_ITEM_PATH = `${PROCUREMENT_PATH}/new`;
 
+export function getProcurementItemPath(id: number): string {
+  return `${PROCUREMENT_PATH}/${id}`;
+}
+
+export function getEditProcurementItemPath(id: number): string {
+  return `${getProcurementItemPath(id)}/edit`;
+}
+
 // ─── Items ───────────────────────────────────────────────────────────────────
 
 const priceFormat = new Intl.NumberFormat("en-GB", {
@@ -43,8 +51,8 @@ function itemWhere(search?: string): Prisma.ProcurementItemWhereInput {
   };
 }
 
-// One row of the item list, ready to show: the table is a client
-// component, so prices and dates are text already.
+// One row of the item list, ready to show: prices and dates are text
+// already, so the table and a later export read them the same way.
 export type ProcurementItemListItem = {
   id: number;
   name: string;

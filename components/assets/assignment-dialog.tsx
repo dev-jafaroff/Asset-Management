@@ -1,7 +1,13 @@
 "use client";
 
 import type { LucideIcon } from "lucide-react";
-import { useId, useState, useTransition, type ReactNode } from "react";
+import {
+  useId,
+  useState,
+  useTransition,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 import { ChoiceSelect, type Choice } from "@/components/shared/choice-select";
 import { Button } from "@/components/ui/button";
 import {
@@ -46,6 +52,8 @@ type AssignmentDialogProps = {
   // Accessory handouts keep no note, so their dialogs leave it out.
   withNote?: boolean;
   notePlaceholder?: string;
+  // Under the note, e.g. where it is shown.
+  noteDescription?: string;
   // Called as the dialog opens, so it starts from fresh values.
   onOpen?: () => void;
   onSubmit: (note: string) => Promise<AssignmentErrors | null>;
@@ -70,6 +78,7 @@ export function AssignmentDialog({
   submitVariant = "default",
   withNote = true,
   notePlaceholder = "Optional, e.g. Charger and bag handed over",
+  noteDescription = "Shown in the asset history.",
   onOpen,
   onSubmit,
   children,
@@ -151,7 +160,7 @@ export function AssignmentDialog({
               {noteError ? (
                 <FieldError>{noteError}</FieldError>
               ) : (
-                <FieldDescription>Shown in the asset history.</FieldDescription>
+                <FieldDescription>{noteDescription}</FieldDescription>
               )}
             </Field>
           )}
@@ -183,6 +192,8 @@ type ChoiceFieldProps = {
   choices: Choice[];
   placeholder: string;
   searchable?: boolean;
+  // Optional lists can be emptied again.
+  clearable?: boolean;
   error?: string;
   // Shown under the list while there is no error.
   description?: ReactNode;
@@ -245,6 +256,47 @@ export function QuantityField({
         onChange={(event) => onChange(event.target.value)}
         aria-invalid={error ? true : undefined}
         className="w-28"
+      />
+      {error || !description ? (
+        <FieldError>{error}</FieldError>
+      ) : (
+        <FieldDescription>{description}</FieldDescription>
+      )}
+    </Field>
+  );
+}
+
+type InputFieldProps = {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  error?: string;
+  description?: ReactNode;
+} & Pick<
+  ComponentProps<"input">,
+  "type" | "inputMode" | "placeholder" | "maxLength" | "className"
+>;
+
+// One text, date or amount input in a dialog, with its label and error.
+export function InputField({
+  label,
+  value,
+  onChange,
+  error,
+  description,
+  ...input
+}: InputFieldProps) {
+  const id = useId();
+
+  return (
+    <Field data-invalid={error ? true : undefined}>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <Input
+        {...input}
+        id={id}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        aria-invalid={error ? true : undefined}
       />
       {error || !description ? (
         <FieldError>{error}</FieldError>

@@ -1,21 +1,35 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import type { AssignmentErrors } from "@/lib/assets/checkout";
 import { getCurrentUser } from "@/lib/current-user";
-import { Prisma } from "@/lib/generated/prisma/client";
 import { can } from "@/lib/permissions";
-import { prisma } from "@/lib/prisma";
-import { PROCUREMENT_PATH } from "@/lib/procurement/queries";
+import { getProcurementItemPath } from "@/lib/procurement/queries";
+import {
+  addProcurementPurchase,
+  createProcurementItem,
+  disposeProcurementItems,
+  updateProcurementItem,
+} from "@/lib/procurement/stock";
 import { getFirstFieldErrors } from "@/lib/schemas/asset";
 import {
   newProcurementItemSchema,
+  procurementDisposalSchema,
+  procurementItemIdSchema,
+  procurementItemSchema,
+  procurementPurchaseSchema,
   type NewProcurementItemValues,
+  type ProcurementDisposalValues,
+  type ProcurementItemValues,
+  type ProcurementPurchaseValues,
 } from "@/lib/schemas/procurement";
 
 const NO_PERMISSION: AssignmentErrors = {
   message: "Only procurement staff and admins can edit procurement items.",
 };
+
+const UNKNOWN_ITEM: AssignmentErrors = { message: "Unknown item." };
 
 // The acting user, or null when they may not edit.
 async function getProcurementEditor() {
@@ -23,8 +37,8 @@ async function getProcurementEditor() {
   return can(user.role, "procurement:edit") ? user : null;
 }
 
-// Adds an item with its first purchase, and its "Created" history entry,
-// all or nothing; then opens the list. Returns the errors otherwise.
+// Adds an item with its first purchase and opens its page; returns the
+// errors otherwise.
 export async function submitNewProcurementItem(
   values: NewProcurementItemValues,
 ): Promise<AssignmentErrors> {
@@ -33,47 +47,76 @@ export async function submitNewProcurementItem(
   const input = newProcurementItemSchema.safeParse(values);
   if (!input.success) return { fields: getFirstFieldErrors(input.error) };
 
-  const {
-    name,
-    categoryId,
-    companyId,
-    locationId,
-    note,
-    purchaseNote,
-    ...purchase
-  } = input.data;
-  try {
-    await prisma.procurementItem.create({
-      data: {
-        name,
-        categoryId,
-        companyId,
-        locationId,
-        note,
-        purchases: {
-          create: { ...purchase, note: purchaseNote, actorId: editor.id },
-        },
-        events: { create: { type: "CREATED", actorId: editor.id } },
-      },
-      select: { id: true },
-    });
-  } catch (error) {
-    if (!(error instanceof Prisma.PrismaClientKnownRequestError)) throw error;
-    // One stock per product and company: a new batch goes to the item.
-    if (error.code === "P2002") {
-      return {
-        fields: {
-          name: "This company already has an item with this name. Add the purchase to it instead.",
-        },
-      };
-    }
-    if (error.code === "P2003") {
-      return {
-        message:
-          "A chosen category, company, location or supplier no longer exists. Reload the page.",
-      };
-    }
-    throw error;
-  }
-  redirect(PROCUREMENT_PATH);
+  const created = await createProcurementItem({
+    data: input.data,
+    actorId: editor.id,
+  });
+  if ("errors" in created) return created.errors;
+  redirect(getProcurementItemPath(created.id));
+}
+
+// Saves the edit form and opens the item's page. `itemId` is bound by the
+// page, but still validated like the rest.
+export async function submitProcurementItemEdit(
+  itemId: unknown,
+  values: ProcurementItemValues,
+): Promise<AssignmentErrors> {
+  const editor = await getProcurementEditor();
+  if (!editor) return NO_PERMISSION;
+  const id = procurementItemIdSchema.safeParse(itemId);
+  if (!id.success) return UNKNOWN_ITEM;
+  const input = procurementItemSchema.safeParse(values);
+  if (!input.success) return { fields: getFirstFieldErrors(input.error) };
+
+  const saved = await updateProcurementItem({
+    itemId: id.data,
+    data: input.data,
+    actorId: editor.id,
+  });
+  if ("errors" in saved) return saved.errors;
+  redirect(getProcurementItemPath(id.data));
+}
+
+// Adds another batch from the item's page; null when done.
+export async function submitProcurementPurchase(
+  itemId: unknown,
+  values: ProcurementPurchaseValues,
+): Promise<AssignmentErrors | null> {
+  const editor = await getProcurementEditor();
+  if (!editor) return NO_PERMISSION;
+  const id = procurementItemIdSchema.safeParse(itemId);
+  if (!id.success) return UNKNOWN_ITEM;
+  const input = procurementPurchaseSchema.safeParse(values);
+  if (!input.success) return { fields: getFirstFieldErrors(input.error) };
+
+  const saved = await addProcurementPurchase({
+    itemId: id.data,
+    data: input.data,
+    actorId: editor.id,
+  });
+  if ("errors" in saved) return saved.errors;
+  refresh();
+  return null;
+}
+
+// Disposes of some from the item's page; null when done.
+export async function submitProcurementDisposal(
+  itemId: unknown,
+  values: ProcurementDisposalValues,
+): Promise<AssignmentErrors | null> {
+  const editor = await getProcurementEditor();
+  if (!editor) return NO_PERMISSION;
+  const id = procurementItemIdSchema.safeParse(itemId);
+  if (!id.success) return UNKNOWN_ITEM;
+  const input = procurementDisposalSchema.safeParse(values);
+  if (!input.success) return { fields: getFirstFieldErrors(input.error) };
+
+  const saved = await disposeProcurementItems({
+    itemId: id.data,
+    data: input.data,
+    actorId: editor.id,
+  });
+  if ("errors" in saved) return saved.errors;
+  refresh();
+  return null;
 }

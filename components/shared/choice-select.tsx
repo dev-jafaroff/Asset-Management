@@ -149,3 +149,53 @@ function SearchSelect({
     </Combobox>
   );
 }
+
+type KeySelectProps<Key extends string> = {
+  id: string;
+  value: Key | null;
+  onChange: (value: Key | null) => void;
+  options: readonly { value: Key; label: string }[];
+  placeholder: string;
+  invalid?: boolean;
+  onBlur?: () => void;
+  inputRef?: (element: HTMLElement | null) => void;
+  className?: string;
+};
+
+// Picks one of a few fixed keys, e.g. a currency or a disposal reason.
+export function KeySelect<Key extends string>({
+  id,
+  value,
+  onChange,
+  options,
+  placeholder,
+  invalid,
+  onBlur,
+  inputRef,
+  className = "w-full",
+}: KeySelectProps<Key>) {
+  return (
+    <Select
+      items={options}
+      value={value}
+      onValueChange={(next: Key | null) => onChange(next)}
+    >
+      <SelectTrigger
+        id={id}
+        ref={inputRef}
+        onBlur={onBlur}
+        aria-invalid={invalid || undefined}
+        className={className}
+      >
+        <SelectValue placeholder={placeholder} />
+      </SelectTrigger>
+      <SelectContent>
+        {options.map((option) => (
+          <SelectItem key={option.value} value={option.value}>
+            {option.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
