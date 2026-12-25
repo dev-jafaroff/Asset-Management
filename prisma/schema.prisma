@@ -171,6 +171,9 @@ model Asset {
   serial   String?   @unique
   name     String?
   notes    String?
+  // What is wrong with it, while it is out of use (In repair, Broken); goes
+  // on the repair act. Cleared once it is back in use or archived.
+  problem  String?
 
   // Phones
   imei        String? @unique

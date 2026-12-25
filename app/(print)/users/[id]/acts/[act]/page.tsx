@@ -3,7 +3,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { BrandMark } from "@/components/layout/brand-mark";
+import {
+  actCellClassName,
+  ActDetail,
+  ActHeader,
+  ActHeaderCell,
+  ActPaper,
+  ActSignatures,
+} from "@/components/print/act-parts";
 import { PrintButton } from "@/components/shared/print-button";
 import { Button } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/current-user";
@@ -79,31 +86,22 @@ async function HandoverAct({ params }: Pick<ActPageProps, "params">) {
     <>
       <ActToolbar user={user} kind={kind} />
 
-      <article className="mx-auto mb-10 flex min-h-[297mm] w-[210mm] flex-col gap-8 bg-white p-[15mm] text-[10.5pt] text-neutral-900 shadow-sm print:m-0 print:min-h-0 print:w-auto print:p-0 print:shadow-none">
-        <header className="flex items-start justify-between gap-6">
-          <div>
-            <h1 className="text-[18pt] font-semibold">{act.title}</h1>
-            <p className="text-neutral-600">{formatDate(new Date())}</p>
-          </div>
-          <BrandMark />
-        </header>
+      <ActPaper>
+        <ActHeader title={act.title} date={formatDate(new Date())} />
 
         <dl className="grid grid-cols-[8rem_1fr] gap-x-4 gap-y-1">
-          <Detail label="Employee" value={user.displayName} />
-          <Detail label="Job title" value={user.jobTitle} />
-          <Detail label="Department" value={user.department} />
-          <Detail label="Email" value={user.email} />
+          <ActDetail label="Employee" value={user.displayName} />
+          <ActDetail label="Job title" value={user.jobTitle} />
+          <ActDetail label="Department" value={user.department} />
+          <ActDetail label="Email" value={user.email} />
         </dl>
 
         <p>{act.statement(user.displayName)}</p>
 
         <ItemTable items={items} withCondition={act.withCondition} />
 
-        <section className="mt-auto grid grid-cols-2 gap-12 pt-6">
-          <Signature label="Handed over by" side={giver} />
-          <Signature label="Received by" side={receiver} />
-        </section>
-      </article>
+        <ActSignatures giver={giver} receiver={receiver} />
+      </ActPaper>
     </>
   );
 }
@@ -154,17 +152,6 @@ function ActToolbar({
   );
 }
 
-function Detail({ label, value }: { label: string; value: string | null }) {
-  return (
-    <>
-      <dt className="text-neutral-600">{label}</dt>
-      <dd className="font-medium">{value ?? "—"}</dd>
-    </>
-  );
-}
-
-const cellClassName = "border border-neutral-400 px-2 py-1.5 align-top";
-
 function ItemTable({
   items,
   withCondition,
@@ -187,31 +174,29 @@ function ItemTable({
       <thead className="bg-neutral-100 print:bg-neutral-100">
         <tr>
           {headers.map((header) => (
-            <th key={header} className={cn(cellClassName, "font-semibold")}>
-              {header}
-            </th>
+            <ActHeaderCell key={header}>{header}</ActHeaderCell>
           ))}
         </tr>
       </thead>
       <tbody>
         {items.length === 0 ? (
           <tr>
-            <td colSpan={headers.length} className={cellClassName}>
+            <td colSpan={headers.length} className={actCellClassName}>
               No equipment.
             </td>
           </tr>
         ) : (
           items.map((item, index) => (
             <tr key={item.key} className="break-inside-avoid">
-              <td className={cn(cellClassName, "w-10 tabular-nums")}>
+              <td className={cn(actCellClassName, "w-10 tabular-nums")}>
                 {index + 1}
               </td>
-              <td className={cellClassName}>{item.item}</td>
-              <td className={cellClassName}>{item.model ?? "—"}</td>
-              <td className={cn(cellClassName, "whitespace-nowrap")}>
+              <td className={actCellClassName}>{item.item}</td>
+              <td className={actCellClassName}>{item.model ?? "—"}</td>
+              <td className={cn(actCellClassName, "whitespace-nowrap")}>
                 {item.assetTag ?? "—"}
               </td>
-              <td className={cellClassName}>
+              <td className={actCellClassName}>
                 {item.identifiers.length > 0
                   ? item.identifiers.map((line) => (
                       <div key={line} className="font-mono text-[9pt]">
@@ -220,38 +205,16 @@ function ItemTable({
                     ))
                   : "—"}
               </td>
-              <td className={cn(cellClassName, "w-12 text-right tabular-nums")}>
+              <td
+                className={cn(actCellClassName, "w-12 text-right tabular-nums")}
+              >
                 {item.quantity}
               </td>
-              {withCondition && <td className={cn(cellClassName, "w-32")} />}
+              {withCondition && <td className={cn(actCellClassName, "w-32")} />}
             </tr>
           ))
         )}
       </tbody>
     </table>
-  );
-}
-
-type Side = { role: string; name: string };
-
-// Name printed, signature and date written by hand.
-function Signature({ label, side }: { label: string; side: Side }) {
-  return (
-    <div className="flex break-inside-avoid flex-col gap-1">
-      <p className="font-semibold">{label}</p>
-      <p className="text-neutral-600">{side.role}</p>
-      <p className="font-medium">{side.name}</p>
-      <SignatureLine label="Signature" />
-      <SignatureLine label="Date" />
-    </div>
-  );
-}
-
-function SignatureLine({ label }: { label: string }) {
-  return (
-    <div className="mt-6 flex items-end gap-2">
-      <span className="text-neutral-600">{label}</span>
-      <span className="flex-1 border-b border-neutral-500" />
-    </div>
   );
 }

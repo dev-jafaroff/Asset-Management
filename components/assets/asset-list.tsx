@@ -9,6 +9,7 @@ import { StatusTabs } from "@/components/assets/status-tabs";
 import { ListSearch } from "@/components/shared/list-search";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getPermittedBulkActionOptions } from "@/lib/assets/asset-form-options";
+import { keepsProblem } from "@/lib/assets/format";
 import {
   ASSET_EXPORT_PATH,
   ASSET_EXPORT_TYPE_PARAM,
@@ -115,7 +116,15 @@ export async function AssetList({
             {getEmptyMessage(search, Object.keys(filters).length > 0)}
           </p>
         ) : (
-          <AssetTable type={type} bulkOptions={bulkOptions} />
+          <AssetTable
+            type={type}
+            bulkOptions={bulkOptions}
+            // Tabs of devices out of use (In repair, Broken) say what is wrong.
+            showProblem={
+              activeTab.statusType !== null &&
+              keepsProblem(activeTab.statusType)
+            }
+          />
         )}
       </AssetSelectionProvider>
     </div>

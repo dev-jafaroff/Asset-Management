@@ -10,6 +10,8 @@ export type StatusTab = {
   slug: string;
   label: string;
   color: string | null;
+  // The type of the tab's status; none on "All".
+  statusType: StatusType | null;
   where: Prisma.AssetWhereInput;
 };
 
@@ -48,17 +50,25 @@ export function toStatusSlug(name: string): string {
 // Lookup tables gets its own tab automatically.
 export function buildStatusTabs(statuses: StatusLabelRef[]): StatusTab[] {
   return [
-    { slug: ALL_STATUS_SLUG, label: "All", color: null, where: {} },
+    {
+      slug: ALL_STATUS_SLUG,
+      label: "All",
+      color: null,
+      statusType: null,
+      where: {},
+    },
     {
       slug: toStatusSlug(ASSIGNED_STATUS.label),
       label: ASSIGNED_STATUS.label,
       color: ASSIGNED_STATUS.color,
+      statusType: "DEPLOYABLE",
       where: { AND: [{ status: { type: "DEPLOYABLE" } }, assignedWhere] },
     },
     ...statuses.map((status) => ({
       slug: toStatusSlug(status.name),
       label: status.name,
       color: status.color,
+      statusType: status.type,
       // Assigned deployable assets show under "Assigned", not under their label.
       where:
         status.type === "DEPLOYABLE"

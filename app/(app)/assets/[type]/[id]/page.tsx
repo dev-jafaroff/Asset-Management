@@ -19,6 +19,7 @@ import { AssignmentCard } from "@/components/assets/assignment-card";
 import { IntuneCheckInButton } from "@/components/assets/intune-check-in-button";
 import { IntuneSyncTitle } from "@/components/assets/intune-sync-title";
 import { AssetNotesCard } from "@/components/assets/asset-notes-card";
+import { ProblemDialog } from "@/components/assets/problem-dialog";
 import { StatusBadge } from "@/components/assets/status-badge";
 import { PageHeader } from "@/components/layout/page-header";
 import { CopyButton } from "@/components/shared/copy-button";
@@ -185,6 +186,14 @@ async function AssetPageContent({ params }: Pick<AssetPageProps, "params">) {
       <AssetDetailGrid
         main={
           <>
+            {asset.problem && (
+              <ProblemCard
+                assetId={asset.id}
+                assetName={title}
+                problem={asset.problem}
+                canEdit={can(user.role, "asset:edit")}
+              />
+            )}
             <AssignmentCard asset={asset} />
             <div className="grid items-start gap-4 lg:grid-cols-2">
               {buildDetailSections(asset).map((section) => (
@@ -224,6 +233,40 @@ async function AssetPageContent({ params }: Pick<AssetPageProps, "params">) {
 // ─── Label ───────────────────────────────────────────────────────────────────
 
 // The asset's label as it is printed.
+// What is wrong with a device out of use (In repair, Broken), as the repair
+// act prints it. Gone once it is back in use.
+function ProblemCard({
+  assetId,
+  assetName,
+  problem,
+  canEdit,
+}: {
+  assetId: number;
+  assetName: string;
+  problem: string;
+  canEdit: boolean;
+}) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Problem</CardTitle>
+        {canEdit && (
+          <CardAction>
+            <ProblemDialog
+              assetId={assetId}
+              assetName={assetName}
+              problem={problem}
+            />
+          </CardAction>
+        )}
+      </CardHeader>
+      <CardContent className="text-sm whitespace-pre-wrap">
+        {problem}
+      </CardContent>
+    </Card>
+  );
+}
+
 function LabelCard({ assetTag }: { assetTag: string }) {
   return (
     <Card>

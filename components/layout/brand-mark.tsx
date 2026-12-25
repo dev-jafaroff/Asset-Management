@@ -13,6 +13,8 @@ const words = [
 // The mark's height sets the size; the words follow it.
 const sizes = {
   sm: { mark: "h-10", words: "text-[0.6875rem]" },
+  // Printed acts.
+  md: { mark: "h-13", words: "text-[0.875rem]" },
   lg: { mark: "h-16", words: "text-base" },
 } as const;
 

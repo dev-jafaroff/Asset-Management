@@ -18,21 +18,12 @@ import {
 } from "@/lib/labels/tapes";
 import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
-import { getParam, type SearchParams } from "@/lib/search-params";
+import { getIdParams, getParam } from "@/lib/search-params";
 import { cn, formatCount } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Labels" };
 
 type LabelsPageProps = PageProps<"/assets/labels">;
-
-// ?id=7&id=9: the assets to print, as many as were selected.
-function getAssetIds(params: SearchParams): number[] {
-  const values = params[LABEL_ID_PARAM];
-  const list = Array.isArray(values) ? values : values ? [values] : [];
-  return [
-    ...new Set(list.map(Number).filter((id) => Number.isInteger(id) && id > 0)),
-  ];
-}
 
 // Outside the app layout: the labels, one per printed page, and a bar above
 // them that is not printed. Read per request.
@@ -51,7 +42,8 @@ async function Labels({ searchParams }: Pick<LabelsPageProps, "searchParams">) {
   if (!can(user.role, "asset:edit")) notFound();
 
   const params = await searchParams;
-  const ids = getAssetIds(params);
+  // ?id=7&id=9: the assets to print, as many as were selected.
+  const ids = getIdParams(params, LABEL_ID_PARAM);
   const tape = getTape(getParam(params, LABEL_TAPE_PARAM));
   // Only labeled assets have a label; phones and VMs are skipped.
   const assets = await prisma.asset.findMany({

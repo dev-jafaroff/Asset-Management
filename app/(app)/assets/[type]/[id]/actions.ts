@@ -6,6 +6,7 @@ import {
   assetChangeSelect,
   getAssetChanges,
   getChangedFields,
+  getProblemChanges,
   recordAssetUpdate,
 } from "@/lib/assets/asset-events";
 import {
@@ -18,6 +19,7 @@ import { canRequestIntuneCheckIn, isIntuneManaged } from "@/lib/assets/format";
 import {
   checkInAsset,
   checkOutAsset,
+  statusKeepsProblem,
   type AssignmentErrors,
 } from "@/lib/assets/checkout";
 import {
@@ -144,17 +146,22 @@ export async function updateAsset(
     await prisma.$transaction(async (tx) => {
       const before = await tx.asset.findUniqueOrThrow({
         where: { id: id.data },
-        select: assetChangeSelect,
+        select: { ...assetChangeSelect, problem: true },
       });
+      // Back in use or archived, the problem it had is cleared.
+      const keepsProblem = await statusKeepsProblem(tx, statusId);
       const after = await tx.asset.update({
         where: { id: id.data },
-        data: { ...data, statusId },
-        select: assetChangeSelect,
+        data: { ...data, statusId, ...(keepsProblem ? {} : { problem: null }) },
+        select: { ...assetChangeSelect, problem: true },
       });
       await recordAssetUpdate(tx, {
         assetId: id.data,
         actorId: user.id,
-        changes: getAssetChanges(before, after, editable),
+        changes: [
+          ...getAssetChanges(before, after, editable),
+          ...getProblemChanges(before.problem, after.problem),
+        ],
       });
     });
   } catch (error) {
