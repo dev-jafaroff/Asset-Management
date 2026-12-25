@@ -10,7 +10,7 @@ import {
   useTransition,
   type ReactNode,
 } from "react";
-import { Controller, useForm, type Control } from "react-hook-form";
+import { Controller, useForm, useWatch, type Control } from "react-hook-form";
 import { ChoiceSelect } from "@/components/shared/choice-select";
 import { Button } from "@/components/ui/button";
 import {
@@ -94,13 +94,20 @@ const textFieldSpecs: Record<AssetTextField, TextFieldSpec> = {
   ramGb: { inputMode: "numeric" },
   purchaseDate: { type: "date" },
   purchaseCost: { inputMode: "decimal", placeholder: "0.00", suffix: "₼" },
+  problem: {
+    placeholder: "e.g. Does not charge",
+    description: "Goes on the repair act. Cleared once it is back in use.",
+  },
   notes: {
     multiline: true,
     placeholder: "e.g. Screen replaced in March; charger kept in IT",
   },
 };
 
-type OptionList = Exclude<keyof AssetFormOptions, "defaultStatusId">;
+type OptionList = Exclude<
+  keyof AssetFormOptions,
+  "defaultStatusId" | "problemStatusIds"
+>;
 
 type ListFieldSpec = {
   options: OptionList;
@@ -194,6 +201,10 @@ export function AssetForm({
       },
     });
   }, [form, nameFollowsTag]);
+  // The problem is asked only while the chosen status is out of use.
+  const statusId = useWatch({ control: form.control, name: "statusId" });
+  const asksProblem =
+    statusId !== null && options.problemStatusIds.includes(statusId);
   const [formError, setFormError] = useState<string | null>(null);
   const [isSaving, startSaving] = useTransition();
   const required = new Set(
@@ -232,22 +243,24 @@ export function AssetForm({
             )}
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
-            {section.fields.map((field) => (
-              <AssetFormFieldControl
-                key={field}
-                field={field}
-                control={form.control}
-                options={options}
-                required={required.has(field)}
-                lockedReason={locked[field]}
-                hint={hints[field]}
-                // A lone field named like its card (Notes) keeps its label for screen readers only.
-                hideLabel={
-                  section.fields.length === 1 &&
-                  assetFormFieldLabels[field] === section.title
-                }
-              />
-            ))}
+            {section.fields
+              .filter((field) => field !== "problem" || asksProblem)
+              .map((field) => (
+                <AssetFormFieldControl
+                  key={field}
+                  field={field}
+                  control={form.control}
+                  options={options}
+                  required={required.has(field)}
+                  lockedReason={locked[field]}
+                  hint={hints[field]}
+                  // A lone field named like its card (Notes) keeps its label for screen readers only.
+                  hideLabel={
+                    section.fields.length === 1 &&
+                    assetFormFieldLabels[field] === section.title
+                  }
+                />
+              ))}
           </CardContent>
         </Card>
       ))}

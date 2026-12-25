@@ -143,6 +143,8 @@ const personSelect = {
 
 const accessoryDetailSelect = {
   ...accessoryListSelect,
+  // Keys the edit form, so it starts afresh after each save.
+  updatedAt: true,
   // Who has it now, longest first.
   assignments: {
     where: openAssignmentWhere,

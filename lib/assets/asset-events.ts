@@ -30,6 +30,7 @@ export const assetChangeSelect = {
   purchaseDate: true,
   purchaseCost: true,
   notes: true,
+  problem: true,
   model: { select: { name: true, manufacturer: true } },
   status: { select: { name: true } },
   company: { select: { name: true } },
@@ -52,6 +53,7 @@ const historyValues: Record<
   serial: (asset) => asset.serial,
   modelId: (asset) => formatModelName(asset.model),
   statusId: (asset) => asset.status.name,
+  problem: (asset) => asset.problem,
   companyId: (asset) => asset.company?.name ?? null,
   locationId: (asset) => asset.location?.name ?? null,
   assignedToId: (asset) => asset.assignedTo?.displayName ?? null,
@@ -86,9 +88,9 @@ export function getChangedFields(fields: FieldChange[]): FieldChange[] {
   return fields.filter(({ from, to }) => from !== to);
 }
 
-// The problem of an asset out of use (Asset.problem). Not a form field: it is
-// written with a status change, or on its own from the repair list.
-export const PROBLEM_FIELD_LABEL = "Problem";
+// The problem of an asset out of use (Asset.problem): in the edit form, and
+// written with a status change or on its own from the repair list.
+export const PROBLEM_FIELD_LABEL = assetFormFieldLabels.problem;
 
 export function getProblemChanges(
   from: string | null,

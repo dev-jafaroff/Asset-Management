@@ -15,6 +15,7 @@ export type AssetFormField =
   | "serial"
   | "modelId"
   | "statusId"
+  | "problem"
   | "companyId"
   | "locationId"
   | "assignedToId"
@@ -61,6 +62,7 @@ export const assetFormFieldLabels: Record<AssetFormField, string> = {
   serial: "Serial",
   modelId: "Model",
   statusId: "Status",
+  problem: "Problem",
   companyId: "Company",
   locationId: "Location",
   assignedToId: "User",
@@ -146,6 +148,8 @@ export function getAssetFormSections(
     ...(hasSerial ? (["serial"] as const) : []),
     "modelId",
     "statusId",
+    // Shown only while the chosen status is out of use (In repair, Broken).
+    "problem",
     // The holder field moves to Assignment, e.g. a VM's company.
     ...(["companyId", "locationId"] as const).filter(
       (field) => field !== holderField,
@@ -238,6 +242,7 @@ export function getEmptyAssetFormValues(): AssetFormValues {
     serial: "",
     modelId: null,
     statusId: null,
+    problem: "",
     companyId: null,
     locationId: null,
     assignedToId: null,
@@ -263,6 +268,7 @@ export function toAssetFormValues(asset: AssetDetail): AssetFormValues {
     serial: text(asset.serial),
     modelId: asset.model?.id ?? null,
     statusId: asset.status.id,
+    problem: text(asset.problem),
     companyId: asset.company?.id ?? null,
     locationId: asset.location?.id ?? null,
     assignedToId: asset.assignedTo?.id ?? null,

@@ -51,7 +51,11 @@ async function EditItemContent({ params }: Pick<EditItemPageProps, "params">) {
           { label: "Edit" },
         ]}
       />
+      {/* Next keeps a page's state when you leave it (React Activity), so a
+          form opened again would show the values from before the last save.
+          A new key on every save starts it from the saved record. */}
       <ItemForm
+        key={item.updatedAt.getTime()}
         mode="edit"
         {...await getProcurementItemFormOptions()}
         defaultValues={{

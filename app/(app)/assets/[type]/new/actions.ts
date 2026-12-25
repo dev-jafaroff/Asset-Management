@@ -12,6 +12,7 @@ import {
   type AssetFormErrors,
 } from "@/lib/assets/asset-form";
 import { getAssetPath } from "@/lib/assets/asset-types";
+import { statusKeepsProblem } from "@/lib/assets/checkout";
 import {
   checkTakenIdentifiers,
   getAssetSaveConflict,
@@ -55,8 +56,16 @@ export async function createAsset(
   let assetId: number;
   try {
     assetId = await prisma.$transaction(async (tx) => {
+      // A problem is kept only with a status out of use (In repair, Broken).
+      const keepsProblem = await statusKeepsProblem(tx, statusId);
       const asset = await tx.asset.create({
-        data: { ...data, type: assetType.data, statusId, source: "MANUAL" },
+        data: {
+          ...data,
+          ...(keepsProblem ? {} : { problem: null }),
+          type: assetType.data,
+          statusId,
+          source: "MANUAL",
+        },
         select: {
           id: true,
           type: true,
