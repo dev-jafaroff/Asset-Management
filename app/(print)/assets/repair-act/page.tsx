@@ -2,6 +2,7 @@ import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { ActNote } from "@/components/print/act-note";
 import {
@@ -34,6 +35,8 @@ type RepairActPageProps = PageProps<"/assets/repair-act">;
 // Also the file name "Save as PDF" suggests, e.g.
 // "Repair handover act - 2026-12-25".
 export async function generateMetadata(): Promise<Metadata> {
+  // Today's date: read per request, never prerendered.
+  await connection();
   return {
     title: { absolute: `${TITLE} - ${formatSortableDate(new Date())}` },
   };
