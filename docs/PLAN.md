@@ -257,7 +257,7 @@ The sections left out of the MVP, each planned in detail when it starts:
 - [ ] Warranty end on IT devices too, shown under Needs attention when it is near
 - [ ] Languages: AZ, RU and EN, picked with a flag menu in the header, left of the profile; English stays the default and the language of code, comments and docs
 - [ ] Light and dark mode, picked in the header, left of the language menu
-- [ ] Repair act: on the in-repair list, a Problem column written per device; the selected devices print as one act for the service company (one document, each device with its company), like the onboarding and offboarding acts. Per device: tag or name, manufacturer and model, company, problem; then a note section and the signatures of the side handing over and the side receiving. EIGroup and AMS logos on top
+- [x] Repair act: on the In repair and Broken lists, a Problem column written per device (also asked by Change status, cleared once the device is back in use); the selected devices print as one act for the service company (one document, each device with its company), like the onboarding and offboarding acts. Per device: tag or name, manufacturer and model, company, problem; then a note section and the signatures of the side handing over and the side receiving. EIGroup and AMS logos on top
 - [ ] Licenses: a separate model, not assets; Microsoft 365 read from Graph, other vendors (e.g. Adobe) entered by hand
 - [ ] Consumables and components
 - [ ] Audit scheduling and maintenance records

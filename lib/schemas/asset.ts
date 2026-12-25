@@ -217,14 +217,28 @@ export const checkinSchema = z.object({
   note: eventNoteSchema,
 });
 
+export const ASSET_PROBLEM_MAX_LENGTH = 500;
+
+// What is wrong with an asset out of use, e.g. "Does not charge"; goes on
+// the repair act.
+export const assetProblemSchema = optionalText(ASSET_PROBLEM_MAX_LENGTH);
+
 export const statusChangeSchema = z.object({
   statusId: requiredChoice("Choose a status."),
+  // Only kept with In repair or Broken; empty keeps the one it had.
+  problem: assetProblemSchema,
   note: eventNoteSchema,
+});
+
+// The problem written on its own, from the repair list; empty clears it.
+export const problemChangeSchema = z.object({
+  problem: assetProblemSchema,
 });
 
 export type CheckoutValues = z.input<typeof checkoutSchema>;
 export type CheckinValues = z.input<typeof checkinSchema>;
 export type StatusChangeValues = z.input<typeof statusChangeSchema>;
+export type ProblemChangeValues = z.input<typeof problemChangeSchema>;
 
 // ─── Bulk actions ────────────────────────────────────────────────────────────
 

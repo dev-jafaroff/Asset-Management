@@ -1,5 +1,5 @@
 import type { AssignTarget } from "@/lib/assets/asset-types";
-import { formatModelName } from "@/lib/assets/format";
+import { formatModelName, keepsProblem } from "@/lib/assets/format";
 import { getCurrentUser } from "@/lib/current-user";
 import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
@@ -136,6 +136,8 @@ const RETURNED_STATUS_NAME = "In storage";
 export type CheckinOptions = {
   statuses: FormOption[];
   defaultStatusId: number | null;
+  // Statuses out of use (In repair, Broken), which ask what is wrong.
+  problemStatusIds: number[];
 };
 
 // ─── Bulk actions ────────────────────────────────────────────────────────────
@@ -181,5 +183,8 @@ export async function getCheckinOptions(): Promise<CheckinOptions> {
   return {
     statuses: toStatusOptions(statuses),
     defaultStatusId: returned?.id ?? null,
+    problemStatusIds: statuses
+      .filter((status) => keepsProblem(status.type))
+      .map((status) => status.id),
   };
 }

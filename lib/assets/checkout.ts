@@ -1,5 +1,6 @@
 import {
   getChangedFields,
+  getProblemChanges,
   recordAssetCheckin,
   recordAssetCheckout,
   recordAssetUpdate,
@@ -9,9 +10,14 @@ import {
   getAssetTypeConfig,
   type AssignTarget,
 } from "@/lib/assets/asset-types";
-import { getCheckoutBlocker, isAssetAssigned } from "@/lib/assets/format";
+import {
+  getCheckoutBlocker,
+  isAssetAssigned,
+  keepsProblem,
+} from "@/lib/assets/format";
 import { getAssetSaveConflict } from "@/lib/assets/queries";
 import type { Prisma } from "@/lib/generated/prisma/client";
+import type { StatusType } from "@/lib/generated/prisma/enums";
 import { prisma } from "@/lib/prisma";
 
 // Checkout, checkin and status changes of one asset, shared by its page,
@@ -25,6 +31,7 @@ const assignmentSelect = {
   assignedTo: { select: { id: true, displayName: true, email: true } },
   company: { select: { id: true, name: true } },
   location: { select: { id: true, name: true } },
+  problem: true,
 } satisfies Prisma.AssetSelect;
 
 // The column that holds the holder, per the type's assignTo.
@@ -53,6 +60,42 @@ export type AssignmentErrors = {
   message?: string;
   fields?: Record<string, string>;
 };
+
+// ─── Problem ─────────────────────────────────────────────────────────────────
+
+// Null when the status is gone, e.g. deleted a moment ago.
+async function getStatusType(
+  tx: Prisma.TransactionClient,
+  statusId: number,
+): Promise<StatusType | null> {
+  const status = await tx.statusLabel.findUnique({
+    where: { id: statusId },
+    select: { type: true },
+  });
+  return status?.type ?? null;
+}
+
+// Whether an asset given this status keeps its problem (for the edit form).
+export async function statusKeepsProblem(
+  tx: Prisma.TransactionClient,
+  statusId: number,
+): Promise<boolean> {
+  const statusType = await getStatusType(tx, statusId);
+  return statusType !== null && keepsProblem(statusType);
+}
+
+// The problem after a status change: the one typed, else the one it had,
+// while the status keeps one; none otherwise.
+function getNextProblem(
+  statusType: StatusType,
+  current: string | null,
+  typed?: string | null,
+): string | null {
+  if (!keepsProblem(statusType)) return null;
+  return typed ?? current;
+}
+
+// ─── Changes ─────────────────────────────────────────────────────────────────
 
 // Runs one change; refusals by the database (e.g. a person removed a moment
 // ago) come back as a message too.
@@ -108,7 +151,8 @@ type AssignmentState = Prisma.AssetGetPayload<{
   select: typeof assignmentSelect;
 }>;
 
-// Clears the holder, sets the status and writes the CHECKIN event.
+// Clears the holder, sets the status (and so the problem) and writes the
+// CHECKIN event.
 async function takeBack(
   tx: Prisma.TransactionClient,
   asset: AssignmentState,
@@ -116,14 +160,20 @@ async function takeBack(
     actorId,
     note,
     statusId,
+    statusType,
   }: Omit<AssetChange, "assetId"> & {
     statusId: number;
+    statusType: StatusType;
   },
 ): Promise<void> {
   const { assignTo } = getAssetTypeConfig(asset.type);
   const checkedIn = await tx.asset.update({
     where: { id: asset.id },
-    data: { ...holderData[assignTo](null), statusId },
+    data: {
+      ...holderData[assignTo](null),
+      statusId,
+      problem: getNextProblem(statusType, asset.problem),
+    },
     select: assignmentSelect,
   });
   await recordAssetCheckin(tx, {
@@ -157,8 +207,10 @@ export function checkInAsset({
     if (fromUserId !== undefined && asset.assignedTo?.id !== fromUserId) {
       return "It is no longer checked out to them.";
     }
+    const statusType = await getStatusType(tx, statusId);
+    if (!statusType) return "This status no longer exists.";
 
-    await takeBack(tx, asset, { actorId, note, statusId });
+    await takeBack(tx, asset, { actorId, note, statusId, statusType });
     return null;
   });
 }
@@ -167,31 +219,37 @@ export function checkInAsset({
 // history. A handed-out asset keeps its holder, unless the status takes it
 // out of use (an ARCHIVED one: Lost, Stolen, Written off, Archived): then it
 // is checked in with that status, so the history says whose it was.
+// `problem` is what is wrong with it, typed with an In repair or Broken
+// status; left out, the asset keeps the one it had.
 export function changeAssetStatus({
   assetId,
   actorId,
   note,
   statusId,
-}: AssetChange & { statusId: number }): Promise<AssetChangeResult> {
+  problem,
+}: AssetChange & {
+  statusId: number;
+  problem?: string | null;
+}): Promise<AssetChangeResult> {
   return runAssetChange(async (tx) => {
     const asset = await tx.asset.findUnique({
       where: { id: assetId },
       select: assignmentSelect,
     });
     if (!asset) return "This asset no longer exists.";
-    const status = await tx.statusLabel.findUnique({
-      where: { id: statusId },
-      select: { type: true },
-    });
-    if (!status) return "This status no longer exists.";
-    if (status.type === "ARCHIVED" && isAssetAssigned(asset)) {
-      await takeBack(tx, asset, { actorId, note, statusId });
+    const statusType = await getStatusType(tx, statusId);
+    if (!statusType) return "This status no longer exists.";
+    if (statusType === "ARCHIVED" && isAssetAssigned(asset)) {
+      await takeBack(tx, asset, { actorId, note, statusId, statusType });
       return null;
     }
 
     const changed = await tx.asset.update({
       where: { id: assetId },
-      data: { statusId },
+      data: {
+        statusId,
+        problem: getNextProblem(statusType, asset.problem, problem),
+      },
       select: assignmentSelect,
     });
     // Nothing is written when it already had this status.
@@ -205,7 +263,38 @@ export function changeAssetStatus({
           from: asset.status.name,
           to: changed.status.name,
         },
+        ...getProblemChanges(asset.problem, changed.problem),
       ]),
+    });
+    return null;
+  });
+}
+
+// Writes what is wrong with an asset out of use, from the repair list.
+// Empty clears it.
+export function setAssetProblem({
+  assetId,
+  actorId,
+  problem,
+}: Omit<AssetChange, "note"> & {
+  problem: string | null;
+}): Promise<AssetChangeResult> {
+  return runAssetChange(async (tx) => {
+    const asset = await tx.asset.findUnique({
+      where: { id: assetId },
+      select: { problem: true, status: { select: { name: true, type: true } } },
+    });
+    if (!asset) return "This asset no longer exists.";
+    if (!keepsProblem(asset.status.type)) {
+      return `${asset.status.name} assets have no problem to write.`;
+    }
+
+    await tx.asset.update({ where: { id: assetId }, data: { problem } });
+    await recordAssetUpdate(tx, {
+      assetId,
+      actorId,
+      note: null,
+      changes: getProblemChanges(asset.problem, problem),
     });
     return null;
   });

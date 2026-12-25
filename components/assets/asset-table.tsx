@@ -9,6 +9,7 @@ import {
 import { AssetTypeIcon } from "@/components/assets/asset-icons";
 import { useAssetSelection } from "@/components/assets/asset-selection";
 import { BulkActionBar } from "@/components/assets/bulk-action-bar";
+import { ProblemDialog } from "@/components/assets/problem-dialog";
 import { useAssetColumnVisibility } from "@/components/assets/column-menu";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -31,11 +32,18 @@ type AssetTableProps = {
   // The lists of the bulk action dialogs; only given to people who may edit,
   // and without it rows cannot be selected.
   bulkOptions?: BulkActionOptions;
+  // A last column with what is wrong with each device, editable by those who
+  // may edit; on the In repair and Broken tabs.
+  showProblem?: boolean;
 };
 
 // The rows and their selection come from AssetSelectionProvider, which the
 // Export button above the list reads too.
-export function AssetTable({ type, bulkOptions }: AssetTableProps) {
+export function AssetTable({
+  type,
+  bulkOptions,
+  showProblem = false,
+}: AssetTableProps) {
   const getRowLinkProps = useRowNavigation();
   const { visibility } = useAssetColumnVisibility(type);
   const { assets, rowSelection, setRowSelection } = useAssetSelection();
@@ -88,6 +96,7 @@ export function AssetTable({ type, bulkOptions }: AssetTableProps) {
                   )}
                 </TableHead>
               ))}
+              {showProblem && <TableHead>Problem</TableHead>}
             </TableRow>
           ))}
         </TableHeader>
@@ -134,11 +143,54 @@ export function AssetTable({ type, bulkOptions }: AssetTableProps) {
                     </TableCell>
                   );
                 })}
+                {showProblem && (
+                  <TableCell className="max-w-80 whitespace-normal">
+                    <ProblemCell
+                      assetId={row.original.id}
+                      assetName={getAssetDisplayName(row.original)}
+                      problem={row.original.problem}
+                      editable={selectable}
+                    />
+                  </TableCell>
+                )}
               </TableRow>
             );
           })}
         </TableBody>
       </ListTable>
+    </div>
+  );
+}
+
+// The problem, and for those who may edit a button to write it. Clicks stay
+// here: the dialog sits in the row, and the row opens the asset.
+function ProblemCell({
+  assetId,
+  assetName,
+  problem,
+  editable,
+}: {
+  assetId: number;
+  assetName: string;
+  problem: string | null;
+  editable: boolean;
+}) {
+  return (
+    <div
+      className="flex items-start gap-1"
+      onClick={(event) => event.stopPropagation()}
+      onAuxClick={(event) => event.stopPropagation()}
+    >
+      <span className={problem ? "py-1" : "py-1 text-muted-foreground"}>
+        {problem ?? "—"}
+      </span>
+      {editable && (
+        <ProblemDialog
+          assetId={assetId}
+          assetName={assetName}
+          problem={problem}
+        />
+      )}
     </div>
   );
 }

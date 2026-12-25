@@ -25,6 +25,16 @@ export function getPositiveIntParam(
   return Number.isInteger(value) && value > 0 ? value : undefined;
 }
 
+// Repeated record ids, e.g. ?id=7&id=9 → [7, 9]; anything else is dropped,
+// and an id given twice counts once.
+export function getIdParams(params: SearchParams, key: string): number[] {
+  const values = params[key];
+  const list = Array.isArray(values) ? values : values ? [values] : [];
+  return [
+    ...new Set(list.map(Number).filter((id) => Number.isInteger(id) && id > 0)),
+  ];
+}
+
 // One choice in a filter dropdown; the value is what goes in the URL.
 export type FilterOption = {
   value: string;

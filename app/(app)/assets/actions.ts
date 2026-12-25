@@ -1,5 +1,6 @@
 "use server";
 
+import { refresh } from "next/cache";
 import type { z } from "zod";
 import {
   authorizeBulk,
@@ -11,18 +12,24 @@ import {
   changeAssetStatus,
   checkInAsset,
   checkOutAsset,
+  setAssetProblem,
+  type AssignmentErrors,
 } from "@/lib/assets/checkout";
 import {
+  assetIdSchema,
   assetIdsSchema,
   bulkCheckoutSchema,
   checkinSchema,
+  problemChangeSchema,
   statusChangeSchema,
   type BulkCheckoutValues,
   type CheckinValues,
+  type ProblemChangeValues,
   type StatusChangeValues,
 } from "@/lib/schemas/asset";
 
-// Actions on the assets selected in a list, on "All assets" and per type.
+// Actions on the assets of a list, on "All assets" and per type: the
+// selection, and the problem of one asset on the repair list.
 
 // Checks the role, the dialog's values and the selection. The ids come from
 // the browser, so they are validated like the rest.
@@ -83,4 +90,25 @@ export async function bulkChangeStatus(
       changeAssetStatus({ assetId, actorId, ...input.values }),
     ),
   );
+}
+
+// Writes what is wrong with one asset out of use, from the repair list; null
+// when done. The list reloads, so the Problem column shows it.
+export async function submitAssetProblem(
+  assetId: unknown,
+  values: ProblemChangeValues,
+): Promise<AssignmentErrors | null> {
+  const input = await authorizeBulk(values, problemChangeSchema);
+  if ("errors" in input) return input.errors;
+  const id = assetIdSchema.safeParse(assetId);
+  if (!id.success) return { message: "Unknown asset." };
+
+  const refused = await setAssetProblem({
+    assetId: id.data,
+    actorId: input.actorId,
+    problem: input.values.problem,
+  });
+  if (refused) return { message: refused };
+  refresh();
+  return null;
 }

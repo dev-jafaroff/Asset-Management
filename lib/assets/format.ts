@@ -3,6 +3,7 @@ import {
   type AssignTarget,
 } from "@/lib/assets/asset-types";
 import type { AssetListItem } from "@/lib/assets/queries";
+import type { StatusType } from "@/lib/generated/prisma/enums";
 
 type AssetIdentity = Pick<AssetListItem, "id" | "assetTag" | "name" | "model">;
 type AssetModelName = Pick<
@@ -88,6 +89,12 @@ export function getAssetDisplayStatus(asset: AssetWithStatus): DisplayStatus {
     return ASSIGNED_STATUS;
   }
   return { label: asset.status.name, color: asset.status.color };
+}
+
+// Only an asset out of use (In repair, Broken) has a problem written; back in
+// use or archived, it is cleared.
+export function keepsProblem(statusType: StatusType): boolean {
+  return statusType === "UNDEPLOYABLE";
 }
 
 // Why an asset cannot be checked out now, or null when it can. Only assets

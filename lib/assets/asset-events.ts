@@ -86,6 +86,17 @@ export function getChangedFields(fields: FieldChange[]): FieldChange[] {
   return fields.filter(({ from, to }) => from !== to);
 }
 
+// The problem of an asset out of use (Asset.problem). Not a form field: it is
+// written with a status change, or on its own from the repair list.
+export const PROBLEM_FIELD_LABEL = "Problem";
+
+export function getProblemChanges(
+  from: string | null,
+  to: string | null,
+): FieldChange[] {
+  return getChangedFields([{ field: PROBLEM_FIELD_LABEL, from, to }]);
+}
+
 type AssetEventInput = {
   assetId: number;
   // Null until sign-in exists (see lib/current-user.ts).
@@ -181,10 +192,15 @@ export async function recordAssetCheckout(
   });
 }
 
+type AssetCheckinState = AssetHolderState & {
+  status: { name: string };
+  problem: string | null;
+};
+
 type AssetCheckinInput = Pick<AssetEventInput, "actorId" | "note"> & {
-  // The asset before and after the checkin, with its status.
-  before: AssetHolderState & { status: { name: string } };
-  after: AssetHolderState & { status: { name: string } };
+  // The asset before and after the checkin, with its status and problem.
+  before: AssetCheckinState;
+  after: AssetCheckinState;
 };
 
 // The CHECKIN event: who or where it came back from, and the status it got,
@@ -207,6 +223,7 @@ export async function recordAssetCheckin(
           to: after.status.name,
         },
       ]),
+      ...getProblemChanges(before.problem, after.problem),
     ],
     note,
   });

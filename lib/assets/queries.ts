@@ -21,6 +21,8 @@ export const assetListSelect = {
   assetTag: true,
   serial: true,
   name: true,
+  // Shown on the In repair and Broken tabs.
+  problem: true,
   imei: true,
   phoneNumber: true,
   operatingSystem: true,
