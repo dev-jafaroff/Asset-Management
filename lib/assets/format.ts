@@ -3,7 +3,7 @@ import {
   type AssignTarget,
 } from "@/lib/assets/asset-types";
 import type { AssetListItem } from "@/lib/assets/queries";
-import type { StatusType } from "@/lib/generated/prisma/enums";
+import type { AssetType, StatusType } from "@/lib/generated/prisma/enums";
 
 type AssetIdentity = Pick<AssetListItem, "id" | "assetTag" | "name" | "model">;
 type AssetModelName = Pick<
@@ -23,6 +23,19 @@ export const ASSIGNED_STATUS: DisplayStatus = {
   label: "Assigned",
   color: "#0018CC",
 };
+
+// What a device is, in a word, for printed acts: its type, e.g. "PC" or
+// "Monitor". Only "Other" says it with its model's category (e.g. "Card
+// reader"); elsewhere categories are inventory groups such as "Personal
+// Computers", not names for one device.
+export function getAssetKind(asset: {
+  type: AssetType;
+  model: { category: { name: string } } | null;
+}): string {
+  const { singularLabel } = getAssetTypeConfig(asset.type);
+  if (asset.type !== "OTHER") return singularLabel;
+  return asset.model?.category.name ?? singularLabel;
+}
 
 // Labeled assets are known by their tag, VMs by their name, phones by their model.
 export function getAssetDisplayName(asset: AssetIdentity): string {

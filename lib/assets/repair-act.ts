@@ -1,5 +1,5 @@
-import { ASSETS_PATH, getAssetTypeConfig } from "@/lib/assets/asset-types";
-import { formatModelName } from "@/lib/assets/format";
+import { ASSETS_PATH } from "@/lib/assets/asset-types";
+import { formatModelName, getAssetKind } from "@/lib/assets/format";
 import type { Prisma } from "@/lib/generated/prisma/client";
 import type { AssetType } from "@/lib/generated/prisma/enums";
 
@@ -47,7 +47,7 @@ export type RepairActItem = {
   type: AssetType;
   // The tag, or the name of an untagged device (phones, VMs).
   asset: string | null;
-  // What it is, e.g. "Laptop" or "Monitor".
+  // What it is, e.g. "PC" or "Monitor".
   item: string;
   model: string | null;
   serial: string | null;
@@ -60,9 +60,7 @@ export function toRepairActItem(asset: RepairActAsset): RepairActItem {
     id: asset.id,
     type: asset.type,
     asset: asset.assetTag ?? asset.name,
-    item:
-      asset.model?.category.name ??
-      getAssetTypeConfig(asset.type).singularLabel,
+    item: getAssetKind(asset),
     model: formatModelName(asset.model),
     serial: asset.serial,
     company: asset.company?.name ?? null,

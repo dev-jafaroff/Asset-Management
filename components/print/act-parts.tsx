@@ -16,24 +16,23 @@ export function ActPaper({ children }: { children: ReactNode }) {
   );
 }
 
-// The act's title and date, with the logos on the right: the group's, and
-// the system's that made the paper.
+// The group's logo and the system's in the top corners, the act's title and
+// date between them. The side columns are as wide as each other, so the
+// title stays centered on the page.
 export function ActHeader({ title, date }: { title: string; date: string }) {
   return (
-    <header className="flex items-start justify-between gap-6">
-      <div>
+    <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-6">
+      <Image
+        src={eigroupLogo}
+        alt="EIGroup"
+        loading="eager"
+        className="h-15 w-auto justify-self-start"
+      />
+      <div className="text-center">
         <h1 className="text-[18pt] font-semibold">{title}</h1>
         <p className="text-neutral-600">{date}</p>
       </div>
-      <div className="flex shrink-0 items-center gap-4">
-        <Image
-          src={eigroupLogo}
-          alt="EIGroup"
-          loading="eager"
-          className="h-12 w-auto"
-        />
-        <BrandMark />
-      </div>
+      <BrandMark size="md" className="justify-self-end" />
     </header>
   );
 }

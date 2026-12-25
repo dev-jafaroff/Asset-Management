@@ -1,5 +1,4 @@
-import { getAssetTypeConfig } from "@/lib/assets/asset-types";
-import { formatModelName } from "@/lib/assets/format";
+import { formatModelName, getAssetKind } from "@/lib/assets/format";
 import { getUserPath, type UserDetail } from "@/lib/users/queries";
 
 // The act signed when equipment changes hands: on joining, the person gets
@@ -53,7 +52,7 @@ export function getHandoverActPath(
 // One line of the act's table.
 export type HandoverItem = {
   key: string;
-  // What it is, e.g. "Laptop" or "Mouse".
+  // What it is, e.g. "PC" or "Mouse".
   item: string;
   model: string | null;
   assetTag: string | null;
@@ -67,9 +66,7 @@ export type HandoverItem = {
 export function getHandoverItems(user: UserDetail): HandoverItem[] {
   const assets = user.assignedAssets.map((asset) => ({
     key: `asset-${asset.id}`,
-    item:
-      asset.model?.category.name ??
-      getAssetTypeConfig(asset.type).singularLabel,
+    item: getAssetKind(asset),
     model: formatModelName(asset.model),
     assetTag: asset.assetTag,
     identifiers: [

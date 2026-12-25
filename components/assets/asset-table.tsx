@@ -25,6 +25,7 @@ import type { BulkActionOptions } from "@/lib/assets/asset-form-options";
 import { getAssetPath } from "@/lib/assets/asset-types";
 import { getAssetDisplayName } from "@/lib/assets/format";
 import type { AssetType } from "@/lib/generated/prisma/enums";
+import { cn } from "@/lib/utils";
 
 type AssetTableProps = {
   // Omitted on "All assets": shows the generic column set.
@@ -144,7 +145,7 @@ export function AssetTable({
                   );
                 })}
                 {showProblem && (
-                  <TableCell className="max-w-80 whitespace-normal">
+                  <TableCell className="w-80 min-w-64 whitespace-normal">
                     <ProblemCell
                       assetId={row.original.id}
                       assetName={getAssetDisplayName(row.original)}
@@ -162,8 +163,10 @@ export function AssetTable({
   );
 }
 
-// The problem, and for those who may edit a button to write it. Clicks stay
-// here: the dialog sits in the row, and the row opens the asset.
+// The problem, and for those who may edit a button to write it, at the
+// cell's right edge so every row's button lines up whatever the text's
+// length. Clicks stay here: the dialog sits in the row, and the row opens
+// the asset.
 function ProblemCell({
   assetId,
   assetName,
@@ -177,19 +180,26 @@ function ProblemCell({
 }) {
   return (
     <div
-      className="flex items-start gap-1"
+      className="flex items-start justify-between gap-2"
       onClick={(event) => event.stopPropagation()}
       onAuxClick={(event) => event.stopPropagation()}
     >
-      <span className={problem ? "py-1" : "py-1 text-muted-foreground"}>
+      <span
+        className={cn(
+          "min-w-0 flex-1 py-1",
+          !problem && "text-muted-foreground",
+        )}
+      >
         {problem ?? "—"}
       </span>
       {editable && (
-        <ProblemDialog
-          assetId={assetId}
-          assetName={assetName}
-          problem={problem}
-        />
+        <div className="shrink-0">
+          <ProblemDialog
+            assetId={assetId}
+            assetName={assetName}
+            problem={problem}
+          />
+        </div>
       )}
     </div>
   );
