@@ -26,7 +26,7 @@ export function ActHeader({ title, date }: { title: string; date: string }) {
         src={eigroupLogo}
         alt="EIGroup"
         loading="eager"
-        className="h-15 w-auto justify-self-start"
+        className="h-18 w-auto justify-self-start"
       />
       <div className="text-center">
         <h1 className="text-[18pt] font-semibold">{title}</h1>
