@@ -64,6 +64,7 @@ const assetExportColumns: AssetExportColumn[] = [
   fieldColumn("ramGb", (asset) => asset.ramGb),
   // As the list shows it: "Assigned" when a deployable asset is handed out.
   { header: "Status", value: (asset) => getAssetDisplayStatus(asset).label },
+  fieldColumn("problem", (asset) => asset.problem),
   fieldColumn("assignedToId", (asset) => asset.assignedTo?.displayName),
   {
     header: "User email",

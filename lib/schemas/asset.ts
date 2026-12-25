@@ -65,6 +65,12 @@ export function optionalPattern(
     .transform((text) => text || null);
 }
 
+export const ASSET_PROBLEM_MAX_LENGTH = 500;
+
+// What is wrong with an asset out of use, e.g. "Does not charge"; goes on
+// the repair act.
+export const assetProblemSchema = optionalText(ASSET_PROBLEM_MAX_LENGTH);
+
 // Number inputs also give text; "" means not set.
 function optionalWholeNumber(max: number) {
   return z
@@ -107,6 +113,8 @@ export const assetFormSchema = z.object({
   serial: optionalText(100),
   modelId: optionalId,
   statusId: optionalId,
+  // Kept only with a status out of use; the save clears it otherwise.
+  problem: assetProblemSchema,
   companyId: optionalId,
   locationId: optionalId,
   assignedToId: optionalId,
@@ -216,12 +224,6 @@ export const checkinSchema = z.object({
   statusId: requiredChoice("Choose a status."),
   note: eventNoteSchema,
 });
-
-export const ASSET_PROBLEM_MAX_LENGTH = 500;
-
-// What is wrong with an asset out of use, e.g. "Does not charge"; goes on
-// the repair act.
-export const assetProblemSchema = optionalText(ASSET_PROBLEM_MAX_LENGTH);
 
 export const statusChangeSchema = z.object({
   statusId: requiredChoice("Choose a status."),

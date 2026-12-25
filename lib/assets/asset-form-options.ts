@@ -40,6 +40,14 @@ async function listStatuses() {
   });
 }
 
+function getProblemStatusIds(
+  statuses: Awaited<ReturnType<typeof listStatuses>>,
+): number[] {
+  return statuses
+    .filter((status) => keepsProblem(status.type))
+    .map((status) => status.id);
+}
+
 function toStatusOptions(
   statuses: Awaited<ReturnType<typeof listStatuses>>,
 ): FormOption[] {
@@ -92,6 +100,8 @@ export type AssetFormOptions = {
   users: FormOption[];
   // A new asset starts as the first deployable status, e.g. "In stock".
   defaultStatusId: number | null;
+  // Statuses out of use (In repair, Broken), which show the Problem field.
+  problemStatusIds: number[];
 };
 
 // Everything the lists of the asset form offer, loaded in parallel.
@@ -111,6 +121,7 @@ export async function getAssetFormOptions(): Promise<AssetFormOptions> {
     users,
     defaultStatusId:
       statuses.find((status) => status.type === "DEPLOYABLE")?.id ?? null,
+    problemStatusIds: getProblemStatusIds(statuses),
   };
 }
 
@@ -183,8 +194,6 @@ export async function getCheckinOptions(): Promise<CheckinOptions> {
   return {
     statuses: toStatusOptions(statuses),
     defaultStatusId: returned?.id ?? null,
-    problemStatusIds: statuses
-      .filter((status) => keepsProblem(status.type))
-      .map((status) => status.id),
+    problemStatusIds: getProblemStatusIds(statuses),
   };
 }

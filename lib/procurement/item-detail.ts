@@ -16,6 +16,8 @@ const itemDetailSelect = {
   id: true,
   name: true,
   note: true,
+  // Keys the edit form, so it starts afresh after each save.
+  updatedAt: true,
   category: { select: { id: true, name: true } },
   company: { select: { id: true, name: true } },
   location: { select: { id: true, name: true } },
