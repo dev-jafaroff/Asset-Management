@@ -20,6 +20,8 @@ import {
   listIntuneSyncProblems,
   listLongUnavailableAssets,
   listMissingInIntune,
+  listNotSeenInIntune,
+  NOT_SEEN_IN_INTUNE_DAYS,
 } from "@/lib/dashboard/queries";
 import { getUserPath } from "@/lib/users/queries";
 import { formatAccessoryCount } from "@/lib/schemas/accessory";
@@ -43,20 +45,28 @@ type AttentionGroup = {
   items: AttentionItem[];
 };
 
-// Things to follow up: assets out of use for long, people who left with
-// assets, devices held by someone other than Intune says, devices the Intune
-// sync found a problem with or lost. Groups with nothing in them are left out.
+// Things to follow up: assets out of use for long, handed-out devices not
+// turned on for long, people who left with assets, devices held by someone
+// other than Intune says, devices the Intune sync found a problem with or
+// lost. Groups with nothing in them are left out.
 export async function NeedsAttention() {
   // Live data and today's date: rendered per request, never prerendered.
   await connection();
-  const [unavailable, inactiveHolders, missing, holderMismatches, problems] =
-    await Promise.all([
-      listLongUnavailableAssets(),
-      listInactiveHolders(),
-      listMissingInIntune(),
-      listIntuneHolderMismatches(),
-      listIntuneSyncProblems(),
-    ]);
+  const [
+    unavailable,
+    notSeen,
+    inactiveHolders,
+    missing,
+    holderMismatches,
+    problems,
+  ] = await Promise.all([
+    listLongUnavailableAssets(),
+    listNotSeenInIntune(),
+    listInactiveHolders(),
+    listMissingInIntune(),
+    listIntuneHolderMismatches(),
+    listIntuneSyncProblems(),
+  ]);
 
   const groups: AttentionGroup[] = [
     {
@@ -68,6 +78,20 @@ export async function NeedsAttention() {
         icon: <AssetTypeIcon type={asset.type} />,
         label: getAssetDisplayName(asset),
         detail: `${asset.status.name} for ${formatCount(asset.days, "day")}`,
+      })),
+    },
+    {
+      title: "Not turned on for long",
+      hint: `Handed out, but not in touch with Intune for more than ${NOT_SEEN_IN_INTUNE_DAYS} days. Still used?`,
+      items: notSeen.map((asset) => ({
+        key: `not-seen-${asset.id}`,
+        href: getAssetPath(asset.type, asset.id),
+        icon: <AssetTypeIcon type={asset.type} />,
+        label: getAssetDisplayName(asset),
+        // e.g. "45 days · Jane Doe"
+        detail: [formatCount(asset.days, "day"), asset.assignedTo?.displayName]
+          .filter(Boolean)
+          .join(" · "),
       })),
     },
     {

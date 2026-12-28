@@ -173,6 +173,43 @@ export async function listInactiveHolders(): Promise<InactiveHolder[]> {
   return withHeldAccessories(people);
 }
 
+// A handed-out device that has not been in touch with Intune for longer is
+// probably not used: left in a drawer, or with someone who no longer needs it.
+export const NOT_SEEN_IN_INTUNE_DAYS = 30;
+
+export type NotSeenInIntuneAsset = AttentionAsset & {
+  days: number;
+  assignedTo: { displayName: string } | null;
+};
+
+// Handed-out devices Intune last heard from more than NOT_SEEN_IN_INTUNE_DAYS
+// ago, longest first. lastIntuneSync is the device's own last check-in with
+// Intune, not the time of our sync. One Intune no longer finds is listed
+// under Missing in Intune instead.
+export async function listNotSeenInIntune(
+  now: Date = new Date(),
+): Promise<NotSeenInIntuneAsset[]> {
+  const cutoff = new Date(now.getTime() - NOT_SEEN_IN_INTUNE_DAYS * 86_400_000);
+  const assets = await prisma.asset.findMany({
+    where: {
+      assignedToId: { not: null },
+      missingInIntune: false,
+      lastIntuneSync: { lt: cutoff },
+      status: { type: { not: "ARCHIVED" } },
+    },
+    select: {
+      ...attentionAssetSelect,
+      lastIntuneSync: true,
+      assignedTo: { select: { displayName: true } },
+    },
+    orderBy: { lastIntuneSync: "asc" },
+  });
+  return assets.map(({ lastIntuneSync, ...asset }) => ({
+    ...asset,
+    days: lastIntuneSync ? daysBetween(lastIntuneSync, now) : 0,
+  }));
+}
+
 // Devices the Intune sync no longer finds, e.g. wiped or removed there.
 export function listMissingInIntune(): Promise<AttentionAsset[]> {
   return prisma.asset.findMany({
