@@ -98,6 +98,21 @@ export async function findTaggedAsset(
   });
 }
 
+// Everyone an asset was checked out to or back from, once each: Intune keeps
+// the last of them as its primary user until someone else signs in. Not only
+// the latest checkin, as one from the Snipe-IT history may name nobody.
+export const pastHoldersSelect = {
+  where: { type: { in: ["CHECKOUT", "CHECKIN"] }, targetUserId: { not: null } },
+  distinct: ["targetUserId"],
+  select: { targetUser: { select: { email: true } } },
+} satisfies Prisma.Asset$eventsArgs;
+
+export function getPastHolderEmails(
+  events: { targetUser: { email: string } | null }[],
+): string[] {
+  return events.flatMap((event) => event.targetUser?.email ?? []);
+}
+
 // Intune's primary user, when they should perhaps hold the asset instead
 // (isIntuneHolderMismatch): our user with that email if they are an active
 // employee, else only the email.
@@ -111,13 +126,25 @@ export type IntuneHolderSuggestion = {
 // Cached per request: the Assignment card and its actions both ask.
 export const getIntuneHolderSuggestion = cache(
   async (asset: AssetDetail): Promise<IntuneHolderSuggestion | null> => {
-    if (!asset.intunePrimaryUser || !isIntuneHolderMismatch(asset)) {
-      return null;
-    }
-    const user = await prisma.user.findFirst({
-      where: { email: asset.intunePrimaryUser, isActive: true },
-      select: { id: true, displayName: true },
-    });
+    if (!asset.intunePrimaryUser) return null;
+    const [user, pastHolders] = await Promise.all([
+      prisma.user.findFirst({
+        where: { email: asset.intunePrimaryUser, isActive: true },
+        select: { id: true, displayName: true },
+      }),
+      // Only asked about while nobody holds it.
+      asset.assignedTo
+        ? []
+        : prisma.assetEvent.findMany({
+            ...pastHoldersSelect,
+            where: { ...pastHoldersSelect.where, assetId: asset.id },
+          }),
+    ]);
+    const context = {
+      isActiveEmployee: user !== null,
+      pastHolders: getPastHolderEmails(pastHolders),
+    };
+    if (!isIntuneHolderMismatch(asset, context)) return null;
     return {
       email: asset.intunePrimaryUser,
       user,

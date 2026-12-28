@@ -1,7 +1,9 @@
 import { withHeldAccessories } from "@/lib/accessories/queries";
 import {
+  getPastHolderEmails,
   listAssetEvents,
   parseFieldChanges,
+  pastHoldersSelect,
   type AssetEventWithAsset,
 } from "@/lib/assets/asset-detail";
 import { assetFormFieldLabels } from "@/lib/assets/asset-form";
@@ -216,24 +218,29 @@ export async function listIntuneHolderMismatches(): Promise<
       intunePrimaryUser: true,
       assignedTo: { select: { email: true } },
       status: { select: { name: true, type: true } },
+      events: pastHoldersSelect,
     },
     orderBy: [{ assetTag: "asc" }, { id: "asc" }],
   });
-  const mismatched = assets.filter(isIntuneHolderMismatch);
   const users = await prisma.user.findMany({
     where: {
-      email: {
-        in: mismatched.flatMap((asset) => asset.intunePrimaryUser ?? []),
-      },
+      email: { in: assets.flatMap((asset) => asset.intunePrimaryUser ?? []) },
     },
-    select: { email: true, displayName: true },
+    select: { email: true, displayName: true, isActive: true },
   });
-  const names = new Map(users.map((user) => [user.email, user.displayName]));
-  return mismatched.map((asset) => ({
-    ...asset,
-    intuneUser:
-      names.get(asset.intunePrimaryUser ?? "") ?? asset.intunePrimaryUser ?? "",
-  }));
+  const usersByEmail = new Map(users.map((user) => [user.email, user]));
+  return assets.flatMap(({ events, ...asset }) => {
+    const intuneUser = usersByEmail.get(asset.intunePrimaryUser ?? "");
+    const context = {
+      isActiveEmployee: intuneUser?.isActive ?? false,
+      pastHolders: getPastHolderEmails(events),
+    };
+    if (!isIntuneHolderMismatch(asset, context)) return [];
+    return {
+      ...asset,
+      intuneUser: intuneUser?.displayName ?? asset.intunePrimaryUser ?? "",
+    };
+  });
 }
 
 // ─── Recent activity ─────────────────────────────────────────────────────────
