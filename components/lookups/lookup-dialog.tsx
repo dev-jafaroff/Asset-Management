@@ -7,6 +7,7 @@ import {
   AssignmentDialog,
   ChoiceField,
 } from "@/components/assets/assignment-dialog";
+import { getColorEdgeClassName } from "@/components/assets/status-badge";
 import {
   Field,
   FieldDescription,
@@ -393,7 +394,10 @@ function ColorPicker({
               label={swatch.label}
               checked={isSameColor(swatch.value, value)}
               onSelect={() => change(swatch.value)}
-              className={swatchClassName}
+              className={cn(
+                swatchClassName,
+                getColorEdgeClassName(swatch.value),
+              )}
               style={{ backgroundColor: swatch.value }}
             />
           </SwatchTag>

@@ -11,6 +11,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type CSSProperties } from "react";
 import { CategoryIcon } from "@/components/assets/asset-icons";
+import { getColorEdgeClassName } from "@/components/assets/status-badge";
 import { PageHeader } from "@/components/layout/page-header";
 import {
   LookupSection,
@@ -221,7 +222,10 @@ async function loadLookupTable(
             <span
               key="color"
               aria-hidden
-              className="block size-3.5 rounded-sm bg-(--swatch)"
+              className={cn(
+                "block size-3.5 rounded-sm bg-(--swatch)",
+                getColorEdgeClassName(status.color),
+              )}
               style={{ "--swatch": status.color } as CSSProperties}
             />,
             <RowName key="name">{status.name}</RowName>,
