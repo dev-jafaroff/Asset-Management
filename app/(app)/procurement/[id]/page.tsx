@@ -11,6 +11,7 @@ import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import {
   submitProcurementDisposal,
+  submitProcurementItemDelete,
   submitProcurementPurchase,
 } from "@/app/(app)/procurement/actions";
 import {
@@ -20,6 +21,7 @@ import {
   TimelineItem,
 } from "@/components/assets/asset-history";
 import { PageHeader } from "@/components/layout/page-header";
+import { DeleteItemDialog } from "@/components/procurement/delete-item-dialog";
 import { DisposalDialog } from "@/components/procurement/disposal-dialog";
 import { PurchaseDialog } from "@/components/procurement/purchase-dialog";
 import { Badge } from "@/components/ui/badge";
@@ -117,14 +119,22 @@ async function ItemPageContent({ params }: Pick<ItemPageProps, "params">) {
           item.stock.inUse === 0 && <Badge variant="outline">None left</Badge>
         }
         actions={
-          <Button
-            variant="outline"
-            nativeButton={false}
-            render={<Link href={getEditProcurementItemPath(item.id)} />}
-          >
-            <Pencil aria-hidden />
-            Edit
-          </Button>
+          <>
+            <DeleteItemDialog
+              itemName={item.name}
+              purchases={item.purchases.length}
+              disposals={item.disposals.length}
+              onSubmit={submitProcurementItemDelete.bind(null, item.id)}
+            />
+            <Button
+              variant="outline"
+              nativeButton={false}
+              render={<Link href={getEditProcurementItemPath(item.id)} />}
+            >
+              <Pencil aria-hidden />
+              Edit
+            </Button>
+          </>
         }
       />
 

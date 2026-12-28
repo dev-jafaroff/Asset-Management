@@ -5,10 +5,14 @@ import { redirect } from "next/navigation";
 import type { AssignmentErrors } from "@/lib/assets/checkout";
 import { getCurrentUser } from "@/lib/current-user";
 import { can } from "@/lib/permissions";
-import { getProcurementItemPath } from "@/lib/procurement/queries";
+import {
+  getProcurementItemPath,
+  PROCUREMENT_PATH,
+} from "@/lib/procurement/queries";
 import {
   addProcurementPurchase,
   createProcurementItem,
+  deleteProcurementItem,
   disposeProcurementItems,
   updateProcurementItem,
 } from "@/lib/procurement/stock";
@@ -119,4 +123,19 @@ export async function submitProcurementDisposal(
   if ("errors" in saved) return saved.errors;
   refresh();
   return null;
+}
+
+// Deletes an item entered by mistake and opens the list; returns the errors
+// otherwise. `itemId` is bound by the page, but still validated.
+export async function submitProcurementItemDelete(
+  itemId: unknown,
+): Promise<AssignmentErrors> {
+  const editor = await getProcurementEditor();
+  if (!editor) return NO_PERMISSION;
+  const id = procurementItemIdSchema.safeParse(itemId);
+  if (!id.success) return UNKNOWN_ITEM;
+
+  const deleted = await deleteProcurementItem(id.data);
+  if ("errors" in deleted) return deleted.errors;
+  redirect(PROCUREMENT_PATH);
 }

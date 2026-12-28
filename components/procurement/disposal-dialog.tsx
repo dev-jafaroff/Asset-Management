@@ -1,6 +1,6 @@
 "use client";
 
-import { Trash2 } from "lucide-react";
+import { PackageMinus } from "lucide-react";
 import { useId, useState } from "react";
 import {
   AssignmentDialog,
@@ -38,7 +38,7 @@ export function DisposalDialog({
   return (
     <AssignmentDialog
       triggerLabel="Dispose"
-      triggerIcon={Trash2}
+      triggerIcon={PackageMinus}
       disabled={inUse === 0}
       title={`Dispose of ${itemName}`}
       description={`${inUse} in use. Disposed items leave the stock for good.`}
