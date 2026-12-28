@@ -192,3 +192,24 @@ export function disposeProcurementItems({
     }),
   );
 }
+
+// Removes an item entered by mistake (e.g. a test), with its purchases,
+// disposals and history. Goods really gone are disposed of instead, which
+// keeps the record.
+export function deleteProcurementItem(
+  itemId: number,
+): Saved<{ deleted: true }> {
+  return runSave(() =>
+    prisma.$transaction(async (tx) => {
+      // Locked first, so no purchase or disposal lands on it meanwhile.
+      const stock = await lockItemStock(tx, itemId);
+      if (!stock) return { errors: GONE };
+      const where = { itemId };
+      await tx.procurementEvent.deleteMany({ where });
+      await tx.procurementDisposal.deleteMany({ where });
+      await tx.procurementPurchase.deleteMany({ where });
+      await tx.procurementItem.delete({ where: { id: itemId } });
+      return { deleted: true as const };
+    }),
+  );
+}

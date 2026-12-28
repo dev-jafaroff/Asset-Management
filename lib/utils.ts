@@ -124,3 +124,34 @@ export function getInitials(name: string): string {
     .map((word) => word[0].toUpperCase())
     .join("");
 }
+
+// ─── Colors ──────────────────────────────────────────────────────────────────
+
+// How much light a "#RRGGBB" or "#RGB" color gives, from 0 (black) to 1
+// (white): the WCAG relative luminance. Null for anything else.
+function getLuminance(color: string): number | null {
+  const hex = /^#([\da-f]{3}|[\da-f]{6})$/i.exec(color.trim())?.[1];
+  if (!hex) return null;
+  const full = hex.length === 3 ? [...hex].map((c) => c + c).join("") : hex;
+  const [r, g, b] = [0, 2, 4].map((start) => {
+    const channel = parseInt(full.slice(start, start + 2), 16) / 255;
+    return channel <= 0.04045
+      ? channel / 12.92
+      : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+// Colors chosen by admins (status colors) that fade into a background:
+// "dark" ones, e.g. black, into the dark theme's cards (#292929), "light"
+// ones, e.g. yellow, into the light theme's white. Both are under about
+// 2:1 contrast with that background; any other color is null.
+export type ColorTone = "dark" | "light" | null;
+
+export function getColorTone(color: string): ColorTone {
+  const luminance = getLuminance(color);
+  if (luminance === null) return null;
+  if (luminance < 0.1) return "dark";
+  if (luminance > 0.6) return "light";
+  return null;
+}

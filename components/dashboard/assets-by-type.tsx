@@ -2,7 +2,10 @@ import Link from "next/link";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { AssetTypeIcon } from "@/components/assets/asset-icons";
-import { StatusDot } from "@/components/assets/status-badge";
+import {
+  getColorEdgeClassName,
+  StatusDot,
+} from "@/components/assets/status-badge";
 import {
   Card,
   CardContent,
@@ -23,6 +26,7 @@ import {
   type TypeStatusCount,
 } from "@/lib/dashboard/queries";
 import { buildHref } from "@/lib/search-params";
+import { cn } from "@/lib/utils";
 
 function AssetsByTypeCard({ children }: { children: ReactNode }) {
   return (
@@ -109,7 +113,10 @@ function TypeRow({ breakdown }: { breakdown: TypeBreakdown }) {
                   href={getStatusHref(config.slug, status)}
                   tabIndex={-1}
                   title={`${status.count} ${status.label}`}
-                  className="min-w-1 transition-opacity hover:opacity-75"
+                  className={cn(
+                    "min-w-1 transition-opacity hover:opacity-75",
+                    getColorEdgeClassName(status.color),
+                  )}
                   style={{
                     flex: `${status.count} 1 0`,
                     backgroundColor: status.color,
