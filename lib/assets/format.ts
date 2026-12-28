@@ -183,15 +183,35 @@ type IntuneHolderFields = {
   status: { type: AssetListItem["status"]["type"] };
 };
 
-// Whether Intune's primary user is worth suggesting as the holder: someone
-// else holds the device, or nobody does while it could be checked out (one
-// at the service keeps its Intune user, and that is fine). Only for types
-// held by people. The sync never changes the holder itself.
-export function isIntuneHolderMismatch(asset: IntuneHolderFields): boolean {
+// What else decides it for a device nobody holds.
+export type IntuneUserContext = {
+  // Intune's primary user is an employee here who has not left.
+  isActiveEmployee: boolean;
+  // Emails of everyone it was checked out to or back from (pastHoldersSelect).
+  pastHolders: readonly string[];
+};
+
+// Whether Intune's primary user is worth suggesting as the holder. Only for
+// types held by people; the sync never changes the holder itself.
+// - Someone else holds the device: always.
+// - Nobody does, while it could be checked out (one at the service keeps its
+//   Intune user, and that is fine): Intune keeps the last user until someone
+//   else signs in, so a device back in stock still names who returned it, or
+//   a leaver after offboarding. Only someone who works here and never had
+//   it counts.
+export function isIntuneHolderMismatch(
+  asset: IntuneHolderFields,
+  { isActiveEmployee, pastHolders }: IntuneUserContext,
+): boolean {
   if (!asset.intunePrimaryUser) return false;
   if (getAssetTypeConfig(asset.type).assignTo !== "user") return false;
   if (asset.assignedTo) {
     return asset.assignedTo.email !== asset.intunePrimaryUser;
   }
-  return asset.status.type === "DEPLOYABLE";
+  const intuneUser = asset.intunePrimaryUser.toLowerCase();
+  return (
+    asset.status.type === "DEPLOYABLE" &&
+    isActiveEmployee &&
+    !pastHolders.some((email) => email.toLowerCase() === intuneUser)
+  );
 }

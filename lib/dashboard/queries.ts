@@ -1,7 +1,9 @@
 import { withHeldAccessories } from "@/lib/accessories/queries";
 import {
+  getPastHolderEmails,
   listAssetEvents,
   parseFieldChanges,
+  pastHoldersSelect,
   type AssetEventWithAsset,
 } from "@/lib/assets/asset-detail";
 import { assetFormFieldLabels } from "@/lib/assets/asset-form";
@@ -171,6 +173,43 @@ export async function listInactiveHolders(): Promise<InactiveHolder[]> {
   return withHeldAccessories(people);
 }
 
+// A handed-out device that has not been in touch with Intune for longer is
+// probably not used: left in a drawer, or with someone who no longer needs it.
+export const NOT_SEEN_IN_INTUNE_DAYS = 30;
+
+export type NotSeenInIntuneAsset = AttentionAsset & {
+  days: number;
+  assignedTo: { displayName: string } | null;
+};
+
+// Handed-out devices Intune last heard from more than NOT_SEEN_IN_INTUNE_DAYS
+// ago, longest first. lastIntuneSync is the device's own last check-in with
+// Intune, not the time of our sync. One Intune no longer finds is listed
+// under Missing in Intune instead.
+export async function listNotSeenInIntune(
+  now: Date = new Date(),
+): Promise<NotSeenInIntuneAsset[]> {
+  const cutoff = new Date(now.getTime() - NOT_SEEN_IN_INTUNE_DAYS * 86_400_000);
+  const assets = await prisma.asset.findMany({
+    where: {
+      assignedToId: { not: null },
+      missingInIntune: false,
+      lastIntuneSync: { lt: cutoff },
+      status: { type: { not: "ARCHIVED" } },
+    },
+    select: {
+      ...attentionAssetSelect,
+      lastIntuneSync: true,
+      assignedTo: { select: { displayName: true } },
+    },
+    orderBy: { lastIntuneSync: "asc" },
+  });
+  return assets.map(({ lastIntuneSync, ...asset }) => ({
+    ...asset,
+    days: lastIntuneSync ? daysBetween(lastIntuneSync, now) : 0,
+  }));
+}
+
 // Devices the Intune sync no longer finds, e.g. wiped or removed there.
 export function listMissingInIntune(): Promise<AttentionAsset[]> {
   return prisma.asset.findMany({
@@ -216,24 +255,29 @@ export async function listIntuneHolderMismatches(): Promise<
       intunePrimaryUser: true,
       assignedTo: { select: { email: true } },
       status: { select: { name: true, type: true } },
+      events: pastHoldersSelect,
     },
     orderBy: [{ assetTag: "asc" }, { id: "asc" }],
   });
-  const mismatched = assets.filter(isIntuneHolderMismatch);
   const users = await prisma.user.findMany({
     where: {
-      email: {
-        in: mismatched.flatMap((asset) => asset.intunePrimaryUser ?? []),
-      },
+      email: { in: assets.flatMap((asset) => asset.intunePrimaryUser ?? []) },
     },
-    select: { email: true, displayName: true },
+    select: { email: true, displayName: true, isActive: true },
   });
-  const names = new Map(users.map((user) => [user.email, user.displayName]));
-  return mismatched.map((asset) => ({
-    ...asset,
-    intuneUser:
-      names.get(asset.intunePrimaryUser ?? "") ?? asset.intunePrimaryUser ?? "",
-  }));
+  const usersByEmail = new Map(users.map((user) => [user.email, user]));
+  return assets.flatMap(({ events, ...asset }) => {
+    const intuneUser = usersByEmail.get(asset.intunePrimaryUser ?? "");
+    const context = {
+      isActiveEmployee: intuneUser?.isActive ?? false,
+      pastHolders: getPastHolderEmails(events),
+    };
+    if (!isIntuneHolderMismatch(asset, context)) return [];
+    return {
+      ...asset,
+      intuneUser: intuneUser?.displayName ?? asset.intunePrimaryUser ?? "",
+    };
+  });
 }
 
 // ─── Recent activity ─────────────────────────────────────────────────────────
