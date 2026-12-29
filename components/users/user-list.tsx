@@ -55,7 +55,12 @@ export async function UserList({
 
       <StatusTabs
         activeSlug={activeTab.slug}
-        actions={<ExportButton href={buildHref(USERS_EXPORT_PATH, params)} />}
+        actions={
+          <ExportButton
+            href={buildHref(USERS_EXPORT_PATH, params)}
+            disabled={users.length === 0}
+          />
+        }
         tabs={tabs.map((tab) => ({
           slug: tab.slug,
           label: tab.label,

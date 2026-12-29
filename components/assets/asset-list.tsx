@@ -96,6 +96,7 @@ export async function AssetList({
                   [ASSET_EXPORT_TYPE_PARAM]:
                     type && getAssetTypeConfig(type).slug,
                 })}
+                disabled={assets.length === 0}
               />
               <ColumnMenu type={type} />
             </div>

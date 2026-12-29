@@ -76,7 +76,10 @@ async function ItemList({
           placeholder="Search by name, category, company or supplier"
           className="max-w-sm"
         />
-        <ExportButton href={buildHref(PROCUREMENT_EXPORT_PATH, params)} />
+        <ExportButton
+          href={buildHref(PROCUREMENT_EXPORT_PATH, params)}
+          disabled={items.length === 0}
+        />
       </div>
       {items.length === 0 ? (
         <p className="text-sm text-muted-foreground">

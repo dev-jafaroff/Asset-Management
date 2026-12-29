@@ -2,11 +2,26 @@ import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const EXPORT_HINT = "Download as an Excel file";
+const EXPORT_EMPTY_HINT = "Nothing to export";
 const EXPORT_SELECTED_HINT = "Download the selected rows as an Excel file";
+
+type ExportButtonProps = {
+  href: string;
+  // An empty list would download an empty file, so the button turns off.
+  disabled?: boolean;
+};
 
 // Downloads a list as it is shown: `href` is the list's export route with
 // the list's params (tab, search, filters).
-export function ExportButton({ href }: { href: string }) {
+export function ExportButton({ href, disabled = false }: ExportButtonProps) {
+  if (disabled) {
+    return (
+      <Button variant="outline" size="sm" disabled title={EXPORT_EMPTY_HINT}>
+        <Download aria-hidden />
+        Export
+      </Button>
+    );
+  }
   return (
     <Button
       variant="outline"

@@ -70,7 +70,10 @@ async function AccessoryList({
           placeholder="Search by name or category"
           className="max-w-sm"
         />
-        <ExportButton href={buildHref(ACCESSORIES_EXPORT_PATH, params)} />
+        <ExportButton
+          href={buildHref(ACCESSORIES_EXPORT_PATH, params)}
+          disabled={accessories.length === 0}
+        />
       </div>
       {accessories.length === 0 ? (
         <p className="text-sm text-muted-foreground">
