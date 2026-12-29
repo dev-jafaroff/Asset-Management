@@ -62,13 +62,19 @@ export function useAssetSelection(): AssetSelection {
 
 // One Export for the list: the selected rows when some are selected,
 // otherwise the whole list as it is shown (`href` carries its params).
-export function AssetExportButton({ href }: { href: string }) {
+export function AssetExportButton({
+  href,
+  disabled,
+}: {
+  href: string;
+  disabled: boolean;
+}) {
   const { rowSelection } = useAssetSelection();
   const ids = Object.keys(rowSelection)
     .filter((id) => rowSelection[id])
     .map(Number);
 
-  if (ids.length === 0) return <ExportButton href={href} />;
+  if (ids.length === 0) return <ExportButton href={href} disabled={disabled} />;
   return (
     <ExportSelectedButton
       action={ASSET_EXPORT_PATH}
