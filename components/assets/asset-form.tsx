@@ -93,6 +93,7 @@ const textFieldSpecs: Record<AssetTextField, TextFieldSpec> = {
   vCpu: { inputMode: "numeric" },
   ramGb: { inputMode: "numeric" },
   purchaseDate: { type: "date" },
+  warrantyEnd: { type: "date" },
   purchaseCost: { inputMode: "decimal", placeholder: "0.00", suffix: "₼" },
   problem: {
     placeholder: "e.g. Does not charge",

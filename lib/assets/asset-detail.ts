@@ -10,6 +10,7 @@ import { assetListSelect } from "@/lib/assets/queries";
 import {
   formatModelName,
   isIntuneHolderMismatch,
+  getWarrantyDaysLeft,
   isIntuneManaged,
   joinOsName,
 } from "@/lib/assets/format";
@@ -22,6 +23,7 @@ const assetDetailSelect = {
   ...assetListSelect,
   purchaseCost: true,
   purchaseDate: true,
+  warrantyEnd: true,
   source: true,
   lastIntuneSync: true,
   missingInIntune: true,
@@ -265,6 +267,15 @@ function formatPurchase(asset: AssetDetail): string | null {
   return parts.length > 0 ? parts.join(" · ") : null;
 }
 
+// "Until 14 Mar 2027", or "Ended 14 Mar 2025" once it is over.
+function formatWarranty(asset: AssetDetail): string | null {
+  if (!asset.warrantyEnd) return null;
+  const date = formatDate(asset.warrantyEnd);
+  return getWarrantyDaysLeft(asset.warrantyEnd) < 0
+    ? `Ended ${date}`
+    : `Until ${date}`;
+}
+
 // Fields every asset has.
 function buildDetailsSection(asset: AssetDetail): DetailSection {
   return {
@@ -280,6 +291,7 @@ function buildDetailsSection(asset: AssetDetail): DetailSection {
         label: "Age",
         value: asset.purchaseDate && formatAge(asset.purchaseDate),
       },
+      { label: "Warranty", value: formatWarranty(asset) },
     ],
   };
 }

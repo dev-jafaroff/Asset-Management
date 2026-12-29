@@ -26,6 +26,7 @@ export type AssetFormField =
   | "vCpu"
   | "ramGb"
   | "purchaseDate"
+  | "warrantyEnd"
   | "purchaseCost"
   | "notes";
 
@@ -73,6 +74,7 @@ export const assetFormFieldLabels: Record<AssetFormField, string> = {
   vCpu: "vCPU",
   ramGb: "RAM (GB)",
   purchaseDate: "Purchase date",
+  warrantyEnd: "Warranty end",
   purchaseCost: "Purchase cost",
   notes: "Notes",
 };
@@ -168,7 +170,10 @@ export function getAssetFormSections(
           },
         ]
       : []),
-    { title: "Purchase", fields: ["purchaseDate", "purchaseCost"] },
+    {
+      title: "Purchase",
+      fields: ["purchaseDate", "purchaseCost", "warrantyEnd"],
+    },
     { title: "Notes", fields: ["notes"] },
   ];
 }
@@ -253,6 +258,7 @@ export function getEmptyAssetFormValues(): AssetFormValues {
     vCpu: "",
     ramGb: "",
     purchaseDate: "",
+    warrantyEnd: "",
     purchaseCost: "",
     notes: "",
   };
@@ -280,6 +286,7 @@ export function toAssetFormValues(asset: AssetDetail): AssetFormValues {
     ramGb: text(asset.ramGb),
     // A date input takes "2026-03-14"; the column is a plain date (UTC midnight).
     purchaseDate: asset.purchaseDate?.toISOString().slice(0, 10) ?? "",
+    warrantyEnd: asset.warrantyEnd?.toISOString().slice(0, 10) ?? "",
     purchaseCost: asset.purchaseCost?.toFixed(2) ?? "",
     notes: text(asset.notes),
   };

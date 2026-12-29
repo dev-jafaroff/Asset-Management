@@ -254,9 +254,9 @@ The sections left out of the MVP, each planned in detail when it starts:
 - [x] Disposal: Lost, Stolen and Written off statuses (ARCHIVED); giving one to a handed-out device checks it in
 - [x] Procurement: its own section (`/procurement`), apart from IT devices, for furniture, household appliances and office supplies, entered by hand and synced with no other system. One stock per item and company; each purchase is a batch with its quantity, unit price and currency (AZN / USD / EUR), date, supplier and warranty end; disposal by quantity with a reason (broken, lost, stolen, other), never more than is left. Suppliers (name, contact person, phone, email, VÖEN) and procurement categories are kept by procurement staff; the PROCUREMENT role edits the section and reads the rest. The item list exports to Excel
 - [ ] Procurement: an attached file per purchase (in SharePoint, not on the server)
-- [ ] Warranty end on IT devices too, shown under Needs attention when it is near
+- [x] Warranty end on IT devices too, shown under Needs attention when it is near
 - [ ] Languages: AZ, RU and EN, picked with a flag menu in the header, left of the profile; English stays the default and the language of code, comments and docs
-- [ ] Light and dark mode, picked in the header, left of the language menu
+- [x] Light and dark mode, picked in the header, left of the language menu
 - [x] Repair act: on the In repair and Broken lists, a Problem column written per device (also asked by Change status, cleared once the device is back in use); the selected devices print as one act for the service company (one document, each device with its company), like the onboarding and offboarding acts. Per device: tag or name, manufacturer and model, company, problem; then a note section and the signatures of the side handing over and the side receiving. EIGroup and AMS logos on top
 - [ ] Licenses: a separate model, not assets; Microsoft 365 read from Graph, other vendors (e.g. Adobe) entered by hand
 - [ ] Consumables and components

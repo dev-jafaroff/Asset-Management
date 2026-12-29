@@ -215,3 +215,19 @@ export function isIntuneHolderMismatch(
     !pastHolders.some((email) => email.toLowerCase() === intuneUser)
   );
 }
+
+const DAY = 86_400_000;
+
+// Days of warranty left: 0 on its last day, below 0 once it has ended. The
+// end is a plain date (UTC midnight), so today is taken as one too.
+export function getWarrantyDaysLeft(
+  warrantyEnd: Date,
+  now: Date = new Date(),
+): number {
+  const today = Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth(),
+    now.getUTCDate(),
+  );
+  return Math.round((warrantyEnd.getTime() - today) / DAY);
+}

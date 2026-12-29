@@ -10,6 +10,7 @@ import { assetFormFieldLabels } from "@/lib/assets/asset-form";
 import { assetTypeConfigs } from "@/lib/assets/asset-types";
 import {
   getAssetDisplayStatus,
+  getWarrantyDaysLeft,
   isIntuneHolderMismatch,
 } from "@/lib/assets/format";
 import { assetListSelect, listStatusLabels } from "@/lib/assets/queries";
@@ -207,6 +208,36 @@ export async function listNotSeenInIntune(
   return assets.map(({ lastIntuneSync, ...asset }) => ({
     ...asset,
     days: lastIntuneSync ? daysBetween(lastIntuneSync, now) : 0,
+  }));
+}
+
+// A warranty ending within this many days is flagged, so a repair can still
+// be claimed under it or a replacement planned.
+export const WARRANTY_ENDING_DAYS = 30;
+
+export type WarrantyEndingAsset = AttentionAsset & { daysLeft: number };
+
+// Assets whose warranty ends within WARRANTY_ENDING_DAYS, soonest first.
+// Ended warranties are left out: most older devices have one, and the asset
+// page still shows it.
+export async function listWarrantyEndingSoon(
+  now: Date = new Date(),
+): Promise<WarrantyEndingAsset[]> {
+  const today = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+  );
+  const last = new Date(today.getTime() + WARRANTY_ENDING_DAYS * 86_400_000);
+  const assets = await prisma.asset.findMany({
+    where: {
+      warrantyEnd: { gte: today, lte: last },
+      status: { type: { not: "ARCHIVED" } },
+    },
+    select: { ...attentionAssetSelect, warrantyEnd: true },
+    orderBy: { warrantyEnd: "asc" },
+  });
+  return assets.map(({ warrantyEnd, ...asset }) => ({
+    ...asset,
+    daysLeft: warrantyEnd ? getWarrantyDaysLeft(warrantyEnd, now) : 0,
   }));
 }
 

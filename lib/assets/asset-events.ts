@@ -29,6 +29,7 @@ export const assetChangeSelect = {
   ramGb: true,
   purchaseDate: true,
   purchaseCost: true,
+  warrantyEnd: true,
   notes: true,
   problem: true,
   model: { select: { name: true, manufacturer: true } },
@@ -65,6 +66,7 @@ const historyValues: Record<
   ramGb: (asset) => asset.ramGb?.toString() ?? null,
   purchaseDate: (asset) => asset.purchaseDate && formatDate(asset.purchaseDate),
   purchaseCost: (asset) => asset.purchaseCost && formatCost(asset.purchaseCost),
+  warrantyEnd: (asset) => asset.warrantyEnd && formatDate(asset.warrantyEnd),
   notes: (asset) => asset.notes,
 };
 
