@@ -88,18 +88,19 @@ function optionalWholeNumber(max: number) {
 const optionalId = z.number().int().positive().nullable();
 
 // "2026-03-14" from a date input, stored as that day.
-const purchaseDateSchema = z
+const optionalDateSchema = z
   .string()
   .trim()
   .refine(
     (text) => text === "" || !Number.isNaN(Date.parse(text)),
     "Enter a valid date.",
   )
-  .transform((text) => (text === "" ? null : new Date(text)))
-  .refine(
-    (date) => date === null || date <= new Date(),
-    "The purchase date cannot be in the future.",
-  );
+  .transform((text) => (text === "" ? null : new Date(text)));
+
+const purchaseDateSchema = optionalDateSchema.refine(
+  (date) => date === null || date <= new Date(),
+  "The purchase date cannot be in the future.",
+);
 
 // Values as the form holds them: text inputs give strings, lists give ids.
 export const assetFormSchema = z.object({
@@ -137,6 +138,8 @@ export const assetFormSchema = z.object({
   vCpu: optionalWholeNumber(256),
   ramGb: optionalWholeNumber(4096),
   purchaseDate: purchaseDateSchema,
+  // May lie ahead; checked against the purchase date in getAssetFormSchema.
+  warrantyEnd: optionalDateSchema,
   // Up to 99,999,999.99; kept as text, so no cents are lost on the way to the database.
   purchaseCost: optionalPattern(
     11,
@@ -183,6 +186,18 @@ export function getAssetFormSchema(
         code: "custom",
         path: ["assetTag"],
         message: `The tag must start with ${prefixes}`,
+      });
+    }
+    if (
+      editable.has("warrantyEnd") &&
+      data.warrantyEnd &&
+      data.purchaseDate &&
+      data.warrantyEnd < data.purchaseDate
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["warrantyEnd"],
+        message: "The warranty cannot end before the purchase date.",
       });
     }
   });

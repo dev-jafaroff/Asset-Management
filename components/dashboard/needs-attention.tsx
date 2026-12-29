@@ -21,7 +21,9 @@ import {
   listLongUnavailableAssets,
   listMissingInIntune,
   listNotSeenInIntune,
+  listWarrantyEndingSoon,
   NOT_SEEN_IN_INTUNE_DAYS,
+  WARRANTY_ENDING_DAYS,
 } from "@/lib/dashboard/queries";
 import { getUserPath } from "@/lib/users/queries";
 import { formatAccessoryCount } from "@/lib/schemas/accessory";
@@ -46,15 +48,16 @@ type AttentionGroup = {
 };
 
 // Things to follow up: assets out of use for long, handed-out devices not
-// turned on for long, people who left with assets, devices held by someone
-// other than Intune says, devices the Intune sync found a problem with or
-// lost. Groups with nothing in them are left out.
+// turned on for long, warranties about to end, people who left with assets,
+// devices held by someone other than Intune says, devices the Intune sync
+// found a problem with or lost. Groups with nothing in them are left out.
 export async function NeedsAttention() {
   // Live data and today's date: rendered per request, never prerendered.
   await connection();
   const [
     unavailable,
     notSeen,
+    warrantyEnding,
     inactiveHolders,
     missing,
     holderMismatches,
@@ -62,6 +65,7 @@ export async function NeedsAttention() {
   ] = await Promise.all([
     listLongUnavailableAssets(),
     listNotSeenInIntune(),
+    listWarrantyEndingSoon(),
     listInactiveHolders(),
     listMissingInIntune(),
     listIntuneHolderMismatches(),
@@ -92,6 +96,20 @@ export async function NeedsAttention() {
         detail: [formatCount(asset.days, "day"), asset.assignedTo?.displayName]
           .filter(Boolean)
           .join(" · "),
+      })),
+    },
+    {
+      title: "Warranty ends soon",
+      hint: `Within ${WARRANTY_ENDING_DAYS} days. Anything to claim under it first?`,
+      items: warrantyEnding.map((asset) => ({
+        key: `warranty-${asset.id}`,
+        href: getAssetPath(asset.type, asset.id),
+        icon: <AssetTypeIcon type={asset.type} />,
+        label: getAssetDisplayName(asset),
+        detail:
+          asset.daysLeft === 0
+            ? "Last day today"
+            : `${formatCount(asset.daysLeft, "day")} left`,
       })),
     },
     {

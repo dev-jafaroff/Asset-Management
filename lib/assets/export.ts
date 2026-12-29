@@ -81,6 +81,10 @@ const assetExportColumns: AssetExportColumn[] = [
     ...fieldColumn("purchaseCost", (asset) => asset.purchaseCost?.toNumber()),
     format: "money",
   },
+  {
+    ...fieldColumn("warrantyEnd", (asset) => asset.warrantyEnd),
+    format: "date",
+  },
   fieldColumn("notes", (asset) => asset.notes),
   { header: "Added", value: (asset) => asset.createdAt, format: "dateTime" },
   {

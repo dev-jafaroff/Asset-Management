@@ -170,6 +170,7 @@ const assetExportSelect = {
   ...assetListSelect,
   purchaseDate: true,
   purchaseCost: true,
+  warrantyEnd: true,
   createdAt: true,
 } satisfies Prisma.AssetSelect;
 

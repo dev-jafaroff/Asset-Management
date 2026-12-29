@@ -194,6 +194,8 @@ model Asset {
 
   purchaseCost Decimal?  @db.Decimal(10, 2)
   purchaseDate DateTime? @db.Date
+  // Last day of the warranty; listed under Needs attention when it is near.
+  warrantyEnd  DateTime? @db.Date
 
   source            AssetSource @default(MANUAL)
   // Set by the Intune sync once the serial is found in Intune; the asset is
