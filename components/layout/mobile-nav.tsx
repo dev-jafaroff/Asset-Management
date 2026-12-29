@@ -11,7 +11,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { AppLogo } from "./app-logo";
+import { AppLogo, PoweredBy } from "./app-logo";
 
 function MenuButton(props: ComponentProps<typeof Button>) {
   return (
@@ -65,6 +65,7 @@ function MobileNavSheet({ children }: { children: ReactNode }) {
           <AppLogo />
         </SheetHeader>
         {children}
+        <PoweredBy />
       </SheetContent>
     </Sheet>
   );
