@@ -1,4 +1,5 @@
 import { Building2, MapPin } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import {
   submitCheckin,
@@ -65,12 +66,19 @@ function UserHolderDetails({ user }: { user: AssetDetail["assignedTo"] }) {
   );
 }
 
-// Second line under the holder: who the person is, or what kind of holder it is.
-const holderDetails: Record<AssignTarget, (asset: AssetDetail) => ReactNode> = {
-  user: ({ assignedTo }) => <UserHolderDetails user={assignedTo} />,
-  company: () => "Company",
-  location: () => "Location",
-};
+// Second line under the holder: who the person is, or what kind of holder
+// it is ("Company", "Location").
+async function HolderDetails({
+  asset,
+  assignTo,
+}: {
+  asset: AssetDetail;
+  assignTo: AssignTarget;
+}) {
+  if (assignTo === "user") return <UserHolderDetails user={asset.assignedTo} />;
+  const t = await getTranslations("Assignment.kind");
+  return t(assignTo);
+}
 
 // Check out when the asset is free, check in when it is handed out; only
 // for roles that may. In the card's header by default; a page can place it
@@ -89,13 +97,14 @@ async function CheckInOrOutDialog({ asset }: { asset: AssetDetail }) {
   const { assignTo } = getAssetTypeConfig(asset.type);
   const holder = getAssetHolder(asset);
   const assetName = getAssetDisplayName(asset);
+  const t = await getTranslations("Assignment");
 
   if (holder) {
     const { statuses, defaultStatusId } = await getCheckinOptions();
     return (
       <CheckinDialog
-        title={`Check in ${assetName}`}
-        description={`Take it back from ${holder}.`}
+        title={t("checkInTitle", { name: assetName })}
+        description={t("checkInDescription", { holder })}
         statuses={statuses}
         defaultStatusId={defaultStatusId}
         onSubmit={submitCheckin.bind(null, asset.id)}
@@ -105,8 +114,8 @@ async function CheckInOrOutDialog({ asset }: { asset: AssetDetail }) {
   if (getCheckoutBlocker(asset)) return null;
   return (
     <CheckoutDialog
-      title={`Check out ${assetName}`}
-      description={`Choose the ${assignTo} it goes to.`}
+      title={t("checkOutTitle", { name: assetName })}
+      description={t("checkOutDescription", { target: assignTo })}
       assignTo={assignTo}
       holders={await getHolderOptions(assignTo)}
       // Intune's primary user, ready to confirm.
@@ -118,17 +127,18 @@ async function CheckInOrOutDialog({ asset }: { asset: AssetDetail }) {
 
 // Who Intune says uses the device, when that is not its holder here. The
 // holder is changed by hand: checkout preselects them when it is free.
-function IntuneHolderHint({
+async function IntuneHolderHint({
   suggestion,
 }: {
   suggestion: IntuneHolderSuggestion;
 }) {
+  const t = await getTranslations("Assignment.intune");
   const name = suggestion.user?.displayName ?? suggestion.email;
-  const advice = suggestion.isHeldByOther
-    ? "Check it in and out to change the holder."
+  const situation = suggestion.isHeldByOther
+    ? "heldByOther"
     : suggestion.user
-      ? "Check out suggests them."
-      : null;
+      ? "free"
+      : "unknown";
 
   return (
     <p className="mt-4 flex items-start gap-2 border-t pt-3 text-xs text-muted-foreground">
@@ -137,11 +147,12 @@ function IntuneHolderHint({
         className="mt-px size-3.5 shrink-0 text-primary"
       />
       <span>
-        Intune&apos;s primary user is{" "}
-        <span className="font-medium text-foreground">{name}</span>
-        {!suggestion.user && " (not among the employees)"}
-        {suggestion.isHeldByOther ? ", not the holder." : "."}
-        {advice && ` ${advice}`}
+        {t.rich(situation, {
+          name: () => (
+            <span className="font-medium text-foreground">{name}</span>
+          ),
+        })}
+        {!suggestion.user && ` ${t("notEmployee")}`}
       </span>
     </p>
   );
@@ -164,13 +175,14 @@ export async function AssignmentCard({
   const { assignTo } = getAssetTypeConfig(asset.type);
   const holder = getAssetHolder(asset);
   const checkedOutAt = getCheckedOutAt(asset);
-  // e.g. "In repair assets cannot be checked out."
-  const blocker = holder ? null : getCheckoutBlocker(asset);
+  // Free, but not ready to hand out, e.g. In repair.
+  const blocked = !holder && getCheckoutBlocker(asset) !== null;
+  const t = await getTranslations("Assignment");
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Assignment</CardTitle>
+        <CardTitle>{t("title")}</CardTitle>
         {showActions && (
           <CardAction>
             <AssignmentActions asset={asset} />
@@ -184,12 +196,12 @@ export async function AssignmentCard({
             <div className="min-w-0 flex-1">
               <p className="font-medium">{holder}</p>
               <p className="text-xs text-muted-foreground">
-                {holderDetails[assignTo](asset)}
+                <HolderDetails asset={asset} assignTo={assignTo} />
               </p>
             </div>
             {checkedOutAt && (
               <p className="text-right text-xs text-muted-foreground">
-                Checked out
+                {t("checkedOut")}
                 <br />
                 <DateTime
                   date={checkedOutAt}
@@ -202,8 +214,12 @@ export async function AssignmentCard({
           <div className="flex items-center gap-3">
             <AssetTypeIcon type={asset.type} size="md" />
             <div className="text-muted-foreground">
-              <p>Not assigned to a {assignTo}.</p>
-              {blocker && <p className="text-xs">{blocker}</p>}
+              <p>{t("notAssigned", { target: assignTo })}</p>
+              {blocked && (
+                <p className="text-xs">
+                  {t("blocked", { status: asset.status.name })}
+                </p>
+              )}
             </div>
           </div>
         )}

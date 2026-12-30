@@ -1,6 +1,7 @@
 "use client";
 
 import { LogOut } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import {
   AssignmentDialog,
@@ -11,27 +12,12 @@ import type { Choice } from "@/components/shared/choice-select";
 import type { AssignTarget } from "@/lib/assets/asset-types";
 import type { CheckoutValues } from "@/lib/schemas/asset";
 
-// How the holder is chosen, per the type's assignTo. People are many, so
-// they are searched; companies and locations fit in a short list.
-const holderFields: Record<
-  AssignTarget,
-  { label: string; placeholder: string; searchable: boolean }
-> = {
-  user: {
-    label: "User",
-    placeholder: "Search by name or email",
-    searchable: true,
-  },
-  company: {
-    label: "Company",
-    placeholder: "Choose a company",
-    searchable: false,
-  },
-  location: {
-    label: "Location",
-    placeholder: "Choose a location",
-    searchable: false,
-  },
+// People are many, so they are searched; companies and locations fit in a
+// short list. Labels come from Checkout.holder.<assignTo>.
+const searchableHolders: Record<AssignTarget, boolean> = {
+  user: true,
+  company: false,
+  location: false,
 };
 
 type CheckoutDialogProps = {
@@ -61,30 +47,30 @@ export function CheckoutDialog({
   const [holderId, setHolderId] = useState<number | null>(
     defaultHolderId ?? null,
   );
-  const holderField = holderFields[assignTo];
+  const t = useTranslations("Checkout");
 
   return (
     <AssignmentDialog
-      triggerLabel="Check out"
+      triggerLabel={t("trigger")}
       triggerIcon={LogOut}
       disabled={disabled}
       title={title}
       description={description}
-      submitLabel="Check out"
+      submitLabel={t("submit")}
       onOpen={() => setHolderId(defaultHolderId ?? null)}
       onSubmit={(note) => onSubmit({ holderId, note })}
     >
       {(fieldErrors, clearFieldError) => (
         <ChoiceField
-          label={holderField.label}
+          label={t(`holder.${assignTo}.label`)}
           value={holderId}
           onChange={(id) => {
             setHolderId(id);
             clearFieldError("holderId");
           }}
           choices={holders}
-          placeholder={holderField.placeholder}
-          searchable={holderField.searchable}
+          placeholder={t(`holder.${assignTo}.placeholder`)}
+          searchable={searchableHolders[assignTo]}
           error={fieldErrors.holderId}
         />
       )}

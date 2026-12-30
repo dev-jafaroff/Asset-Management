@@ -244,5 +244,132 @@
     "emptyHint": "Export ediləcək heç nə yoxdur",
     "selected": "Seçilənləri export et",
     "selectedHint": "Seçilmiş sətirləri Excel faylı kimi yüklə"
+  },
+  "Common": {
+    "cancel": "Ləğv et",
+    "save": "Yadda saxla",
+    "saving": "Yadda saxlanılır…",
+    "edit": "Redaktə et",
+    "add": "Əlavə et",
+    "note": "Qeyd",
+    "notePlaceholder": "İstəyə bağlı, məs. Şarj cihazı və çanta verildi",
+    "noteHint": "Aktivin tarixçəsində göstərilir."
+  },
+  "Checkout": {
+    "trigger": "Təhvil ver",
+    "submit": "Təhvil ver",
+    "holder": {
+      "user": {
+        "label": "İstifadəçi",
+        "placeholder": "Ad və ya e-poçta görə axtarın"
+      },
+      "company": {
+        "label": "Şirkət",
+        "placeholder": "Şirkət seçin"
+      },
+      "location": {
+        "label": "Məkan",
+        "placeholder": "Məkan seçin"
+      }
+    }
+  },
+  "Checkin": {
+    "trigger": "Geri al",
+    "submit": "Geri al",
+    "status": "Qaytarıldıqdan sonra status",
+    "choose": "Status seçin",
+    "statusHint": "Anbarda: yenidən verməyə hazırdır. Gözləmədə: silinmə və ya yoxlama gözləyir."
+  },
+  "Problem": {
+    "title": "{name}: problem",
+    "description": "Nə nasazdır. Təmir aktına və aktivin tarixçəsinə düşür.",
+    "label": "Problem",
+    "placeholder": "məs. Şarj olmur",
+    "hint": "Silmək üçün boş buraxın."
+  },
+  "Notes": {
+    "title": "Qeydlər",
+    "placeholder": "məs. Ekran martda dəyişdirilib; şarj cihazı IT-dədir",
+    "empty": "Hələ qeyd yoxdur."
+  },
+  "Assignment": {
+    "title": "Təhvil",
+    "checkedOut": "Təhvil verilib",
+    "notAssigned": "Heç bir {target, select, user {şəxsə} company {şirkətə} other {məkana}} təhvil verilməyib.",
+    "blocked": "{status} statusunda olan aktivlər təhvil verilə bilməz.",
+    "kind": {
+      "company": "Şirkət",
+      "location": "Məkan"
+    },
+    "checkInTitle": "{name} geri al",
+    "checkInDescription": "Sahibi: {holder}. Ondan geri alın.",
+    "checkOutTitle": "{name} təhvil ver",
+    "checkOutDescription": "Hansı {target, select, user {şəxsə} company {şirkətə} other {məkana}} getdiyini seçin.",
+    "intune": {
+      "heldByOther": "Intune-un əsas istifadəçisi: <name></name>, amma sahibi başqasıdır. Sahibi dəyişmək üçün geri alıb yenidən təhvil verin.",
+      "free": "Intune-un əsas istifadəçisi: <name></name>. Təhvil verərkən o təklif olunur.",
+      "unknown": "Intune-un əsas istifadəçisi: <name></name>.",
+      "notEmployee": "O, işçilər arasında yoxdur."
+    }
+  },
+  "Intune": {
+    "checkInHint": "Cihazdan növbəti planlı yoxlamanı gözləmədən indi Intune ilə əlaqə saxlamasını istəyin.",
+    "requesting": "Sorğu göndərilir…",
+    "requestCheckIn": "Yoxlama istə",
+    "syncing": "Sinxronlaşdırılır…",
+    "syncHint": "{status}. Bu cihazı indi sinxronlaşdırmaq üçün klikləyin.",
+    "syncState": {
+      "synced": "Bu yaxınlarda Intune ilə əlaqə saxlayıb",
+      "stale": "{days, plural, other {# gündür}} Intune ilə əlaqə yoxdur",
+      "missing": "Artıq Intune-da yoxdur",
+      "never": "Heç vaxt Intune ilə əlaqə saxlamayıb",
+      "notLinked": "Intune cihazı ilə əlaqələndirilməyib"
+    }
+  },
+  "Copy": {
+    "copy": "Kopyala: {label}",
+    "copied": "Kopyalandı: {label}",
+    "copiedTitle": "Kopyalandı"
+  },
+  "AssetPage": {
+    "loading": "Aktiv yüklənir…",
+    "assetTag": "aktiv teqi",
+    "printLabel": "Etiketi çap et",
+    "problem": "Problem",
+    "label": "Etiket",
+    "notInIntune": "Intune-da deyil",
+    "notInIntuneHint": "Intune cihazı ilə əlaqələndirilməyib. Intune-da bu seriya nömrəli və ya aktiv teqi adlı cihaz yarananda sinxronizasiya onu əlaqələndirəcək.",
+    "syncProblem": "Sinxronizasiya problemi:",
+    "readOnly": "yalnız oxumaq üçün"
+  },
+  "AssetDetail": {
+    "sections": {
+      "details": "Məlumat",
+      "phone": "Telefon",
+      "vm": "Virtual maşın"
+    },
+    "fields": {
+      "serial": "Seriya nömrəsi",
+      "model": "Model",
+      "category": "Kateqoriya",
+      "company": "Şirkət",
+      "location": "Məkan",
+      "purchased": "Alınıb",
+      "age": "Yaşı",
+      "warranty": "Zəmanət",
+      "phoneNumber": "Telefon nömrəsi",
+      "os": "ƏS",
+      "name": "Ad",
+      "host": "Host",
+      "deviceName": "Cihazın adı",
+      "osVersion": "ƏS versiyası",
+      "secondOs": "İkinci ƏS (dual boot)",
+      "lastSync": "Son sinxronizasiya",
+      "syncStatus": "Sinxronizasiya statusu"
+    },
+    "warrantyUntil": "{date} tarixinədək",
+    "warrantyEnded": "{date} tarixində bitib",
+    "age": "{months, plural, =0 {{years, plural, =0 {bir aydan az} other {# il}}} other {{years, plural, =0 {} other {# il }}{months, plural, other {# ay}}}}",
+    "openInIntune": "Intune-da aç"
   }
 }

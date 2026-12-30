@@ -1,6 +1,7 @@
 "use client";
 
 import type { LucideIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   useId,
   useState,
@@ -77,12 +78,13 @@ export function AssignmentDialog({
   submitLabel,
   submitVariant = "default",
   withNote = true,
-  notePlaceholder = "Optional, e.g. Charger and bag handed over",
-  noteDescription = "Shown in the asset history.",
+  notePlaceholder,
+  noteDescription,
   onOpen,
   onSubmit,
   children,
 }: AssignmentDialogProps) {
+  const t = useTranslations("Common");
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState("");
   const [errors, setErrors] = useState<AssignmentErrors>({});
@@ -145,7 +147,7 @@ export function AssignmentDialog({
 
           {withNote && (
             <Field data-invalid={noteError ? true : undefined}>
-              <FieldLabel htmlFor={noteId}>Note</FieldLabel>
+              <FieldLabel htmlFor={noteId}>{t("note")}</FieldLabel>
               <Textarea
                 id={noteId}
                 value={note}
@@ -154,13 +156,15 @@ export function AssignmentDialog({
                   clearFieldError("note");
                 }}
                 maxLength={ASSET_EVENT_NOTE_MAX_LENGTH}
-                placeholder={notePlaceholder}
+                placeholder={notePlaceholder ?? t("notePlaceholder")}
                 aria-invalid={noteError ? true : undefined}
               />
               {noteError ? (
                 <FieldError>{noteError}</FieldError>
               ) : (
-                <FieldDescription>{noteDescription}</FieldDescription>
+                <FieldDescription>
+                  {noteDescription ?? t("noteHint")}
+                </FieldDescription>
               )}
             </Field>
           )}
@@ -173,10 +177,10 @@ export function AssignmentDialog({
 
           <DialogFooter>
             <DialogClose render={<Button variant="ghost" />}>
-              Cancel
+              {t("cancel")}
             </DialogClose>
             <Button type="submit" variant={submitVariant} disabled={isSaving}>
-              {isSaving ? "Saving…" : submitLabel}
+              {isSaving ? t("saving") : submitLabel}
             </Button>
           </DialogFooter>
         </form>

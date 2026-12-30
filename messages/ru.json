@@ -244,5 +244,132 @@
     "emptyHint": "Нечего экспортировать",
     "selected": "Экспорт выбранных",
     "selectedHint": "Скачать выбранные строки как файл Excel"
+  },
+  "Common": {
+    "cancel": "Отмена",
+    "save": "Сохранить",
+    "saving": "Сохранение…",
+    "edit": "Изменить",
+    "add": "Добавить",
+    "note": "Заметка",
+    "notePlaceholder": "Необязательно, например: Выданы зарядка и сумка",
+    "noteHint": "Показывается в истории актива."
+  },
+  "Checkout": {
+    "trigger": "Выдать",
+    "submit": "Выдать",
+    "holder": {
+      "user": {
+        "label": "Пользователь",
+        "placeholder": "Поиск по имени или почте"
+      },
+      "company": {
+        "label": "Компания",
+        "placeholder": "Выберите компанию"
+      },
+      "location": {
+        "label": "Местоположение",
+        "placeholder": "Выберите местоположение"
+      }
+    }
+  },
+  "Checkin": {
+    "trigger": "Вернуть",
+    "submit": "Вернуть",
+    "status": "Статус после возврата",
+    "choose": "Выберите статус",
+    "statusHint": "На складе: готов к повторной выдаче. В ожидании: ждёт очистки или проверки."
+  },
+  "Problem": {
+    "title": "Проблема: {name}",
+    "description": "Что не так с устройством. Попадает в акт ремонта и в историю актива.",
+    "label": "Проблема",
+    "placeholder": "например, Не заряжается",
+    "hint": "Оставьте пустым, чтобы очистить."
+  },
+  "Notes": {
+    "title": "Заметки",
+    "placeholder": "например, Экран заменён в марте; зарядка хранится в IT",
+    "empty": "Заметок пока нет."
+  },
+  "Assignment": {
+    "title": "Закрепление",
+    "checkedOut": "Выдан",
+    "notAssigned": "Не закреплён за {target, select, user {сотрудником} company {компанией} other {местоположением}}.",
+    "blocked": "Активы со статусом «{status}» нельзя выдать.",
+    "kind": {
+      "company": "Компания",
+      "location": "Местоположение"
+    },
+    "checkInTitle": "Вернуть {name}",
+    "checkInDescription": "Забрать у: {holder}.",
+    "checkOutTitle": "Выдать {name}",
+    "checkOutDescription": "Выберите, {target, select, user {какому сотруднику} company {какой компании} other {какому местоположению}} он передаётся.",
+    "intune": {
+      "heldByOther": "Основной пользователь в Intune — <name></name>, а не текущий владелец. Чтобы сменить владельца, верните и выдайте заново.",
+      "free": "Основной пользователь в Intune — <name></name>. При выдаче он будет предложен.",
+      "unknown": "Основной пользователь в Intune — <name></name>.",
+      "notEmployee": "Его нет среди сотрудников."
+    }
+  },
+  "Intune": {
+    "checkInHint": "Попросить устройство связаться с Intune сейчас, не дожидаясь следующей плановой проверки.",
+    "requesting": "Отправка запроса…",
+    "requestCheckIn": "Запросить проверку",
+    "syncing": "Синхронизация…",
+    "syncHint": "{status}. Нажмите, чтобы синхронизировать устройство сейчас.",
+    "syncState": {
+      "synced": "Недавно связывался с Intune",
+      "stale": "Нет связи с Intune {days, plural, one {# день} few {# дня} many {# дней} other {# дня}}",
+      "missing": "Больше нет в Intune",
+      "never": "Ни разу не связывался с Intune",
+      "notLinked": "Не связан с устройством Intune"
+    }
+  },
+  "Copy": {
+    "copy": "Копировать: {label}",
+    "copied": "Скопировано: {label}",
+    "copiedTitle": "Скопировано"
+  },
+  "AssetPage": {
+    "loading": "Загрузка актива…",
+    "assetTag": "тег актива",
+    "printLabel": "Печать этикетки",
+    "problem": "Проблема",
+    "label": "Этикетка",
+    "notInIntune": "Нет в Intune",
+    "notInIntuneHint": "Не связан с устройством Intune. Синхронизация свяжет его, когда в Intune появится устройство с этим серийным номером или с именем по тегу актива.",
+    "syncProblem": "Проблема синхронизации:",
+    "readOnly": "только чтение"
+  },
+  "AssetDetail": {
+    "sections": {
+      "details": "Сведения",
+      "phone": "Телефон",
+      "vm": "Виртуальная машина"
+    },
+    "fields": {
+      "serial": "Серийный номер",
+      "model": "Модель",
+      "category": "Категория",
+      "company": "Компания",
+      "location": "Местоположение",
+      "purchased": "Куплен",
+      "age": "Возраст",
+      "warranty": "Гарантия",
+      "phoneNumber": "Номер телефона",
+      "os": "ОС",
+      "name": "Имя",
+      "host": "Хост",
+      "deviceName": "Имя устройства",
+      "osVersion": "Версия ОС",
+      "secondOs": "Вторая ОС (dual boot)",
+      "lastSync": "Последняя синхронизация",
+      "syncStatus": "Статус синхронизации"
+    },
+    "warrantyUntil": "До {date}",
+    "warrantyEnded": "Закончилась {date}",
+    "age": "{months, plural, =0 {{years, plural, =0 {меньше месяца} one {# год} few {# года} many {# лет} other {# года}}} other {{years, plural, =0 {} one {# год } few {# года } many {# лет } other {# года }}{months, plural, one {# месяц} few {# месяца} many {# месяцев} other {# месяца}}}}",
+    "openInIntune": "Открыть в Intune"
   }
 }

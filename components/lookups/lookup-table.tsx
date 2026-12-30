@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
-import { deleteLookup, saveLookup } from "@/app/[locale]/(app)/admin/lookups/actions";
+import {
+  deleteLookup,
+  saveLookup,
+} from "@/app/[locale]/(app)/admin/lookups/actions";
 import {
   DeleteLookupDialog,
   LookupDialog,

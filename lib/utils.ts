@@ -97,22 +97,18 @@ export function formatCount(
   return `${count} ${count === 1 ? singular : plural}`;
 }
 
-// formatAge(purchaseDate) →"3 years 7 months", "5 months", "under a month"
-export function formatAge(since: Date, now: Date = new Date()): string {
-  const months =
+// Whole years and months since a date, e.g. an asset's age from its purchase:
+// { years: 3, months: 7 }.
+export function getAge(
+  since: Date,
+  now: Date = new Date(),
+): { years: number; months: number } {
+  const total =
     (now.getFullYear() - since.getFullYear()) * 12 +
     (now.getMonth() - since.getMonth()) -
     (now.getDate() < since.getDate() ? 1 : 0);
-  if (months < 1) return "under a month";
-
-  const years = Math.floor(months / 12);
-  const rest = months % 12;
-  return [
-    years > 0 && formatCount(years, "year"),
-    rest > 0 && formatCount(rest, "month"),
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const months = Math.max(0, total);
+  return { years: Math.floor(months / 12), months: months % 12 };
 }
 
 // getInitials("Aysel Huseynova") → "AH"

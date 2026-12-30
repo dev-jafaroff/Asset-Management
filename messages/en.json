@@ -244,5 +244,132 @@
     "emptyHint": "Nothing to export",
     "selected": "Export selected",
     "selectedHint": "Download the selected rows as an Excel file"
+  },
+  "Common": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving…",
+    "edit": "Edit",
+    "add": "Add",
+    "note": "Note",
+    "notePlaceholder": "Optional, e.g. Charger and bag handed over",
+    "noteHint": "Shown in the asset history."
+  },
+  "Checkout": {
+    "trigger": "Check out",
+    "submit": "Check out",
+    "holder": {
+      "user": {
+        "label": "User",
+        "placeholder": "Search by name or email"
+      },
+      "company": {
+        "label": "Company",
+        "placeholder": "Choose a company"
+      },
+      "location": {
+        "label": "Location",
+        "placeholder": "Choose a location"
+      }
+    }
+  },
+  "Checkin": {
+    "trigger": "Check in",
+    "submit": "Check in",
+    "status": "Status after return",
+    "choose": "Choose a status",
+    "statusHint": "In storage: ready to hand out again. Pending: waiting for a wipe or a check."
+  },
+  "Problem": {
+    "title": "Problem of {name}",
+    "description": "What is wrong with it. It goes on the repair act and into the asset history.",
+    "label": "Problem",
+    "placeholder": "e.g. Does not charge",
+    "hint": "Leave it empty to clear it."
+  },
+  "Notes": {
+    "title": "Notes",
+    "placeholder": "e.g. Screen replaced in March; charger kept in IT",
+    "empty": "No notes yet."
+  },
+  "Assignment": {
+    "title": "Assignment",
+    "checkedOut": "Checked out",
+    "notAssigned": "Not assigned to a {target, select, user {person} company {company} other {location}}.",
+    "blocked": "{status} assets cannot be checked out.",
+    "kind": {
+      "company": "Company",
+      "location": "Location"
+    },
+    "checkInTitle": "Check in {name}",
+    "checkInDescription": "Take it back from {holder}.",
+    "checkOutTitle": "Check out {name}",
+    "checkOutDescription": "Choose the {target, select, user {person} company {company} other {location}} it goes to.",
+    "intune": {
+      "heldByOther": "Intune's primary user is <name></name>, not the holder. Check it in and out to change the holder.",
+      "free": "Intune's primary user is <name></name>. Check out suggests them.",
+      "unknown": "Intune's primary user is <name></name>.",
+      "notEmployee": "They are not among the employees."
+    }
+  },
+  "Intune": {
+    "checkInHint": "Ask the device to check in with Intune now, instead of at its next scheduled check-in.",
+    "requesting": "Requesting…",
+    "requestCheckIn": "Request check-in",
+    "syncing": "Syncing…",
+    "syncHint": "{status}. Click to sync this device now.",
+    "syncState": {
+      "synced": "Checked in with Intune recently",
+      "stale": "No check-in with Intune for {days, plural, one {# day} other {# days}}",
+      "missing": "No longer in Intune",
+      "never": "Never checked in with Intune",
+      "notLinked": "Not linked to an Intune device"
+    }
+  },
+  "Copy": {
+    "copy": "Copy {label}",
+    "copied": "Copied {label}",
+    "copiedTitle": "Copied"
+  },
+  "AssetPage": {
+    "loading": "Loading asset…",
+    "assetTag": "asset tag",
+    "printLabel": "Print label",
+    "problem": "Problem",
+    "label": "Label",
+    "notInIntune": "Not in Intune",
+    "notInIntuneHint": "Not linked to an Intune device. The sync links it once Intune has a device with its serial, or named after its asset tag.",
+    "syncProblem": "Sync problem:",
+    "readOnly": "read-only"
+  },
+  "AssetDetail": {
+    "sections": {
+      "details": "Details",
+      "phone": "Phone",
+      "vm": "Virtual machine"
+    },
+    "fields": {
+      "serial": "Serial",
+      "model": "Model",
+      "category": "Category",
+      "company": "Company",
+      "location": "Location",
+      "purchased": "Purchased",
+      "age": "Age",
+      "warranty": "Warranty",
+      "phoneNumber": "Phone number",
+      "os": "OS",
+      "name": "Name",
+      "host": "Host",
+      "deviceName": "Device name",
+      "osVersion": "OS version",
+      "secondOs": "Second OS (dual boot)",
+      "lastSync": "Last sync",
+      "syncStatus": "Sync status"
+    },
+    "warrantyUntil": "Until {date}",
+    "warrantyEnded": "Ended {date}",
+    "age": "{months, plural, =0 {{years, plural, =0 {under a month} one {# year} other {# years}}} other {{years, plural, =0 {} one {# year } other {# years }}{months, plural, one {# month} other {# months}}}}",
+    "openInIntune": "Open in Intune"
   }
 }

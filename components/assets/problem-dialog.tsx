@@ -1,6 +1,7 @@
 "use client";
 
 import { Pencil } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { submitAssetProblem } from "@/app/[locale]/(app)/assets/actions";
 import {
@@ -23,32 +24,33 @@ export function ProblemDialog({
   assetName,
   problem,
 }: ProblemDialogProps) {
+  const t = useTranslations();
   const [value, setValue] = useState("");
 
   return (
     <AssignmentDialog
-      triggerLabel={problem ? "Edit" : "Add"}
+      triggerLabel={problem ? t("Common.edit") : t("Common.add")}
       triggerIcon={Pencil}
       triggerVariant="ghost"
-      title={`Problem of ${assetName}`}
-      description="What is wrong with it. It goes on the repair act and into the asset history."
-      submitLabel="Save"
+      title={t("Problem.title", { name: assetName })}
+      description={t("Problem.description")}
+      submitLabel={t("Common.save")}
       withNote={false}
       onOpen={() => setValue(problem ?? "")}
       onSubmit={() => submitAssetProblem(assetId, { problem: value })}
     >
       {(fieldErrors, clearFieldError) => (
         <InputField
-          label="Problem"
+          label={t("Problem.label")}
           value={value}
           onChange={(next) => {
             setValue(next);
             clearFieldError("problem");
           }}
-          placeholder="e.g. Does not charge"
+          placeholder={t("Problem.placeholder")}
           maxLength={ASSET_PROBLEM_MAX_LENGTH}
           error={fieldErrors.problem}
-          description="Leave it empty to clear it."
+          description={t("Problem.hint")}
         />
       )}
     </AssignmentDialog>

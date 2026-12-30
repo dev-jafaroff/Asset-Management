@@ -1,6 +1,7 @@
 "use client";
 
 import { LogIn } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import {
   AssignmentDialog,
@@ -25,37 +26,38 @@ type CheckinDialogProps = {
 
 // Takes one asset, or a selection, back and sets the status it returns to.
 export function CheckinDialog({
-  triggerLabel = "Check in",
+  triggerLabel,
   title,
   description,
   statuses,
   defaultStatusId,
   onSubmit,
 }: CheckinDialogProps) {
+  const t = useTranslations("Checkin");
   const [statusId, setStatusId] = useState(defaultStatusId);
 
   return (
     <AssignmentDialog
-      triggerLabel={triggerLabel}
+      triggerLabel={triggerLabel ?? t("trigger")}
       triggerIcon={LogIn}
       title={title}
       description={description}
-      submitLabel="Check in"
+      submitLabel={t("submit")}
       onOpen={() => setStatusId(defaultStatusId)}
       onSubmit={(note) => onSubmit({ statusId, note })}
     >
       {(fieldErrors, clearFieldError) => (
         <ChoiceField
-          label="Status after return"
+          label={t("status")}
           value={statusId}
           onChange={(id) => {
             setStatusId(id);
             clearFieldError("statusId");
           }}
           choices={statuses}
-          placeholder="Choose a status"
+          placeholder={t("choose")}
           error={fieldErrors.statusId}
-          description="In storage: ready to hand out again. Pending: waiting for a wipe or a check."
+          description={t("statusHint")}
         />
       )}
     </AssignmentDialog>

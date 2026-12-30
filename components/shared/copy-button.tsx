@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Copy } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -16,6 +17,7 @@ type CopyButtonProps = {
 
 // Copies a value (serial, IMEI, tag) to the clipboard; a check mark confirms it.
 export function CopyButton({ value, label, className }: CopyButtonProps) {
+  const t = useTranslations("Copy");
   const [isCopied, setIsCopied] = useState(false);
 
   useEffect(() => {
@@ -40,8 +42,8 @@ export function CopyButton({ value, label, className }: CopyButtonProps) {
       variant="ghost"
       size="icon-xs"
       onClick={copy}
-      aria-label={isCopied ? `Copied ${label}` : `Copy ${label}`}
-      title={isCopied ? "Copied" : `Copy ${label}`}
+      aria-label={isCopied ? t("copied", { label }) : t("copy", { label })}
+      title={isCopied ? t("copiedTitle") : t("copy", { label })}
       className={cn("text-muted-foreground", className)}
     >
       <Icon aria-hidden className={cn(isCopied && "text-emerald-600")} />

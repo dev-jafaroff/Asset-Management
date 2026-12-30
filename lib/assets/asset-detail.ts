@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import type { getTranslations } from "next-intl/server";
 import { cache } from "react";
 import type { Prisma } from "@/lib/generated/prisma/client";
 import type { AssetSource, AssetType } from "@/lib/generated/prisma/enums";
@@ -16,7 +17,7 @@ import {
 } from "@/lib/assets/format";
 import { prisma } from "@/lib/prisma";
 import { getPositiveIntParam } from "@/lib/search-params";
-import { daysBetween, formatAge, formatDate } from "@/lib/utils";
+import { daysBetween, formatDate, getAge } from "@/lib/utils";
 
 // Everything the list shows, plus the fields only the detail page needs.
 const assetDetailSelect = {
@@ -178,7 +179,22 @@ const INTUNE_STALE_AFTER_DAYS = 7;
 
 export type IntuneSyncState = "synced" | "stale" | "missing" | "never";
 
-export type IntuneSyncStatus = { state: IntuneSyncState; label: string };
+export type IntuneSyncStatus = {
+  state: IntuneSyncState;
+  // In English, for the sync's own messages; the page translates the state.
+  label: string;
+  // Since the last check-in, when stale.
+  days?: number;
+  // An asset the sync could not link to a device (state "never").
+  notLinked?: boolean;
+};
+
+// The message of a sync status in Intune.syncState.
+export function getSyncStatusKey(
+  status: IntuneSyncStatus,
+): IntuneSyncState | "notLinked" {
+  return status.notLinked ? "notLinked" : status.state;
+}
 
 type IntuneSyncFields = Pick<AssetDetail, "lastIntuneSync" | "missingInIntune">;
 
@@ -199,6 +215,7 @@ export function getIntuneSyncStatus(
     return {
       state: "stale",
       label: `No check-in with Intune for ${days} days`,
+      days,
     };
   }
   return { state: "synced", label: "Checked in with Intune recently" };
@@ -227,6 +244,11 @@ export type DetailField = {
   // Makes the value a link, e.g. mailto: or tel:.
   href?: string;
 };
+
+// Translates the detail labels; a page passes getTranslations("AssetDetail").
+export type DetailTranslator = Awaited<
+  ReturnType<typeof getTranslations<"AssetDetail">>
+>;
 
 export type DetailSection = {
   title: string;
@@ -268,30 +290,47 @@ function formatPurchase(asset: AssetDetail): string | null {
 }
 
 // "Until 14 Mar 2027", or "Ended 14 Mar 2025" once it is over.
-function formatWarranty(asset: AssetDetail): string | null {
+function formatWarranty(asset: AssetDetail, t: DetailTranslator) {
   if (!asset.warrantyEnd) return null;
   const date = formatDate(asset.warrantyEnd);
   return getWarrantyDaysLeft(asset.warrantyEnd) < 0
-    ? `Ended ${date}`
-    : `Until ${date}`;
+    ? t("warrantyEnded", { date })
+    : t("warrantyUntil", { date });
+}
+
+// "3 years 7 months", "5 months", "under a month".
+function formatAge(purchaseDate: Date, t: DetailTranslator): string {
+  const { years, months } = getAge(purchaseDate);
+  return t("age", { years, months });
 }
 
 // Fields every asset has.
-function buildDetailsSection(asset: AssetDetail): DetailSection {
+function buildDetailsSection(
+  asset: AssetDetail,
+  t: DetailTranslator,
+): DetailSection {
   return {
-    title: "Details",
+    title: t("sections.details"),
     fields: [
-      { label: "Serial", value: asset.serial, mono: true, copyable: true },
-      { label: "Model", value: formatModelName(asset.model) },
-      { label: "Category", value: asset.model?.category.name ?? null },
-      { label: "Company", value: asset.company?.name ?? null },
-      { label: "Location", value: asset.location?.name ?? null },
-      { label: "Purchased", value: formatPurchase(asset) },
       {
-        label: "Age",
-        value: asset.purchaseDate && formatAge(asset.purchaseDate),
+        label: t("fields.serial"),
+        value: asset.serial,
+        mono: true,
+        copyable: true,
       },
-      { label: "Warranty", value: formatWarranty(asset) },
+      { label: t("fields.model"), value: formatModelName(asset.model) },
+      {
+        label: t("fields.category"),
+        value: asset.model?.category.name ?? null,
+      },
+      { label: t("fields.company"), value: asset.company?.name ?? null },
+      { label: t("fields.location"), value: asset.location?.name ?? null },
+      { label: t("fields.purchased"), value: formatPurchase(asset) },
+      {
+        label: t("fields.age"),
+        value: asset.purchaseDate && formatAge(asset.purchaseDate, t),
+      },
+      { label: t("fields.warranty"), value: formatWarranty(asset, t) },
     ],
   };
 }
@@ -299,31 +338,31 @@ function buildDetailsSection(asset: AssetDetail): DetailSection {
 // Fields of one asset type, next to the common details. Null: nothing extra.
 const typeSections: Record<
   AssetType,
-  (asset: AssetDetail) => DetailSection | null
+  (asset: AssetDetail, t: DetailTranslator) => DetailSection | null
 > = {
   PC: () => null,
   MONITOR: () => null,
   PRINTER: () => null,
-  PHONE: (asset) => ({
-    title: "Phone",
+  PHONE: (asset, t) => ({
+    title: t("sections.phone"),
     fields: [
       { label: "IMEI", value: asset.imei, mono: true, copyable: true },
       {
-        label: "Phone number",
+        label: t("fields.phoneNumber"),
         value: asset.phoneNumber,
         mono: true,
         copyable: true,
         href: getPhoneHref(asset.phoneNumber),
       },
-      { label: "OS", value: asset.operatingSystem },
+      { label: t("fields.os"), value: asset.operatingSystem },
     ],
   }),
-  VM: (asset) => ({
-    title: "Virtual machine",
+  VM: (asset, t) => ({
+    title: t("sections.vm"),
     fields: [
-      { label: "Name", value: asset.name },
-      { label: "OS", value: asset.operatingSystem },
-      { label: "Host", value: asset.vmHost },
+      { label: t("fields.name"), value: asset.name },
+      { label: t("fields.os"), value: asset.operatingSystem },
+      { label: t("fields.host"), value: asset.vmHost },
       { label: "vCPU", value: asset.vCpu },
       {
         label: "RAM",
@@ -341,12 +380,17 @@ const typeSections: Record<
 const NOT_LINKED_STATUS: IntuneSyncStatus = {
   state: "never",
   label: "Not linked to an Intune device",
+  notLinked: true,
 };
 
 // Shown for any asset linked to Intune, whatever its type or source, and for
 // one the sync could not link: its problem, and the title to sync it again
 // once fixed.
-function buildIntuneSection(asset: AssetDetail): DetailSection | null {
+function buildIntuneSection(
+  asset: AssetDetail,
+  t: DetailTranslator,
+  tSync: SyncTranslator,
+): DetailSection | null {
   const problem = asset.intuneSyncProblem ?? undefined;
   if (!isIntuneManaged(asset)) {
     return problem
@@ -367,16 +411,16 @@ function buildIntuneSection(asset: AssetDetail): DetailSection | null {
     source: "INTUNE",
     syncStatus,
     readOnly: true,
-    link: intuneUrl ? { label: "Open in Intune", href: intuneUrl } : undefined,
+    link: intuneUrl ? { label: t("openInIntune"), href: intuneUrl } : undefined,
     problem,
     fields: [
-      { label: "Device name", value: asset.name },
-      { label: "OS", value: asset.operatingSystem },
-      { label: "OS version", value: asset.osVersion, mono: true },
+      { label: t("fields.deviceName"), value: asset.name },
+      { label: t("fields.os"), value: asset.operatingSystem },
+      { label: t("fields.osVersion"), value: asset.osVersion, mono: true },
       ...(asset.secondaryOperatingSystem
         ? [
             {
-              label: "Second OS (dual boot)",
+              label: t("fields.secondOs"),
               value: joinOsName(
                 asset.secondaryOperatingSystem,
                 asset.secondaryOsVersion,
@@ -384,18 +428,32 @@ function buildIntuneSection(asset: AssetDetail): DetailSection | null {
             },
           ]
         : []),
-      { label: "Last sync", value: asset.lastIntuneSync },
-      { label: "Sync status", value: syncStatus.label },
+      { label: t("fields.lastSync"), value: asset.lastIntuneSync },
+      {
+        label: t("fields.syncStatus"),
+        value: tSync(getSyncStatusKey(syncStatus), {
+          days: syncStatus.days ?? 0,
+        }),
+      },
     ],
   };
 }
 
+// Translates sync states; a page passes getTranslations("Intune.syncState").
+export type SyncTranslator = Awaited<
+  ReturnType<typeof getTranslations<"Intune.syncState">>
+>;
+
 // Cards of the detail page, in display order.
-export function buildDetailSections(asset: AssetDetail): DetailSection[] {
+export function buildDetailSections(
+  asset: AssetDetail,
+  t: DetailTranslator,
+  tSync: SyncTranslator,
+): DetailSection[] {
   return [
-    buildDetailsSection(asset),
-    typeSections[asset.type](asset),
-    buildIntuneSection(asset),
+    buildDetailsSection(asset, t),
+    typeSections[asset.type](asset, t),
+    buildIntuneSection(asset, t, tSync),
   ].filter((section) => section !== null);
 }
 

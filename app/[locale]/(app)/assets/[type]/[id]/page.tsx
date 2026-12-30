@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { Suspense, type ComponentProps, type ReactNode } from "react";
 import {
   AssetHistory,
@@ -105,7 +106,8 @@ function AssetDetailGrid({
 }
 
 // Outline of the page while the asset loads, so nothing jumps when it arrives.
-function AssetPageFallback() {
+async function AssetPageFallback() {
+  const t = await getTranslations("AssetPage");
   return (
     <div aria-busy className="flex flex-col gap-6">
       <div className="space-y-2">
@@ -125,14 +127,19 @@ function AssetPageFallback() {
         }
         aside={<Skeleton className="h-96 rounded-xl" />}
       />
-      <span className="sr-only">Loading asset…</span>
+      <span className="sr-only">{t("loading")}</span>
     </div>
   );
 }
 
 async function AssetPageContent({ params }: Pick<AssetPageProps, "params">) {
   const asset = await loadAsset(params);
-  const user = await getCurrentUser();
+  const [user, t, tDetail, tSync] = await Promise.all([
+    getCurrentUser(),
+    getTranslations(),
+    getTranslations("AssetDetail"),
+    getTranslations("Intune.syncState"),
+  ]);
   const config = getAssetTypeConfig(asset.type);
   const title = getAssetDisplayName(asset);
 
@@ -142,8 +149,11 @@ async function AssetPageContent({ params }: Pick<AssetPageProps, "params">) {
         title={title}
         description={getAssetSubtitle(asset) || undefined}
         breadcrumbs={[
-          { label: "Assets", href: ASSETS_PATH },
-          { label: config.label, href: getAssetTypePath(config.slug) },
+          { label: t("Nav.assets"), href: ASSETS_PATH },
+          {
+            label: t(`AssetTypes.${asset.type}`),
+            href: getAssetTypePath(config.slug),
+          },
           { label: title },
         ]}
         badges={
@@ -151,7 +161,7 @@ async function AssetPageContent({ params }: Pick<AssetPageProps, "params">) {
             {asset.assetTag && (
               <CopyButton
                 value={asset.assetTag}
-                label="asset tag"
+                label={t("AssetPage.assetTag")}
                 className="-ml-2"
               />
             )}
@@ -168,7 +178,7 @@ async function AssetPageContent({ params }: Pick<AssetPageProps, "params">) {
                 render={<Link href={getLabelPrintPath([asset.id])} />}
               >
                 <Printer aria-hidden />
-                Print label
+                {t("AssetPage.printLabel")}
               </Button>
             )}
             <Button
@@ -177,7 +187,7 @@ async function AssetPageContent({ params }: Pick<AssetPageProps, "params">) {
               render={<Link href={getEditAssetPath(asset.type, asset.id)} />}
             >
               <Pencil aria-hidden />
-              Edit
+              {t("Common.edit")}
             </Button>
           </RequirePermission>
         }
@@ -196,7 +206,7 @@ async function AssetPageContent({ params }: Pick<AssetPageProps, "params">) {
             )}
             <AssignmentCard asset={asset} />
             <div className="grid items-start gap-4 lg:grid-cols-2">
-              {buildDetailSections(asset).map((section) => (
+              {buildDetailSections(asset, tDetail, tSync).map((section) => (
                 <DetailCard
                   key={section.title}
                   assetId={asset.id}
@@ -235,7 +245,7 @@ async function AssetPageContent({ params }: Pick<AssetPageProps, "params">) {
 // The asset's label as it is printed.
 // What is wrong with a device out of use (In repair, Broken), as the repair
 // act prints it. Gone once it is back in use.
-function ProblemCard({
+async function ProblemCard({
   assetId,
   assetName,
   problem,
@@ -246,10 +256,11 @@ function ProblemCard({
   problem: string;
   canEdit: boolean;
 }) {
+  const t = await getTranslations("AssetPage");
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Problem</CardTitle>
+        <CardTitle>{t("problem")}</CardTitle>
         {canEdit && (
           <CardAction>
             <ProblemDialog
@@ -267,11 +278,12 @@ function ProblemCard({
   );
 }
 
-function LabelCard({ assetTag }: { assetTag: string }) {
+async function LabelCard({ assetTag }: { assetTag: string }) {
+  const t = await getTranslations("AssetPage");
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Label</CardTitle>
+        <CardTitle>{t("label")}</CardTitle>
       </CardHeader>
       <CardContent className="flex justify-center">
         <AssetLabel assetTag={assetTag} />
@@ -289,16 +301,17 @@ function ExternalAnchor(props: ComponentProps<"a">) {
 
 // A PC the sync has not linked to an Intune device yet. Once linked, the
 // Intune card shows (and syncs) it instead.
-function NotInIntuneBadge({ asset }: { asset: AssetDetail }) {
+async function NotInIntuneBadge({ asset }: { asset: AssetDetail }) {
   if (!isNotInIntune(asset)) return null;
+  const t = await getTranslations("AssetPage");
   return (
     <Badge
       variant="outline"
-      title="Not linked to an Intune device. The sync links it once Intune has a device with its serial, or named after its asset tag."
+      title={t("notInIntuneHint")}
       className="text-muted-foreground"
     >
       <CloudOff aria-hidden />
-      Not in Intune
+      {t("notInIntune")}
     </Badge>
   );
 }
@@ -364,7 +377,8 @@ function renderFieldValue(field: DetailField): ReactNode {
 
 // What the last sync found wrong with the asset, e.g. its serial differs
 // from the Intune device named after its tag.
-function SectionProblem({ problem }: { problem: string }) {
+async function SectionProblem({ problem }: { problem: string }) {
+  const t = await getTranslations("AssetPage");
   return (
     <p className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/5 px-3 py-2 text-sm">
       <TriangleAlert
@@ -372,7 +386,7 @@ function SectionProblem({ problem }: { problem: string }) {
         className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400"
       />
       <span>
-        <span className="sr-only">Sync problem: </span>
+        <span className="sr-only">{t("syncProblem")} </span>
         {problem}
       </span>
     </p>
@@ -389,7 +403,7 @@ function IntuneCardFooter({ asset }: { asset: AssetDetail }) {
   );
 }
 
-function DetailCard({
+async function DetailCard({
   assetId,
   section,
   footer,
@@ -399,6 +413,7 @@ function DetailCard({
   // Actions under the fields.
   footer?: ReactNode;
 }) {
+  const t = await getTranslations("AssetPage");
   return (
     <Card>
       <CardHeader>
@@ -407,7 +422,7 @@ function DetailCard({
           {section.readOnly && (
             <span className="flex items-center gap-1 text-xs font-normal text-muted-foreground">
               <LockKeyhole aria-hidden className="size-3" />
-              read-only
+              {t("readOnly")}
             </span>
           )}
         </CardTitle>

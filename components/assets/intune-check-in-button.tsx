@@ -1,6 +1,7 @@
 "use client";
 
 import { BellRing } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { requestIntuneCheckIn } from "@/app/[locale]/(app)/assets/[type]/[id]/actions";
 import { SyncingCloud } from "@/components/assets/asset-icons";
 import { SyncMessageBox, useSyncAction } from "@/components/sync/sync-button";
@@ -10,6 +11,7 @@ import { Button } from "@/components/ui/button";
 // check in with Intune now instead of at its next scheduled check-in (about
 // every 8 hours). Its new data arrives with a later sync.
 export function IntuneCheckInButton({ assetId }: { assetId: number }) {
+  const t = useTranslations("Intune");
   const { isPending, message, run, dismiss } = useSyncAction(() =>
     requestIntuneCheckIn(assetId),
   );
@@ -21,10 +23,10 @@ export function IntuneCheckInButton({ assetId }: { assetId: number }) {
         size="sm"
         onClick={run}
         disabled={isPending}
-        title="Ask the device to check in with Intune now, instead of at its next scheduled check-in."
+        title={t("checkInHint")}
       >
         {isPending ? <SyncingCloud /> : <BellRing aria-hidden />}
-        {isPending ? "Requesting…" : "Request check-in"}
+        {isPending ? t("requesting") : t("requestCheckIn")}
       </Button>
       {message && (
         <SyncMessageBox

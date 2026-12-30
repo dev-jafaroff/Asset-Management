@@ -1,6 +1,7 @@
 "use client";
 
 import { Pencil } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   useActionState,
   useId,
@@ -38,6 +39,7 @@ export function AssetNotesCard({
   notes,
   canEdit,
 }: AssetNotesCardProps) {
+  const t = useTranslations();
   const saveNotes = useMemo(
     () => updateAssetNotes.bind(null, assetId),
     [assetId],
@@ -79,12 +81,12 @@ export function AssetNotesCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Notes</CardTitle>
+        <CardTitle>{t("Notes.title")}</CardTitle>
         {canEdit && !isEditing && (
           <CardAction>
             <Button variant="ghost" size="xs" onClick={startEditing}>
               <Pencil aria-hidden />
-              {notes ? "Edit" : "Add"}
+              {notes ? t("Common.edit") : t("Common.add")}
             </Button>
           </CardAction>
         )}
@@ -94,12 +96,12 @@ export function AssetNotesCard({
           <form action={formAction} className="flex flex-col gap-2">
             <Textarea
               name="notes"
-              aria-label="Notes"
+              aria-label={t("Notes.title")}
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               onKeyDown={handleKeyDown}
               maxLength={ASSET_NOTES_MAX_LENGTH}
-              placeholder="e.g. Screen replaced in March; charger kept in IT"
+              placeholder={t("Notes.placeholder")}
               autoFocus
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? errorId : undefined}
@@ -112,7 +114,7 @@ export function AssetNotesCard({
             )}
             <div className="flex items-center gap-2">
               <Button type="submit" size="sm" disabled={isPending}>
-                {isPending ? "Saving…" : "Save"}
+                {isPending ? t("Common.saving") : t("Common.save")}
               </Button>
               <Button
                 type="button"
@@ -121,7 +123,7 @@ export function AssetNotesCard({
                 disabled={isPending}
                 onClick={() => setIsEditing(false)}
               >
-                Cancel
+                {t("Common.cancel")}
               </Button>
               <span className="ml-auto text-xs text-muted-foreground tabular-nums">
                 {draft.length} / {ASSET_NOTES_MAX_LENGTH}
@@ -131,7 +133,7 @@ export function AssetNotesCard({
         ) : notes ? (
           <p className="wrap-break-word whitespace-pre-wrap">{notes}</p>
         ) : (
-          <p className="text-muted-foreground">No notes yet.</p>
+          <p className="text-muted-foreground">{t("Notes.empty")}</p>
         )}
       </CardContent>
     </Card>
