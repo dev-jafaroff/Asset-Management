@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
+import { getTranslations } from "next-intl/server";
 import { StatusDot } from "@/components/assets/status-badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ASSETS_PATH } from "@/lib/assets/asset-types";
@@ -23,10 +24,13 @@ function getStatusListHref(slug: string): string {
 export async function StatusTiles() {
   // Live counts: rendered per request, never prerendered.
   await connection();
-  const tabs = await getStatusCounts();
+  const [tabs, t] = await Promise.all([
+    getStatusCounts(),
+    getTranslations("Dashboard"),
+  ]);
 
   return (
-    <nav aria-label="Assets by status" className={tileGrid}>
+    <nav aria-label={t("byStatusLabel")} className={tileGrid}>
       {tabs.map((tab) => (
         <Link
           key={tab.slug}
@@ -35,7 +39,7 @@ export async function StatusTiles() {
         >
           <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
             {tab.color && <StatusDot color={tab.color} />}
-            {tab.slug === ALL_STATUS_SLUG ? "All assets" : tab.label}
+            {tab.slug === ALL_STATUS_SLUG ? t("allAssets") : tab.label}
           </span>
           <span className="text-2xl font-semibold tabular-nums">
             {tab.count}

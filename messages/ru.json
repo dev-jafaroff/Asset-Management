@@ -50,5 +50,79 @@
     "ACCESS_POINT": "Точки доступа",
     "CAMERA": "Камеры",
     "OTHER": "Другое"
+  },
+  "Counts": {
+    "day": "{count, plural, one {# день} few {# дня} many {# дней} other {# дня}}",
+    "asset": "{count, plural, one {# актив} few {# актива} many {# активов} other {# актива}}",
+    "accessory": "{count, plural, one {# аксессуар} few {# аксессуара} many {# аксессуаров} other {# аксессуара}}",
+    "item": "{count, plural, one {# элемент} few {# элемента} many {# элементов} other {# элемента}}",
+    "event": "{count, plural, one {# событие} few {# события} many {# событий} other {# события}}"
+  },
+  "Dashboard": {
+    "title": "Главная",
+    "description": "Обзор ваших IT-активов.",
+    "byStatusLabel": "Активы по статусу",
+    "allAssets": "Все активы",
+    "recentActivity": "Последние действия",
+    "byType": {
+      "title": "Активы по типу",
+      "description": "Распределение каждого типа по статусам. Архивные активы показаны отдельно и не учитываются.",
+      "noneYet": "Пока нет",
+      "noneInUse": "Нет в использовании"
+    },
+    "attention": {
+      "title": "Требует внимания",
+      "nothing": "Ничего не требует внимания.",
+      "loading": "Загрузка…",
+      "longUnavailable": {
+        "title": "Долго не используется",
+        "hint": "Недоступно более {days} дней. Всё ещё в ремонте?",
+        "detail": "{status} — {days, plural, one {# день} few {# дня} many {# дней} other {# дня}}"
+      },
+      "notSeen": {
+        "title": "Давно не включался",
+        "hint": "Выдан, но не связывался с Intune более {days} дней. Всё ещё используется?"
+      },
+      "warranty": {
+        "title": "Гарантия скоро закончится",
+        "hint": "В течение {days} дней. Есть ли что-то для ремонта по гарантии?",
+        "lastDay": "Сегодня последний день",
+        "daysLeft": "{days, plural, one {Остался # день} few {Осталось # дня} many {Осталось # дней} other {Осталось # дня}}"
+      },
+      "inactiveHolders": {
+        "title": "Уволившиеся, у которых остались вещи",
+        "hint": "Заберите их на странице сотрудника."
+      },
+      "holderMismatch": {
+        "title": "Владелец не совпадает с Intune",
+        "hint": "Основной пользователь в Intune — другой человек, или устройство не выдано."
+      },
+      "syncProblems": {
+        "title": "Проблемы синхронизации Intune",
+        "hint": "Исправьте то, что указано в карточке Intune, затем синхронизируйте оттуда."
+      },
+      "missing": {
+        "title": "Нет в Intune",
+        "hint": "Последняя синхронизация Intune не нашла эти устройства."
+      }
+    }
+  },
+  "History": {
+    "title": "История",
+    "empty": "Истории пока нет.",
+    "loading": "Загрузка истории…",
+    "by": "автор: <person></person>",
+    "label": {
+      "CREATED": "Создан",
+      "UPDATED": "Изменён",
+      "CHECKOUT": "Выдан",
+      "CHECKIN": "Возвращён",
+      "SYNC": "Синхронизация Intune",
+      "IMPORTED": "Импортирован из Snipe-IT"
+    },
+    "target": {
+      "CHECKOUT": "→ <person></person>",
+      "CHECKIN": "← <person></person>"
+    }
   }
 }

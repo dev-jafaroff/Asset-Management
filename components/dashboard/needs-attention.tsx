@@ -1,6 +1,7 @@
 import { CircleCheck } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
+import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { AssetTypeIcon } from "@/components/assets/asset-icons";
 import { UserAvatar } from "@/components/shared/user-avatar";
@@ -26,10 +27,6 @@ import {
   WARRANTY_ENDING_DAYS,
 } from "@/lib/dashboard/queries";
 import { getUserPath } from "@/lib/users/queries";
-import { formatAccessoryCount } from "@/lib/schemas/accessory";
-import { formatCount } from "@/lib/utils";
-
-const TITLE = "Needs attention";
 
 type AttentionItem = {
   key: string;
@@ -62,6 +59,7 @@ export async function NeedsAttention() {
     missing,
     holderMismatches,
     problems,
+    t,
   ] = await Promise.all([
     listLongUnavailableAssets(),
     listNotSeenInIntune(),
@@ -70,37 +68,50 @@ export async function NeedsAttention() {
     listMissingInIntune(),
     listIntuneHolderMismatches(),
     listIntuneSyncProblems(),
+    getTranslations(),
   ]);
 
   const groups: AttentionGroup[] = [
     {
-      title: "Long out of use",
-      hint: `Unavailable for more than ${LONG_UNAVAILABLE_DAYS} days. Still in repair?`,
+      title: t("Dashboard.attention.longUnavailable.title"),
+      hint: t("Dashboard.attention.longUnavailable.hint", {
+        days: LONG_UNAVAILABLE_DAYS,
+      }),
       items: unavailable.map((asset) => ({
         key: `asset-${asset.id}`,
         href: getAssetPath(asset.type, asset.id),
         icon: <AssetTypeIcon type={asset.type} />,
         label: getAssetDisplayName(asset),
-        detail: `${asset.status.name} for ${formatCount(asset.days, "day")}`,
+        detail: t("Dashboard.attention.longUnavailable.detail", {
+          status: asset.status.name,
+          days: asset.days,
+        }),
       })),
     },
     {
-      title: "Not turned on for long",
-      hint: `Handed out, but not in touch with Intune for more than ${NOT_SEEN_IN_INTUNE_DAYS} days. Still used?`,
+      title: t("Dashboard.attention.notSeen.title"),
+      hint: t("Dashboard.attention.notSeen.hint", {
+        days: NOT_SEEN_IN_INTUNE_DAYS,
+      }),
       items: notSeen.map((asset) => ({
         key: `not-seen-${asset.id}`,
         href: getAssetPath(asset.type, asset.id),
         icon: <AssetTypeIcon type={asset.type} />,
         label: getAssetDisplayName(asset),
         // e.g. "45 days · Jane Doe"
-        detail: [formatCount(asset.days, "day"), asset.assignedTo?.displayName]
+        detail: [
+          t("Counts.day", { count: asset.days }),
+          asset.assignedTo?.displayName,
+        ]
           .filter(Boolean)
           .join(" · "),
       })),
     },
     {
-      title: "Warranty ends soon",
-      hint: `Within ${WARRANTY_ENDING_DAYS} days. Anything to claim under it first?`,
+      title: t("Dashboard.attention.warranty.title"),
+      hint: t("Dashboard.attention.warranty.hint", {
+        days: WARRANTY_ENDING_DAYS,
+      }),
       items: warrantyEnding.map((asset) => ({
         key: `warranty-${asset.id}`,
         href: getAssetPath(asset.type, asset.id),
@@ -108,13 +119,15 @@ export async function NeedsAttention() {
         label: getAssetDisplayName(asset),
         detail:
           asset.daysLeft === 0
-            ? "Last day today"
-            : `${formatCount(asset.daysLeft, "day")} left`,
+            ? t("Dashboard.attention.warranty.lastDay")
+            : t("Dashboard.attention.warranty.daysLeft", {
+                days: asset.daysLeft,
+              }),
       })),
     },
     {
-      title: "People who left, still holding items",
-      hint: "Take them back on their page.",
+      title: t("Dashboard.attention.inactiveHolders.title"),
+      hint: t("Dashboard.attention.inactiveHolders.hint"),
       items: inactiveHolders.map((user) => ({
         key: `user-${user.id}`,
         href: getUserPath(user.id),
@@ -124,17 +137,17 @@ export async function NeedsAttention() {
         detail: [
           user.department,
           user._count.assignedAssets > 0 &&
-            formatCount(user._count.assignedAssets, "asset"),
+            t("Counts.asset", { count: user._count.assignedAssets }),
           user.heldAccessories > 0 &&
-            formatAccessoryCount(user.heldAccessories),
+            t("Counts.accessory", { count: user.heldAccessories }),
         ]
           .filter(Boolean)
           .join(" · "),
       })),
     },
     {
-      title: "Holder differs from Intune",
-      hint: "Intune's primary user is someone else, or it is not checked out.",
+      title: t("Dashboard.attention.holderMismatch.title"),
+      hint: t("Dashboard.attention.holderMismatch.hint"),
       items: holderMismatches.map((asset) => ({
         key: `holder-${asset.id}`,
         href: getAssetPath(asset.type, asset.id),
@@ -144,8 +157,8 @@ export async function NeedsAttention() {
       })),
     },
     {
-      title: "Intune sync problems",
-      hint: "Fix what the asset's Intune card says, then sync it from there.",
+      title: t("Dashboard.attention.syncProblems.title"),
+      hint: t("Dashboard.attention.syncProblems.hint"),
       items: problems.map((asset) => ({
         key: `problem-${asset.id}`,
         href: getAssetPath(asset.type, asset.id),
@@ -155,8 +168,8 @@ export async function NeedsAttention() {
       })),
     },
     {
-      title: "Missing in Intune",
-      hint: "The last Intune sync did not find these devices.",
+      title: t("Dashboard.attention.missing.title"),
+      hint: t("Dashboard.attention.missing.hint"),
       items: missing.map((asset) => ({
         key: `intune-${asset.id}`,
         href: getAssetPath(asset.type, asset.id),
@@ -174,7 +187,7 @@ export async function NeedsAttention() {
       {groups.length === 0 ? (
         <p className="flex items-center gap-2 text-muted-foreground">
           <CircleCheck aria-hidden className="size-4 text-emerald-600" />
-          Nothing needs attention.
+          {t("Dashboard.attention.nothing")}
         </p>
       ) : (
         <div className="flex flex-col gap-5">
@@ -187,20 +200,21 @@ export async function NeedsAttention() {
   );
 }
 
-function NeedsAttentionCard({
+async function NeedsAttentionCard({
   count,
   children,
 }: {
   count?: number;
   children: ReactNode;
 }) {
+  const t = await getTranslations();
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{TITLE}</CardTitle>
+        <CardTitle>{t("Dashboard.attention.title")}</CardTitle>
         {count !== undefined && count > 0 && (
           <CardAction className="text-xs text-muted-foreground">
-            {formatCount(count, "item")}
+            {t("Counts.item", { count })}
           </CardAction>
         )}
       </CardHeader>
@@ -240,10 +254,11 @@ function AttentionSection({ group }: { group: AttentionGroup }) {
   );
 }
 
-export function NeedsAttentionFallback() {
+export async function NeedsAttentionFallback() {
+  const t = await getTranslations("Dashboard.attention");
   return (
     <NeedsAttentionCard>
-      <p className="text-muted-foreground">Loading…</p>
+      <p className="text-muted-foreground">{t("loading")}</p>
     </NeedsAttentionCard>
   );
 }

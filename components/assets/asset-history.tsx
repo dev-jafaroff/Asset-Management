@@ -8,6 +8,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { IconTile } from "@/components/shared/icon-tile";
 import {
@@ -28,32 +29,23 @@ import type { AssetEventType, AssetType } from "@/lib/generated/prisma/enums";
 import { getUserPath } from "@/lib/users/queries";
 import { DateTime } from "@/components/shared/date-time";
 
+// Looks of an event; its label comes from the History messages.
 type EventStyle = {
-  label: string;
   icon: LucideIcon;
   // Colors of the icon tile; empty keeps the muted default.
   tone?: string;
-  // Joins the label and the person, e.g. "Checked out to Aysel Huseynova".
-  targetPreposition?: string;
 };
 
 const eventStyles: Record<AssetEventType, EventStyle> = {
-  CREATED: { label: "Created", icon: Plus },
-  UPDATED: { label: "Updated", icon: Pencil },
-  CHECKOUT: {
-    label: "Checked out",
-    icon: LogOut,
-    tone: "bg-primary/10 text-primary",
-    targetPreposition: "to",
-  },
-  CHECKIN: { label: "Checked in", icon: LogIn, targetPreposition: "from" },
+  CREATED: { icon: Plus },
+  UPDATED: { icon: Pencil },
+  CHECKOUT: { icon: LogOut, tone: "bg-primary/10 text-primary" },
+  CHECKIN: { icon: LogIn },
   SYNC: {
-    label: "Intune sync",
     icon: RefreshCw,
     tone: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
   },
   IMPORTED: {
-    label: "Imported from Snipe-IT",
     icon: ArrowDownToLine,
     tone: "bg-amber-500/10 text-amber-700 dark:text-amber-400",
   },
@@ -69,19 +61,19 @@ type HistoryCardProps = {
 
 // The card around a history list; the count shows once it is loaded.
 // Also used by the accessory page.
-export function HistoryCard({
-  title = "History",
+export async function HistoryCard({
+  title,
   count,
   action,
   children,
 }: HistoryCardProps) {
+  const t = await getTranslations();
   const header =
-    action ??
-    (count !== undefined && (count === 1 ? "1 event" : `${count} events`));
+    action ?? (count !== undefined && t("Counts.event", { count }));
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
+        <CardTitle>{title ?? t("History.title")}</CardTitle>
         {header && (
           <CardAction className="text-xs text-muted-foreground">
             {header}
@@ -139,15 +131,27 @@ export function AssetLink({ asset }: { asset: LinkedAsset }) {
   );
 }
 
+// The person a checkout or checkin was for, e.g. "to Aysel Huseynova";
+// nothing for other events.
+export async function EventTarget({
+  type,
+  person,
+}: {
+  type: AssetEventType;
+  person: LinkedPerson | null;
+}) {
+  if (!person || (type !== "CHECKOUT" && type !== "CHECKIN")) return null;
+  const t = await getTranslations("History.target");
+  return t.rich(type, { person: () => <PersonLink person={person} /> });
+}
+
 // What an event is about, after its label: the person on an asset page
 // ("Checked out to Aysel Huseynova"), the asset on a person's page.
-export type HistorySubject<Event> = (
-  event: Event,
-  style: EventStyle,
-) => ReactNode;
+export type HistorySubject<Event> = (event: Event) => ReactNode;
 
 type HistoryEntryProps<Event extends AssetHistoryEvent> = {
   event: Event;
+  label: string;
   isLast: boolean;
   subject: HistorySubject<Event>;
 };
@@ -167,7 +171,7 @@ type TimelineItemProps = {
 
 // One entry of a history timeline: icon, what happened, who and when, then
 // the changed fields and the note. Shared by asset and accessory history.
-export function TimelineItem({
+export async function TimelineItem({
   icon,
   tone,
   title,
@@ -177,6 +181,7 @@ export function TimelineItem({
   note,
   isLast,
 }: TimelineItemProps) {
+  const t = await getTranslations("History");
   return (
     <li className="relative flex gap-3 pb-5 last:pb-0">
       {/* Line joining this event to the next (older) one. */}
@@ -192,11 +197,14 @@ export function TimelineItem({
         <p className="text-xs text-muted-foreground">
           {actor && (
             <>
-              by{" "}
-              <PersonLink
-                person={actor}
-                className="hover:text-foreground hover:underline"
-              />
+              {t.rich("by", {
+                person: () => (
+                  <PersonLink
+                    person={actor}
+                    className="hover:text-foreground hover:underline"
+                  />
+                ),
+              })}
               {" · "}
             </>
           )}
@@ -215,11 +223,12 @@ export function TimelineItem({
 
 function HistoryEntry<Event extends AssetHistoryEvent>({
   event,
+  label,
   isLast,
   subject,
 }: HistoryEntryProps<Event>) {
   const style = eventStyles[event.type];
-  const about = subject(event, style);
+  const about = subject(event);
 
   return (
     <TimelineItem
@@ -227,7 +236,7 @@ function HistoryEntry<Event extends AssetHistoryEvent>({
       tone={style.tone}
       title={
         <>
-          <span className="font-medium">{style.label}</span>
+          <span className="font-medium">{label}</span>
           {about && <> {about}</>}
         </>
       }
@@ -251,22 +260,24 @@ type HistoryProps<Event extends AssetHistoryEvent> = {
 };
 
 // A history card with its timeline of events, or a note when there are none.
-export function History<Event extends AssetHistoryEvent>({
+export async function History<Event extends AssetHistoryEvent>({
   title,
   events,
   subject,
   action,
 }: HistoryProps<Event>) {
+  const t = await getTranslations("History");
   return (
     <HistoryCard title={title} count={events.length} action={action}>
       {events.length === 0 ? (
-        <p className="text-muted-foreground">No history yet.</p>
+        <p className="text-muted-foreground">{t("empty")}</p>
       ) : (
         <ol>
           {events.map((event, index) => (
             <HistoryEntry
               key={event.id}
               event={event}
+              label={t(`label.${event.type}`)}
               isLast={index === events.length - 1}
               subject={subject}
             />
@@ -277,15 +288,10 @@ export function History<Event extends AssetHistoryEvent>({
   );
 }
 
-// The person a checkout or checkin was for, e.g. "to Aysel Huseynova".
-const assetEventSubject: HistorySubject<AssetHistoryEvent> = (event, style) =>
-  style.targetPreposition &&
-  event.targetUser && (
-    <>
-      {`${style.targetPreposition} `}
-      <PersonLink person={event.targetUser} />
-    </>
-  );
+// On an asset page: the person a checkout or checkin was for.
+const assetEventSubject: HistorySubject<AssetHistoryEvent> = (event) => (
+  <EventTarget type={event.type} person={event.targetUser} />
+);
 
 type AssetHistoryProps = {
   assetId: number;
@@ -314,10 +320,11 @@ export async function AssetHistory({
   );
 }
 
-export function HistoryFallback({ title }: { title?: string }) {
+export async function HistoryFallback({ title }: { title?: string }) {
+  const t = await getTranslations("History");
   return (
     <HistoryCard title={title}>
-      <p className="text-muted-foreground">Loading history…</p>
+      <p className="text-muted-foreground">{t("loading")}</p>
     </HistoryCard>
   );
 }

@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import {
   AssetsByType,
@@ -19,10 +20,12 @@ import { PageHeader } from "@/components/layout/page-header";
 
 // Each part reads live data and streams in on its own, so a slow one does
 // not hold back the rest.
-export default function HomePage() {
+export default async function HomePage() {
+  const t = await getTranslations("Dashboard");
+
   return (
     <div className="flex max-w-screen-2xl flex-col gap-4">
-      <PageHeader title="Home" description="Overview of your IT assets." />
+      <PageHeader title={t("title")} description={t("description")} />
 
       <Suspense fallback={<StatusTilesFallback />}>
         <StatusTiles />

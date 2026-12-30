@@ -50,5 +50,79 @@
     "ACCESS_POINT": "Access points",
     "CAMERA": "Cameras",
     "OTHER": "Other"
+  },
+  "Counts": {
+    "day": "{count, plural, one {# day} other {# days}}",
+    "asset": "{count, plural, one {# asset} other {# assets}}",
+    "accessory": "{count, plural, one {# accessory} other {# accessories}}",
+    "item": "{count, plural, one {# item} other {# items}}",
+    "event": "{count, plural, one {# event} other {# events}}"
+  },
+  "Dashboard": {
+    "title": "Home",
+    "description": "Overview of your IT assets.",
+    "byStatusLabel": "Assets by status",
+    "allAssets": "All assets",
+    "recentActivity": "Recent activity",
+    "byType": {
+      "title": "Assets by type",
+      "description": "How each type is split by status. Archived assets are listed apart and not counted.",
+      "noneYet": "None yet",
+      "noneInUse": "None in use"
+    },
+    "attention": {
+      "title": "Needs attention",
+      "nothing": "Nothing needs attention.",
+      "loading": "Loading…",
+      "longUnavailable": {
+        "title": "Long out of use",
+        "hint": "Unavailable for more than {days} days. Still in repair?",
+        "detail": "{status} for {days, plural, one {# day} other {# days}}"
+      },
+      "notSeen": {
+        "title": "Not turned on for long",
+        "hint": "Handed out, but not in touch with Intune for more than {days} days. Still used?"
+      },
+      "warranty": {
+        "title": "Warranty ends soon",
+        "hint": "Within {days} days. Anything to claim under it first?",
+        "lastDay": "Last day today",
+        "daysLeft": "{days, plural, one {# day left} other {# days left}}"
+      },
+      "inactiveHolders": {
+        "title": "People who left, still holding items",
+        "hint": "Take them back on their page."
+      },
+      "holderMismatch": {
+        "title": "Holder differs from Intune",
+        "hint": "Intune's primary user is someone else, or it is not checked out."
+      },
+      "syncProblems": {
+        "title": "Intune sync problems",
+        "hint": "Fix what the asset's Intune card says, then sync it from there."
+      },
+      "missing": {
+        "title": "Missing in Intune",
+        "hint": "The last Intune sync did not find these devices."
+      }
+    }
+  },
+  "History": {
+    "title": "History",
+    "empty": "No history yet.",
+    "loading": "Loading history…",
+    "by": "by <person></person>",
+    "label": {
+      "CREATED": "Created",
+      "UPDATED": "Updated",
+      "CHECKOUT": "Checked out",
+      "CHECKIN": "Checked in",
+      "SYNC": "Intune sync",
+      "IMPORTED": "Imported from Snipe-IT"
+    },
+    "target": {
+      "CHECKOUT": "to <person></person>",
+      "CHECKIN": "from <person></person>"
+    }
   }
 }

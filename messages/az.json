@@ -50,5 +50,79 @@
     "ACCESS_POINT": "Giriş nöqtələri",
     "CAMERA": "Kameralar",
     "OTHER": "Digər"
+  },
+  "Counts": {
+    "day": "{count, plural, other {# gün}}",
+    "asset": "{count, plural, other {# aktiv}}",
+    "accessory": "{count, plural, other {# aksesuar}}",
+    "item": "{count, plural, other {# element}}",
+    "event": "{count, plural, other {# hadisə}}"
+  },
+  "Dashboard": {
+    "title": "Ana səhifə",
+    "description": "IT aktivlərinizin icmalı.",
+    "byStatusLabel": "Statusa görə aktivlər",
+    "allAssets": "Bütün aktivlər",
+    "recentActivity": "Son fəaliyyət",
+    "byType": {
+      "title": "Tipə görə aktivlər",
+      "description": "Hər tipin statuslar üzrə bölgüsü. Arxivlənmiş aktivlər ayrıca göstərilir və sayılmır.",
+      "noneYet": "Hələ yoxdur",
+      "noneInUse": "İstifadədə yoxdur"
+    },
+    "attention": {
+      "title": "Diqqət tələb edir",
+      "nothing": "Diqqət tələb edən heç nə yoxdur.",
+      "loading": "Yüklənir…",
+      "longUnavailable": {
+        "title": "Uzun müddət istifadədə deyil",
+        "hint": "{days} gündən çoxdur istifadəyə yararsızdır. Hələ təmirdədir?",
+        "detail": "{status} — {days, plural, other {# gün}}"
+      },
+      "notSeen": {
+        "title": "Uzun müddət açılmayıb",
+        "hint": "Təhvil verilib, amma {days} gündən çoxdur Intune ilə əlaqə yoxdur. Hələ istifadə olunur?"
+      },
+      "warranty": {
+        "title": "Zəmanət bitir",
+        "hint": "{days} gün ərzində. Əvvəlcə zəmanətlə həll ediləcək nəsə var?",
+        "lastDay": "Bu gün son gündür",
+        "daysLeft": "{days, plural, other {# gün qalıb}}"
+      },
+      "inactiveHolders": {
+        "title": "İşdən çıxıb, əşyalar hələ onlardadır",
+        "hint": "Onların səhifəsindən geri alın."
+      },
+      "holderMismatch": {
+        "title": "Sahibi Intune ilə uyğun gəlmir",
+        "hint": "Intune-un əsas istifadəçisi başqasıdır və ya cihaz təhvil verilməyib."
+      },
+      "syncProblems": {
+        "title": "Intune sinxronizasiya problemləri",
+        "hint": "Aktivin Intune kartında yazılanı düzəldin, sonra oradan sinxronlaşdırın."
+      },
+      "missing": {
+        "title": "Intune-da tapılmır",
+        "hint": "Son Intune sinxronizasiyası bu cihazları tapmadı."
+      }
+    }
+  },
+  "History": {
+    "title": "Tarixçə",
+    "empty": "Hələ tarixçə yoxdur.",
+    "loading": "Tarixçə yüklənir…",
+    "by": "<person></person> tərəfindən",
+    "label": {
+      "CREATED": "Yaradıldı",
+      "UPDATED": "Yeniləndi",
+      "CHECKOUT": "Təhvil verildi",
+      "CHECKIN": "Geri alındı",
+      "SYNC": "Intune sinxronizasiyası",
+      "IMPORTED": "Snipe-IT-dən köçürüldü"
+    },
+    "target": {
+      "CHECKOUT": "→ <person></person>",
+      "CHECKIN": "← <person></person>"
+    }
   }
 }
