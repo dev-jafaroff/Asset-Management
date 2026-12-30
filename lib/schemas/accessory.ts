@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { eventNoteSchema, requiredChoice } from "@/lib/schemas/asset";
+import { message } from "@/lib/schemas/validation";
 import { formatCount } from "@/lib/utils";
 
 export const ACCESSORY_NAME_MAX_LENGTH = 100;
@@ -14,33 +15,26 @@ function quantitySchema(min: number) {
   return z
     .string()
     .trim()
-    .refine((text) => /^\d+$/.test(text), "Enter a whole number.")
+    .refine((text) => /^\d+$/.test(text), message("wholeNumber"))
     .transform(Number)
-    .refine((value) => value >= min, `Enter at least ${min}.`)
+    .refine((value) => value >= min, message("atLeast", { min }))
     .refine(
       (value) => value <= ACCESSORY_QUANTITY_MAX,
-      `Enter at most ${ACCESSORY_QUANTITY_MAX}.`,
+      message("atMost", { max: ACCESSORY_QUANTITY_MAX }),
     );
 }
 
 // New and edit form. The note goes with the stock change, e.g. "10 more
 // bought for the new office".
 export const accessoryFormSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, "Name is required.")
-    .max(
-      ACCESSORY_NAME_MAX_LENGTH,
-      `Use at most ${ACCESSORY_NAME_MAX_LENGTH} characters.`,
-    ),
-  categoryId: requiredChoice("Choose a category."),
+  name: z.string().trim().min(1).max(ACCESSORY_NAME_MAX_LENGTH),
+  categoryId: requiredChoice("chooseCategory"),
   totalQuantity: quantitySchema(0),
   note: eventNoteSchema,
 });
 
 export const assignAccessorySchema = z.object({
-  userId: requiredChoice("Choose who gets it."),
+  userId: requiredChoice("chooseHolder"),
   quantity: quantitySchema(1),
 });
 

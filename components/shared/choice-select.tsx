@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   Combobox,
   ComboboxContent,
@@ -109,6 +110,7 @@ function SearchSelect({
   onBlur,
   inputRef,
 }: ControlProps) {
+  const t = useTranslations("Common");
   const selected = choices.find((choice) => choice.value === value) ?? null;
 
   return (
@@ -130,7 +132,7 @@ function SearchSelect({
         className="w-full"
       />
       <ComboboxContent>
-        <ComboboxEmpty>No matches.</ComboboxEmpty>
+        <ComboboxEmpty>{t("noMatches")}</ComboboxEmpty>
         <ComboboxList>
           {(choice: Choice) => (
             <ComboboxItem key={choice.value} value={choice}>

@@ -253,7 +253,8 @@
     "add": "Əlavə et",
     "note": "Qeyd",
     "notePlaceholder": "İstəyə bağlı, məs. Şarj cihazı və çanta verildi",
-    "noteHint": "Aktivin tarixçəsində göstərilir."
+    "noteHint": "Aktivin tarixçəsində göstərilir.",
+    "noMatches": "Uyğun nəticə yoxdur."
   },
   "Checkout": {
     "trigger": "Təhvil ver",
@@ -340,7 +341,8 @@
     "notInIntune": "Intune-da deyil",
     "notInIntuneHint": "Intune cihazı ilə əlaqələndirilməyib. Intune-da bu seriya nömrəli və ya aktiv teqi adlı cihaz yarananda sinxronizasiya onu əlaqələndirəcək.",
     "syncProblem": "Sinxronizasiya problemi:",
-    "readOnly": "yalnız oxumaq üçün"
+    "readOnly": "yalnız oxumaq üçün",
+    "labelOf": "{tag} etiketi"
   },
   "AssetDetail": {
     "sections": {
@@ -371,5 +373,105 @@
     "warrantyEnded": "{date} tarixində bitib",
     "age": "{months, plural, =0 {{years, plural, =0 {bir aydan az} other {# il}}} other {{years, plural, =0 {} other {# il }}{months, plural, other {# ay}}}}",
     "openInIntune": "Intune-da aç"
+  },
+  "AssetForm": {
+    "sections": {
+      "details": "Məlumat",
+      "phone": "Telefon",
+      "vm": "Virtual maşın",
+      "assignment": "Təhvil",
+      "purchase": "Alış",
+      "notes": "Qeydlər"
+    },
+    "assignmentHint": "İstəyə bağlı: aktivi anbarda saxlamaq üçün boş buraxın.",
+    "fields": {
+      "assetTag": "Aktiv teqi",
+      "name": "Ad",
+      "serial": "Seriya nömrəsi",
+      "modelId": "Model",
+      "statusId": "Status",
+      "problem": "Problem",
+      "companyId": "Şirkət",
+      "locationId": "Məkan",
+      "assignedToId": "İstifadəçi",
+      "imei": "IMEI",
+      "phoneNumber": "Telefon nömrəsi",
+      "operatingSystem": "ƏS",
+      "vmHost": "Host",
+      "vCpu": "vCPU",
+      "ramGb": "RAM (GB)",
+      "purchaseDate": "Alış tarixi",
+      "warrantyEnd": "Zəmanətin bitməsi",
+      "purchaseCost": "Alış qiyməti",
+      "notes": "Qeydlər"
+    },
+    "placeholder": {
+      "imei": "15 rəqəm",
+      "phoneNumber": "+994 50 123 45 67",
+      "vmHost": "məs. HV-01",
+      "purchaseCost": "0.00",
+      "problem": "məs. Şarj olmur",
+      "notes": "məs. Ekran martda dəyişdirilib; şarj cihazı IT-dədir",
+      "modelId": "Model axtarın",
+      "statusId": "Status seçin",
+      "companyId": "Şirkət yoxdur",
+      "locationId": "Məkan yoxdur",
+      "assignedToId": "Ad və ya e-poçta görə axtarın"
+    },
+    "hint": {
+      "assetTag": "Növbəti boş teq. Artıq çap olunmuş etiketi istifadə etmək üçün dəyişin.",
+      "assetTagSeries": "Növbəti boş teq; digər seriyada: {tags}. Artıq çap olunmuş etiketi istifadə etmək üçün dəyişin.",
+      "problem": "Təmir aktına düşür. Cihaz yenidən istifadəyə qayıdanda silinir.",
+      "nameFromTag": "Teqlə eynidir. Yalnız fərqli adlı cihaz üçün dəyişin."
+    },
+    "locked": {
+      "printedTag": "Etiketdə çap olunub, ona görə dəyişmir.",
+      "intune": "Intune-dan sinxronlaşdırılır."
+    },
+    "add": {
+      "PC": "Kompüter əlavə et",
+      "MONITOR": "Monitor əlavə et",
+      "PRINTER": "Printer əlavə et",
+      "PHONE": "Telefon əlavə et",
+      "VM": "Virtual maşın əlavə et",
+      "ACCESS_POINT": "Giriş nöqtəsi əlavə et",
+      "CAMERA": "Kamera əlavə et",
+      "OTHER": "Digər cihaz əlavə et"
+    },
+    "newCrumb": "Yeni",
+    "editTitle": "{name}: redaktə",
+    "saveChanges": "Dəyişiklikləri yadda saxla",
+    "loading": "Forma yüklənir…"
+  },
+  "Validation": {
+    "required": "Bu sahəni doldurun.",
+    "invalid": "Düzgün dəyər daxil edin.",
+    "maxLength": "Ən çox {max} simvol yazın.",
+    "atMost": "Ən çox {max} daxil edin.",
+    "atLeast": "Ən azı {min} daxil edin.",
+    "selectAtLeast": "Ən azı birini seçin.",
+    "selectAtMost": "Ən çox {max} seçin.",
+    "chooseOption": "Seçimlərdən birini seçin.",
+    "email": "sales@example.com kimi e-poçt daxil edin.",
+    "wholeNumber": "Tam ədəd daxil edin.",
+    "date": "Düzgün tarix daxil edin.",
+    "purchaseInFuture": "Alış tarixi gələcəkdə ola bilməz.",
+    "dateInFuture": "Tarix gələcəkdə ola bilməz.",
+    "warrantyBeforePurchase": "Zəmanət alış tarixindən əvvəl bitə bilməz.",
+    "imei": "IMEI 15 rəqəmdən ibarətdir.",
+    "phoneNumber": "Rəqəm, boşluq və istəyə bağlı əvvəldə + istifadə edin.",
+    "amount": "Məbləğ daxil edin, məs. 120 və ya 120.50.",
+    "tagPrefix": "Teq {prefixes} ilə başlamalıdır.",
+    "chooseHolder": "Kimə veriləcəyini seçin.",
+    "chooseStatus": "Status seçin.",
+    "chooseCategory": "Kateqoriya seçin.",
+    "chooseCompany": "Şirkət seçin.",
+    "chooseReason": "Səbəb seçin.",
+    "chooseCurrency": "Qiymətin valyutasını seçin.",
+    "chooseIcon": "Siyahıdan ikon seçin.",
+    "taxId": "VÖEN 10 rəqəmdən ibarətdir.",
+    "color": "#2563eb kimi rəng kodu yazın.",
+    "enterPurchaseDate": "Alış tarixini daxil edin.",
+    "enterDate": "Tarixi daxil edin."
   }
 }

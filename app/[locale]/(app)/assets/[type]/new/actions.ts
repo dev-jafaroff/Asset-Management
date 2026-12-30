@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import {
   recordAssetCheckout,
   recordAssetEvent,
@@ -23,9 +24,9 @@ import { prisma } from "@/lib/prisma";
 import {
   assetTypeSchema,
   getAssetFormSchema,
-  getFirstFieldErrors,
   type AssetFormValues,
 } from "@/lib/schemas/asset";
+import { getFirstFieldErrors } from "@/lib/schemas/validation";
 
 // Saves a new asset, and a checkout when it is assigned right away, then opens
 // its page. Returns the errors when it cannot be saved.
@@ -44,7 +45,13 @@ export async function createAsset(
 
   const editable = getEditableAssetFields(assetType.data, "create", false);
   const input = getAssetFormSchema(assetType.data, editable).safeParse(values);
-  if (!input.success) return { fields: getFirstFieldErrors(input.error) };
+  if (!input.success)
+    return {
+      fields: getFirstFieldErrors(
+        input.error,
+        await getTranslations("Validation"),
+      ),
+    };
 
   const { statusId, ...data } = pickAssetFormData(input.data, editable);
   // Required for every type, so already checked by the schema.

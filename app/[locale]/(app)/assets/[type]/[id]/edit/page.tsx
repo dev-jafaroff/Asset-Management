@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { AssetForm, AssetFormFallback } from "@/components/assets/asset-form";
 import { PageHeader } from "@/components/layout/page-header";
@@ -24,7 +25,8 @@ export async function generateMetadata({
   params,
 }: EditAssetPageProps): Promise<Metadata> {
   const asset = await getRouteAsset(await params, getEditAssetPath);
-  return { title: `Edit ${getAssetDisplayName(asset)}` };
+  const t = await getTranslations("AssetForm");
+  return { title: t("editTitle", { name: getAssetDisplayName(asset) }) };
 }
 
 // The asset and the lists are read per request, so they stream in.
@@ -49,17 +51,23 @@ async function EditAssetContent({
 
   const config = getAssetTypeConfig(asset.type);
   const title = getAssetDisplayName(asset);
-  const options = await getAssetFormOptions();
+  const [options, t] = await Promise.all([
+    getAssetFormOptions(),
+    getTranslations(),
+  ]);
 
   return (
     <>
       <PageHeader
-        title={`Edit ${title}`}
+        title={t("AssetForm.editTitle", { name: title })}
         breadcrumbs={[
-          { label: "Assets", href: ASSETS_PATH },
-          { label: config.label, href: getAssetTypePath(config.slug) },
+          { label: t("Nav.assets"), href: ASSETS_PATH },
+          {
+            label: t(`AssetTypes.${asset.type}`),
+            href: getAssetTypePath(config.slug),
+          },
           { label: title, href: assetPath },
-          { label: "Edit" },
+          { label: t("Common.edit") },
         ]}
       />
       {/* Next keeps a page's state when you leave it (React Activity), so a
@@ -73,7 +81,7 @@ async function EditAssetContent({
         options={options}
         defaultValues={toAssetFormValues(asset)}
         action={updateAsset.bind(null, asset.id)}
-        submitLabel="Save changes"
+        submitLabel={t("AssetForm.saveChanges")}
         cancelHref={assetPath}
       />
     </>

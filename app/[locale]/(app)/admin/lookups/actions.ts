@@ -2,12 +2,12 @@
 
 import { refresh } from "next/cache";
 import type { z } from "zod";
+import { getTranslations } from "next-intl/server";
 import type { AssignmentErrors } from "@/lib/assets/checkout";
 import { getCurrentUser } from "@/lib/current-user";
 import { Prisma } from "@/lib/generated/prisma/client";
 import { can, type Permission } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
-import { getFirstFieldErrors } from "@/lib/schemas/asset";
 import {
   categorySchema,
   lookupIdSchema,
@@ -20,6 +20,7 @@ import {
   type LookupSlug,
   type LookupValues,
 } from "@/lib/schemas/lookup";
+import { getFirstFieldErrors } from "@/lib/schemas/validation";
 
 type LookupSave = (
   id: number | null,
@@ -39,7 +40,13 @@ function lookupSaver<Schema extends z.ZodType>(
 ): LookupSave {
   return async (id, values) => {
     const input = schema.safeParse(values);
-    if (!input.success) return { fields: getFirstFieldErrors(input.error) };
+    if (!input.success)
+      return {
+        fields: getFirstFieldErrors(
+          input.error,
+          await getTranslations("Validation"),
+        ),
+      };
     try {
       return (await save(id, input.data)) ?? null;
     } catch (error) {

@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import type { AssignmentErrors } from "@/lib/assets/checkout";
 import { getCurrentUser } from "@/lib/current-user";
 import { can } from "@/lib/permissions";
@@ -16,7 +17,6 @@ import {
   disposeProcurementItems,
   updateProcurementItem,
 } from "@/lib/procurement/stock";
-import { getFirstFieldErrors } from "@/lib/schemas/asset";
 import {
   newProcurementItemSchema,
   procurementDisposalSchema,
@@ -28,6 +28,7 @@ import {
   type ProcurementItemValues,
   type ProcurementPurchaseValues,
 } from "@/lib/schemas/procurement";
+import { getFirstFieldErrors } from "@/lib/schemas/validation";
 
 const NO_PERMISSION: AssignmentErrors = {
   message: "Only procurement staff and admins can edit procurement items.",
@@ -49,7 +50,13 @@ export async function submitNewProcurementItem(
   const editor = await getProcurementEditor();
   if (!editor) return NO_PERMISSION;
   const input = newProcurementItemSchema.safeParse(values);
-  if (!input.success) return { fields: getFirstFieldErrors(input.error) };
+  if (!input.success)
+    return {
+      fields: getFirstFieldErrors(
+        input.error,
+        await getTranslations("Validation"),
+      ),
+    };
 
   const created = await createProcurementItem({
     data: input.data,
@@ -70,7 +77,13 @@ export async function submitProcurementItemEdit(
   const id = procurementItemIdSchema.safeParse(itemId);
   if (!id.success) return UNKNOWN_ITEM;
   const input = procurementItemSchema.safeParse(values);
-  if (!input.success) return { fields: getFirstFieldErrors(input.error) };
+  if (!input.success)
+    return {
+      fields: getFirstFieldErrors(
+        input.error,
+        await getTranslations("Validation"),
+      ),
+    };
 
   const saved = await updateProcurementItem({
     itemId: id.data,
@@ -91,7 +104,13 @@ export async function submitProcurementPurchase(
   const id = procurementItemIdSchema.safeParse(itemId);
   if (!id.success) return UNKNOWN_ITEM;
   const input = procurementPurchaseSchema.safeParse(values);
-  if (!input.success) return { fields: getFirstFieldErrors(input.error) };
+  if (!input.success)
+    return {
+      fields: getFirstFieldErrors(
+        input.error,
+        await getTranslations("Validation"),
+      ),
+    };
 
   const saved = await addProcurementPurchase({
     itemId: id.data,
@@ -113,7 +132,13 @@ export async function submitProcurementDisposal(
   const id = procurementItemIdSchema.safeParse(itemId);
   if (!id.success) return UNKNOWN_ITEM;
   const input = procurementDisposalSchema.safeParse(values);
-  if (!input.success) return { fields: getFirstFieldErrors(input.error) };
+  if (!input.success)
+    return {
+      fields: getFirstFieldErrors(
+        input.error,
+        await getTranslations("Validation"),
+      ),
+    };
 
   const saved = await disposeProcurementItems({
     itemId: id.data,

@@ -253,7 +253,8 @@
     "add": "Add",
     "note": "Note",
     "notePlaceholder": "Optional, e.g. Charger and bag handed over",
-    "noteHint": "Shown in the asset history."
+    "noteHint": "Shown in the asset history.",
+    "noMatches": "No matches."
   },
   "Checkout": {
     "trigger": "Check out",
@@ -340,7 +341,8 @@
     "notInIntune": "Not in Intune",
     "notInIntuneHint": "Not linked to an Intune device. The sync links it once Intune has a device with its serial, or named after its asset tag.",
     "syncProblem": "Sync problem:",
-    "readOnly": "read-only"
+    "readOnly": "read-only",
+    "labelOf": "Label of {tag}"
   },
   "AssetDetail": {
     "sections": {
@@ -371,5 +373,105 @@
     "warrantyEnded": "Ended {date}",
     "age": "{months, plural, =0 {{years, plural, =0 {under a month} one {# year} other {# years}}} other {{years, plural, =0 {} one {# year } other {# years }}{months, plural, one {# month} other {# months}}}}",
     "openInIntune": "Open in Intune"
+  },
+  "AssetForm": {
+    "sections": {
+      "details": "Details",
+      "phone": "Phone",
+      "vm": "Virtual machine",
+      "assignment": "Assignment",
+      "purchase": "Purchase",
+      "notes": "Notes"
+    },
+    "assignmentHint": "Optional: leave it empty to keep the asset in stock.",
+    "fields": {
+      "assetTag": "Asset tag",
+      "name": "Name",
+      "serial": "Serial",
+      "modelId": "Model",
+      "statusId": "Status",
+      "problem": "Problem",
+      "companyId": "Company",
+      "locationId": "Location",
+      "assignedToId": "User",
+      "imei": "IMEI",
+      "phoneNumber": "Phone number",
+      "operatingSystem": "OS",
+      "vmHost": "Host",
+      "vCpu": "vCPU",
+      "ramGb": "RAM (GB)",
+      "purchaseDate": "Purchase date",
+      "warrantyEnd": "Warranty end",
+      "purchaseCost": "Purchase cost",
+      "notes": "Notes"
+    },
+    "placeholder": {
+      "imei": "15 digits",
+      "phoneNumber": "+994 50 123 45 67",
+      "vmHost": "e.g. HV-01",
+      "purchaseCost": "0.00",
+      "problem": "e.g. Does not charge",
+      "notes": "e.g. Screen replaced in March; charger kept in IT",
+      "modelId": "Search models",
+      "statusId": "Choose a status",
+      "companyId": "No company",
+      "locationId": "No location",
+      "assignedToId": "Search by name or email"
+    },
+    "hint": {
+      "assetTag": "The next free tag. Change it to use a label already printed.",
+      "assetTagSeries": "The next free tag; in the other series: {tags}. Change it to use a label already printed.",
+      "problem": "Goes on the repair act. Cleared once it is back in use.",
+      "nameFromTag": "Same as the tag. Change it only for a differently named device."
+    },
+    "locked": {
+      "printedTag": "Printed on the label, so it stays.",
+      "intune": "Synced from Intune."
+    },
+    "add": {
+      "PC": "Add PC",
+      "MONITOR": "Add monitor",
+      "PRINTER": "Add printer",
+      "PHONE": "Add phone",
+      "VM": "Add virtual machine",
+      "ACCESS_POINT": "Add access point",
+      "CAMERA": "Add camera",
+      "OTHER": "Add other device"
+    },
+    "newCrumb": "New",
+    "editTitle": "Edit {name}",
+    "saveChanges": "Save changes",
+    "loading": "Loading form…"
+  },
+  "Validation": {
+    "required": "Fill this in.",
+    "invalid": "Enter a valid value.",
+    "maxLength": "Use at most {max} characters.",
+    "atMost": "Enter at most {max}.",
+    "atLeast": "Enter at least {min}.",
+    "selectAtLeast": "Select at least one.",
+    "selectAtMost": "Select at most {max}.",
+    "chooseOption": "Choose one of the options.",
+    "email": "Enter an email like sales@example.com.",
+    "wholeNumber": "Enter a whole number.",
+    "date": "Enter a valid date.",
+    "purchaseInFuture": "The purchase date cannot be in the future.",
+    "dateInFuture": "The date cannot be in the future.",
+    "warrantyBeforePurchase": "The warranty cannot end before the purchase date.",
+    "imei": "An IMEI has 15 digits.",
+    "phoneNumber": "Use digits, spaces and an optional leading +.",
+    "amount": "Enter an amount, e.g. 120 or 120.50.",
+    "tagPrefix": "The tag must start with {prefixes}.",
+    "chooseHolder": "Choose who gets it.",
+    "chooseStatus": "Choose a status.",
+    "chooseCategory": "Choose a category.",
+    "chooseCompany": "Choose a company.",
+    "chooseReason": "Choose a reason.",
+    "chooseCurrency": "Choose the currency of the price.",
+    "chooseIcon": "Choose an icon from the list.",
+    "taxId": "A VÖEN has 10 digits.",
+    "color": "Use a color code like #2563eb.",
+    "enterPurchaseDate": "Enter the purchase date.",
+    "enterDate": "Enter the date."
   }
 }

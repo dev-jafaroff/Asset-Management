@@ -1,5 +1,6 @@
 import { refresh } from "next/cache";
 import type { z } from "zod";
+import { getTranslations } from "next-intl/server";
 import { returnAllAccessories } from "@/lib/accessories/assignments";
 import { openAssignmentWhere } from "@/lib/accessories/queries";
 import {
@@ -12,7 +13,7 @@ import { assetListSelect } from "@/lib/assets/queries";
 import { getCurrentUser } from "@/lib/current-user";
 import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
-import { getFirstFieldErrors } from "@/lib/schemas/asset";
+import { getFirstFieldErrors } from "@/lib/schemas/validation";
 
 // Shared by the Server Actions that change several assets at once: the
 // selection in a list, or everything a person holds on their page.
@@ -50,7 +51,14 @@ export async function authorizeBulk<Schema extends z.ZodType>(
   }
   const input = schema.safeParse(values);
   if (!input.success) {
-    return { errors: { fields: getFirstFieldErrors(input.error) } };
+    return {
+      errors: {
+        fields: getFirstFieldErrors(
+          input.error,
+          await getTranslations("Validation"),
+        ),
+      },
+    };
   }
   return { actorId: user.id, values: input.data };
 }

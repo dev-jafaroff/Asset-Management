@@ -106,7 +106,7 @@ const typeFormConfigs: Record<AssetType, TypeFormConfig> = {
   PRINTER: {},
   PHONE: {
     section: {
-      title: "Phone",
+      key: "phone",
       fields: ["imei", "phoneNumber", "operatingSystem"],
     },
   },
@@ -116,7 +116,7 @@ const typeFormConfigs: Record<AssetType, TypeFormConfig> = {
     // A VM is known by its name; many have no model.
     required: ["name"],
     section: {
-      title: "Virtual machine",
+      key: "vm",
       fields: ["operatingSystem", "vmHost", "vCpu", "ramGb"],
     },
   },
@@ -125,9 +125,12 @@ const typeFormConfigs: Record<AssetType, TypeFormConfig> = {
   OTHER: {},
 };
 
+// Names the card's title (and description) in the AssetForm.sections messages.
+export type AssetFormSectionKey =
+  "details" | "phone" | "vm" | "assignment" | "purchase" | "notes";
+
 export type AssetFormSection = {
-  title: string;
-  description?: string;
+  key: AssetFormSectionKey;
   fields: AssetFormField[];
 };
 
@@ -159,22 +162,16 @@ export function getAssetFormSections(
   ];
 
   return [
-    { title: "Details", fields: details },
+    { key: "details", fields: details },
     ...(section ? [section] : []),
     ...(mode === "create"
-      ? [
-          {
-            title: "Assignment",
-            description: "Optional: leave it empty to keep the asset in stock.",
-            fields: [holderField],
-          },
-        ]
+      ? [{ key: "assignment" as const, fields: [holderField] }]
       : []),
     {
-      title: "Purchase",
+      key: "purchase",
       fields: ["purchaseDate", "purchaseCost", "warrantyEnd"],
     },
-    { title: "Notes", fields: ["notes"] },
+    { key: "notes", fields: ["notes"] },
   ];
 }
 
@@ -186,16 +183,18 @@ const intuneOwnedFields: AssetFormField[] = [
   "operatingSystem",
 ];
 
+// Why a field cannot be changed; names its message in AssetForm.locked.
+export type LockReason = "printedTag" | "intune";
+
 // Fields shown in the form but not editable, with the reason shown under each.
 export function getLockedAssetFields(
   mode: AssetFormMode,
   isIntuneManaged: boolean,
-): Partial<Record<AssetFormField, string>> {
-  const locked: Partial<Record<AssetFormField, string>> = {};
-  if (mode === "edit") locked.assetTag = "Printed on the label, so it stays.";
+): Partial<Record<AssetFormField, LockReason>> {
+  const locked: Partial<Record<AssetFormField, LockReason>> = {};
+  if (mode === "edit") locked.assetTag = "printedTag";
   if (isIntuneManaged) {
-    for (const field of intuneOwnedFields)
-      locked[field] = "Synced from Intune.";
+    for (const field of intuneOwnedFields) locked[field] = "intune";
   }
   return locked;
 }

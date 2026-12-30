@@ -1,4 +1,5 @@
 import { Roboto_Condensed } from "next/font/google";
+import { useTranslations } from "next-intl";
 import type { CSSProperties } from "react";
 import { createQrCode, getLabelUrl } from "@/lib/labels/qr";
 import { cn } from "@/lib/utils";
@@ -28,6 +29,7 @@ export function LabelArt({
   className?: string;
   style?: CSSProperties;
 }) {
+  const t = useTranslations("AssetPage");
   const { size, path } = createQrCode(getLabelUrl(assetTag));
   const tagBaseline = size + QUIET_ZONE + TAG_GAP + TAG_CAP_HEIGHT;
   const width = size + QUIET_ZONE * 2;
@@ -36,7 +38,7 @@ export function LabelArt({
   return (
     <svg
       role="img"
-      aria-label={`Label of ${assetTag}`}
+      aria-label={t("labelOf", { tag: assetTag })}
       viewBox={`${-QUIET_ZONE} ${-QUIET_ZONE} ${width} ${height}`}
       className={cn("bg-white text-black", className)}
       style={style}

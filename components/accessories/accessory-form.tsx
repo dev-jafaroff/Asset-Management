@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { FieldShell } from "@/components/assets/asset-form";
@@ -20,6 +21,7 @@ import {
   type AccessoryFormValues,
 } from "@/lib/schemas/accessory";
 import { ASSET_EVENT_NOTE_MAX_LENGTH } from "@/lib/schemas/asset";
+import { validationErrorMap } from "@/lib/schemas/validation";
 
 const formFields = ["name", "categoryId", "totalQuantity", "note"] as const;
 
@@ -44,6 +46,7 @@ export function AccessoryForm({
   submitLabel,
   cancelHref,
 }: AccessoryFormProps) {
+  const tValidation = useTranslations("Validation");
   const isNew = assigned === undefined;
   const ids = {
     name: useId(),
@@ -52,7 +55,9 @@ export function AccessoryForm({
     note: useId(),
   };
   const form = useForm<AccessoryFormValues, unknown, AccessoryFormData>({
-    resolver: zodResolver(accessoryFormSchema),
+    resolver: zodResolver(accessoryFormSchema, {
+      error: validationErrorMap(tValidation),
+    }),
     defaultValues,
     // Check a field once it is left, then again on every change.
     mode: "onTouched",

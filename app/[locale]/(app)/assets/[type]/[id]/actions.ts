@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import {
   assetChangeSelect,
   getAssetChanges,
@@ -36,12 +37,12 @@ import {
   checkinSchema,
   checkoutSchema,
   getAssetFormSchema,
-  getFirstFieldErrors,
   type AssetFormValues,
   type CheckinValues,
   type CheckoutValues,
 } from "@/lib/schemas/asset";
 import type { SyncMessage } from "@/lib/sync/sync-run";
+import { getFirstFieldErrors } from "@/lib/schemas/validation";
 
 export type NotesFormState =
   | { status: "idle" }
@@ -132,7 +133,13 @@ export async function updateAsset(
     isIntuneManaged(asset),
   );
   const input = getAssetFormSchema(asset.type, editable).safeParse(values);
-  if (!input.success) return { fields: getFirstFieldErrors(input.error) };
+  if (!input.success)
+    return {
+      fields: getFirstFieldErrors(
+        input.error,
+        await getTranslations("Validation"),
+      ),
+    };
 
   const { statusId, ...data } = pickAssetFormData(input.data, editable);
   // Required for every type, so already checked by the schema.
@@ -185,7 +192,13 @@ export async function submitCheckout(
   const id = assetIdSchema.safeParse(assetId);
   if (!id.success) return { message: "Unknown asset." };
   const input = checkoutSchema.safeParse(values);
-  if (!input.success) return { fields: getFirstFieldErrors(input.error) };
+  if (!input.success)
+    return {
+      fields: getFirstFieldErrors(
+        input.error,
+        await getTranslations("Validation"),
+      ),
+    };
 
   const refused = await checkOutAsset({
     assetId: id.data,
@@ -209,7 +222,13 @@ export async function submitCheckin(
   const id = assetIdSchema.safeParse(assetId);
   if (!id.success) return { message: "Unknown asset." };
   const input = checkinSchema.safeParse(values);
-  if (!input.success) return { fields: getFirstFieldErrors(input.error) };
+  if (!input.success)
+    return {
+      fields: getFirstFieldErrors(
+        input.error,
+        await getTranslations("Validation"),
+      ),
+    };
 
   const refused = await checkInAsset({
     assetId: id.data,

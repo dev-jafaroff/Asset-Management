@@ -1,5 +1,7 @@
+import { getTranslations } from "next-intl/server";
 import type { z } from "zod";
 import { getApiClient, type ApiClient } from "@/lib/api/api-clients";
+import { translateIssue } from "@/lib/schemas/validation";
 
 // What every API route (/api/v1, docs/api.yaml) shares: the key check, JSON
 // bodies and errors. An error is always { "error": "<what went wrong>" }.
@@ -60,10 +62,10 @@ export async function readJsonBody<Schema extends z.ZodType>(
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
     const field = issue.path.join(".");
-    throw new ApiError(
-      400,
-      field ? `${field}: ${issue.message}` : issue.message,
-    );
+    // Other systems read the API in English, whatever their user picked.
+    const t = await getTranslations({ locale: "en", namespace: "Validation" });
+    const message = translateIssue(issue, t);
+    throw new ApiError(400, field ? `${field}: ${message}` : message);
   }
   return parsed.data;
 }

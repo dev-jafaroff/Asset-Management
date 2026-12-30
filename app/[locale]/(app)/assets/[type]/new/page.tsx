@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { AssetForm, AssetFormFallback } from "@/components/assets/asset-form";
 import { PageHeader } from "@/components/layout/page-header";
@@ -8,7 +9,6 @@ import { getAssetFormOptions } from "@/lib/assets/asset-form-options";
 import { getNewAssetTagHint, getNextAssetTags } from "@/lib/assets/asset-tags";
 import {
   ASSETS_PATH,
-  getAssetNoun,
   getAssetTypeBySlug,
   getAssetTypePath,
 } from "@/lib/assets/asset-types";
@@ -23,7 +23,9 @@ export async function generateMetadata({
 }: NewAssetPageProps): Promise<Metadata> {
   const { type } = await params;
   const config = getAssetTypeBySlug(type);
-  return { title: config && `New ${getAssetNoun(config)}` };
+  if (!config) return {};
+  const t = await getTranslations("Assets");
+  return { title: t(`new.${config.type}`) };
 }
 
 // The lists and the next tag are read per request, so they stream in.
@@ -47,19 +49,20 @@ async function NewAssetContent({ params }: Pick<NewAssetPageProps, "params">) {
   // The "New" button is hidden too; this covers a typed or shared link.
   if (!can(user.role, "asset:edit")) redirect(listPath);
 
-  const [options, nextTags] = await Promise.all([
+  const [options, nextTags, t] = await Promise.all([
     getAssetFormOptions(),
     getNextAssetTags(config.type),
+    getTranslations(),
   ]);
 
   return (
     <>
       <PageHeader
-        title={`New ${getAssetNoun(config)}`}
+        title={t(`Assets.new.${config.type}`)}
         breadcrumbs={[
-          { label: "Assets", href: ASSETS_PATH },
-          { label: config.label, href: listPath },
-          { label: "New" },
+          { label: t("Nav.assets"), href: ASSETS_PATH },
+          { label: t(`AssetTypes.${config.type}`), href: listPath },
+          { label: t("AssetForm.newCrumb") },
         ]}
       />
       <AssetForm
@@ -71,9 +74,12 @@ async function NewAssetContent({ params }: Pick<NewAssetPageProps, "params">) {
           assetTag: nextTags[0]?.tag ?? "",
           statusId: options.defaultStatusId,
         })}
-        tagHint={getNewAssetTagHint(nextTags)}
+        tagHint={getNewAssetTagHint(
+          nextTags,
+          await getTranslations("AssetForm"),
+        )}
         action={createAsset.bind(null, config.type)}
-        submitLabel={`Add ${getAssetNoun(config)}`}
+        submitLabel={t(`AssetForm.add.${config.type}`)}
         cancelHref={listPath}
       />
     </>

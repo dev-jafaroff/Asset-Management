@@ -1,6 +1,5 @@
 import { z } from "zod";
 import {
-  assetFormFieldLabels,
   getRequiredAssetFields,
   type AssetFormField,
 } from "@/lib/assets/asset-form";
@@ -10,6 +9,7 @@ import {
   getAssetTypeConfig,
 } from "@/lib/assets/asset-types";
 import { AssetType } from "@/lib/generated/prisma/enums";
+import { message, type ValidationKey } from "@/lib/schemas/validation";
 
 export const ASSET_NOTES_MAX_LENGTH = 2000;
 
@@ -24,13 +24,10 @@ export const assetTypeSchema = z.enum(AssetType);
 // Browsers send textarea line breaks as "\r\n"; they are stored as "\n", and
 // counted that way too, so the limit matches the counter in the form.
 const notesSchema = z
-  .string({ error: "Notes must be text." })
+  .string()
   .overwrite((notes) => notes.replace(/\r\n?/g, "\n"))
   .trim()
-  .max(
-    ASSET_NOTES_MAX_LENGTH,
-    `Notes can be at most ${ASSET_NOTES_MAX_LENGTH} characters.`,
-  )
+  .max(ASSET_NOTES_MAX_LENGTH)
   .transform((notes) => notes || null);
 
 export const assetNotesSchema = z.object({
@@ -47,7 +44,7 @@ export function optionalText(maxLength: number) {
   return z
     .string()
     .trim()
-    .max(maxLength, `Use at most ${maxLength} characters.`)
+    .max(maxLength)
     .transform((text) => text || null);
 }
 
@@ -55,13 +52,13 @@ export function optionalText(maxLength: number) {
 export function optionalPattern(
   maxLength: number,
   pattern: RegExp,
-  message: string,
+  key: ValidationKey,
 ) {
   return z
     .string()
     .trim()
-    .max(maxLength, `Use at most ${maxLength} characters.`)
-    .refine((text) => text === "" || pattern.test(text), message)
+    .max(maxLength)
+    .refine((text) => text === "" || pattern.test(text), message(key))
     .transform((text) => text || null);
 }
 
@@ -78,10 +75,13 @@ function optionalWholeNumber(max: number) {
     .trim()
     .refine(
       (text) => text === "" || (/^\d+$/.test(text) && Number(text) >= 1),
-      "Enter a whole number.",
+      message("wholeNumber"),
     )
     .transform((text) => (text === "" ? null : Number(text)))
-    .refine((value) => value === null || value <= max, `At most ${max}.`);
+    .refine(
+      (value) => value === null || value <= max,
+      message("atMost", { max }),
+    );
 }
 
 // Chosen from a list; null when nothing is chosen.
@@ -93,13 +93,13 @@ const optionalDateSchema = z
   .trim()
   .refine(
     (text) => text === "" || !Number.isNaN(Date.parse(text)),
-    "Enter a valid date.",
+    message("date"),
   )
   .transform((text) => (text === "" ? null : new Date(text)));
 
 const purchaseDateSchema = optionalDateSchema.refine(
   (date) => date === null || date <= new Date(),
-  "The purchase date cannot be in the future.",
+  message("purchaseInFuture"),
 );
 
 // Values as the form holds them: text inputs give strings, lists give ids.
@@ -108,7 +108,7 @@ export const assetFormSchema = z.object({
     .string()
     .trim()
     .toUpperCase()
-    .max(32, "Use at most 32 characters.")
+    .max(32)
     .transform((tag) => tag || null),
   name: optionalText(100),
   serial: optionalText(100),
@@ -123,16 +123,9 @@ export const assetFormSchema = z.object({
   imei: z
     .string()
     .overwrite((imei) => imei.replace(/\s/g, ""))
-    .refine(
-      (imei) => imei === "" || /^\d{15}$/.test(imei),
-      "An IMEI has 15 digits.",
-    )
+    .refine((imei) => imei === "" || /^\d{15}$/.test(imei), message("imei"))
     .transform((imei) => imei || null),
-  phoneNumber: optionalPattern(
-    30,
-    /^\+?[\d\s()-]{5,}$/,
-    "Use digits, spaces and an optional leading +.",
-  ),
+  phoneNumber: optionalPattern(30, /^\+?[\d\s()-]{5,}$/, "phoneNumber"),
   operatingSystem: optionalText(100),
   vmHost: optionalText(100),
   vCpu: optionalWholeNumber(256),
@@ -141,11 +134,7 @@ export const assetFormSchema = z.object({
   // May lie ahead; checked against the purchase date in getAssetFormSchema.
   warrantyEnd: optionalDateSchema,
   // Up to 99,999,999.99; kept as text, so no cents are lost on the way to the database.
-  purchaseCost: optionalPattern(
-    11,
-    /^\d{1,8}(\.\d{1,2})?$/,
-    "Enter an amount, e.g. 1480 or 1480.50.",
-  ),
+  purchaseCost: optionalPattern(11, /^\d{1,8}(\.\d{1,2})?$/, "amount"),
   notes: notesSchema,
 });
 
@@ -167,9 +156,7 @@ export function getAssetFormSchema(
   );
   // The tag is checked when it can be changed.
   const checksTag = editable.has("assetTag") && tagSeries.length > 0;
-  const prefixes = new Intl.ListFormat("en", { type: "disjunction" }).format(
-    tagSeries.map((series) => series.prefix),
-  );
+  const prefixes = tagSeries.map((series) => series.prefix).join(" / ");
 
   return assetFormSchema.superRefine((data, ctx) => {
     for (const field of required) {
@@ -177,7 +164,7 @@ export function getAssetFormSchema(
         ctx.addIssue({
           code: "custom",
           path: [field],
-          message: `${assetFormFieldLabels[field]} is required.`,
+          ...message("required"),
         });
       }
     }
@@ -185,7 +172,7 @@ export function getAssetFormSchema(
       ctx.addIssue({
         code: "custom",
         path: ["assetTag"],
-        message: `The tag must start with ${prefixes}`,
+        ...message("tagPrefix", { prefixes }),
       });
     }
     if (
@@ -197,20 +184,10 @@ export function getAssetFormSchema(
       ctx.addIssue({
         code: "custom",
         path: ["warrantyEnd"],
-        message: "The warranty cannot end before the purchase date.",
+        ...message("warrantyBeforePurchase"),
       });
     }
   });
-}
-
-// The first problem of each field, as a form shows it under the field.
-export function getFirstFieldErrors(error: z.ZodError): Record<string, string> {
-  const errors: Record<string, string> = {};
-  for (const issue of error.issues) {
-    const [field] = issue.path;
-    if (typeof field === "string") errors[field] ??= issue.message;
-  }
-  return errors;
 }
 
 // ─── Checkout and checkin ────────────────────────────────────────────────────
@@ -221,27 +198,27 @@ export const ASSET_EVENT_NOTE_MAX_LENGTH = 500;
 export const eventNoteSchema = optionalText(ASSET_EVENT_NOTE_MAX_LENGTH);
 
 // An id chosen from a list that starts empty (null) and must be filled in.
-export function requiredChoice(message: string) {
+export function requiredChoice(key: ValidationKey) {
   return optionalId.transform((id, ctx) => {
     if (id !== null) return id;
-    ctx.addIssue({ code: "custom", message });
+    ctx.addIssue({ code: "custom", ...message(key) });
     return z.NEVER;
   });
 }
 
 export const checkoutSchema = z.object({
   // The person, company or location, per the asset type's assignTo.
-  holderId: requiredChoice("Choose who gets it."),
+  holderId: requiredChoice("chooseHolder"),
   note: eventNoteSchema,
 });
 
 export const checkinSchema = z.object({
-  statusId: requiredChoice("Choose a status."),
+  statusId: requiredChoice("chooseStatus"),
   note: eventNoteSchema,
 });
 
 export const statusChangeSchema = z.object({
-  statusId: requiredChoice("Choose a status."),
+  statusId: requiredChoice("chooseStatus"),
   // Only kept with In repair or Broken; empty keeps the one it had.
   problem: assetProblemSchema,
   note: eventNoteSchema,
@@ -266,8 +243,8 @@ export const BULK_ASSET_LIMIT = 1000;
 // The selected assets of a list; repeated ids count once.
 export const assetIdsSchema = z
   .array(assetIdSchema)
-  .min(1, "Select at least one asset.")
-  .max(BULK_ASSET_LIMIT, `Select at most ${BULK_ASSET_LIMIT} assets.`)
+  .min(1)
+  .max(BULK_ASSET_LIMIT)
   .transform((ids) => [...new Set(ids)]);
 
 // A bulk checkout also says what kind of holder was chosen, so a person's id

@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
+import { useTranslations, type Messages } from "next-intl";
 import {
   useEffect,
   useId,
@@ -36,7 +37,6 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  assetFormFieldLabels,
   getAssetFormSections,
   getEditableAssetFields,
   getLockedAssetFields,
@@ -48,6 +48,7 @@ import {
   type AssetFormMode,
   type AssetListField,
   type AssetTextField,
+  type LockReason,
 } from "@/lib/assets/asset-form";
 import type { AssetFormOptions } from "@/lib/assets/asset-form-options";
 import type { AssetType } from "@/lib/generated/prisma/enums";
@@ -57,52 +58,52 @@ import {
   type AssetFormData,
   type AssetFormValues,
 } from "@/lib/schemas/asset";
+import { validationErrorMap } from "@/lib/schemas/validation";
 import { cn } from "@/lib/utils";
 
 // ─── How each field is entered ───────────────────────────────────────────────
+
+// Placeholders and hints are named by key; their text is in AssetForm.
+type PlaceholderKey = keyof Messages["AssetForm"]["placeholder"];
+type HintKey = keyof Messages["AssetForm"]["hint"];
 
 type TextFieldSpec = {
   type?: "text" | "date" | "tel";
   // Keyboard on phones, e.g. digits only.
   inputMode?: "numeric" | "decimal" | "tel";
-  placeholder?: string;
+  placeholder?: PlaceholderKey;
   // Identifiers read better in a monospace font.
   mono?: boolean;
   // A text area across the whole width.
   multiline?: boolean;
   // Shown after the value, e.g. the currency.
   suffix?: string;
-  description?: string;
+  description?: HintKey;
 };
 
 const textFieldSpecs: Record<AssetTextField, TextFieldSpec> = {
-  assetTag: {
-    mono: true,
-    description: "The next free tag. Change it to use a label already printed.",
-  },
+  assetTag: { mono: true, description: "assetTag" },
   name: {},
   serial: { mono: true },
-  imei: { mono: true, inputMode: "numeric", placeholder: "15 digits" },
+  imei: { mono: true, inputMode: "numeric", placeholder: "imei" },
   phoneNumber: {
     type: "tel",
     inputMode: "tel",
-    placeholder: "+994 50 123 45 67",
+    placeholder: "phoneNumber",
   },
   operatingSystem: {},
-  vmHost: { placeholder: "e.g. HV-01" },
+  vmHost: { placeholder: "vmHost" },
   vCpu: { inputMode: "numeric" },
   ramGb: { inputMode: "numeric" },
   purchaseDate: { type: "date" },
   warrantyEnd: { type: "date" },
-  purchaseCost: { inputMode: "decimal", placeholder: "0.00", suffix: "₼" },
-  problem: {
-    placeholder: "e.g. Does not charge",
-    description: "Goes on the repair act. Cleared once it is back in use.",
+  purchaseCost: {
+    inputMode: "decimal",
+    placeholder: "purchaseCost",
+    suffix: "₼",
   },
-  notes: {
-    multiline: true,
-    placeholder: "e.g. Screen replaced in March; charger kept in IT",
-  },
+  problem: { placeholder: "problem", description: "problem" },
+  notes: { multiline: true, placeholder: "notes" },
 };
 
 type OptionList = Exclude<
@@ -114,22 +115,22 @@ type ListFieldSpec = {
   options: OptionList;
   // Long lists (models, people) are searched by typing.
   searchable?: boolean;
-  placeholder: string;
+  placeholder: PlaceholderKey;
 };
 
 const listFieldSpecs: Record<AssetListField, ListFieldSpec> = {
   modelId: {
     options: "models",
     searchable: true,
-    placeholder: "Search models",
+    placeholder: "modelId",
   },
-  statusId: { options: "statuses", placeholder: "Choose a status" },
-  companyId: { options: "companies", placeholder: "No company" },
-  locationId: { options: "locations", placeholder: "No location" },
+  statusId: { options: "statuses", placeholder: "statusId" },
+  companyId: { options: "companies", placeholder: "companyId" },
+  locationId: { options: "locations", placeholder: "locationId" },
   assignedToId: {
     options: "users",
     searchable: true,
-    placeholder: "Search by name or email",
+    placeholder: "assignedToId",
   },
 };
 
@@ -164,6 +165,9 @@ export function AssetForm({
   submitLabel,
   cancelHref,
 }: AssetFormProps) {
+  const t = useTranslations("AssetForm");
+  const tCommon = useTranslations("Common");
+  const tValidation = useTranslations("Validation");
   const editable = useMemo(
     () => getEditableAssetFields(type, mode, isIntuneManaged),
     [type, mode, isIntuneManaged],
@@ -178,13 +182,11 @@ export function AssetForm({
   const nameFollowsTag = mode === "create" && isNamedAfterTag(type);
   const hints: Partial<Record<AssetFormField, string>> = {
     assetTag: tagHint,
-    name: nameFollowsTag
-      ? "Same as the tag. Change it only for a differently named device."
-      : undefined,
+    name: nameFollowsTag ? t("hint.nameFromTag") : undefined,
   };
 
   const form = useForm<AssetFormValues, unknown, AssetFormData>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(schema, { error: validationErrorMap(tValidation) }),
     defaultValues,
     // Check a field once it is left, then again on every change.
     mode: "onTouched",
@@ -236,11 +238,11 @@ export function AssetForm({
       className="flex flex-col gap-4"
     >
       {getAssetFormSections(type, mode).map((section) => (
-        <Card key={section.title}>
+        <Card key={section.key}>
           <CardHeader>
-            <CardTitle>{section.title}</CardTitle>
-            {section.description && (
-              <CardDescription>{section.description}</CardDescription>
+            <CardTitle>{t(`sections.${section.key}`)}</CardTitle>
+            {section.key === "assignment" && (
+              <CardDescription>{t("assignmentHint")}</CardDescription>
             )}
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
@@ -257,8 +259,7 @@ export function AssetForm({
                   hint={hints[field]}
                   // A lone field named like its card (Notes) keeps its label for screen readers only.
                   hideLabel={
-                    section.fields.length === 1 &&
-                    assetFormFieldLabels[field] === section.title
+                    section.fields.length === 1 && field === section.key
                   }
                 />
               ))}
@@ -273,14 +274,14 @@ export function AssetForm({
       )}
       <div className="flex items-center gap-2">
         <Button type="submit" disabled={isSaving}>
-          {isSaving ? "Saving…" : submitLabel}
+          {isSaving ? tCommon("saving") : submitLabel}
         </Button>
         <Button
           variant="ghost"
           nativeButton={false}
           render={<Link href={cancelHref} />}
         >
-          Cancel
+          {tCommon("cancel")}
         </Button>
       </div>
     </form>
@@ -296,7 +297,7 @@ type FieldControlProps = {
   required: boolean;
   hideLabel: boolean;
   // Set when the field is shown but cannot be changed (e.g. owned by Intune).
-  lockedReason?: string;
+  lockedReason?: LockReason;
   // Replaces the field's usual hint, e.g. why the name matches the tag.
   hint?: string;
 };
@@ -378,6 +379,7 @@ function TextField({
   lockedReason,
   hint,
 }: TextFieldProps) {
+  const t = useTranslations("AssetForm");
   const id = useId();
   const spec = textFieldSpecs[name];
 
@@ -390,7 +392,7 @@ function TextField({
           ...field,
           id,
           required,
-          placeholder: spec.placeholder,
+          placeholder: spec.placeholder && t(`placeholder.${spec.placeholder}`),
           // Read-only rather than disabled, so the value is still sent and checked.
           readOnly: Boolean(lockedReason),
           "aria-invalid": fieldState.invalid || undefined,
@@ -399,9 +401,13 @@ function TextField({
         return (
           <FieldShell
             id={id}
-            label={assetFormFieldLabels[name]}
+            label={t(`fields.${name}`)}
             required={required}
-            description={lockedReason ?? hint ?? spec.description}
+            description={
+              lockedReason
+                ? t(`locked.${lockedReason}`)
+                : (hint ?? (spec.description && t(`hint.${spec.description}`)))
+            }
             error={fieldState.error?.message}
             wide={spec.multiline}
             hideLabel={hideLabel}
@@ -455,6 +461,7 @@ function ListField({
   required,
   hideLabel,
 }: ListFieldProps) {
+  const t = useTranslations("AssetForm");
   const id = useId();
   const spec = listFieldSpecs[name];
   const choices = options[spec.options];
@@ -466,7 +473,7 @@ function ListField({
       render={({ field, fieldState }) => (
         <FieldShell
           id={id}
-          label={assetFormFieldLabels[name]}
+          label={t(`fields.${name}`)}
           required={required}
           hideLabel={hideLabel}
           error={fieldState.error?.message}
@@ -479,7 +486,7 @@ function ListField({
             onBlur={field.onBlur}
             inputRef={field.ref}
             choices={choices}
-            placeholder={spec.placeholder}
+            placeholder={t(`placeholder.${spec.placeholder}`)}
             clearable={!required}
             invalid={fieldState.invalid}
           />
@@ -493,6 +500,7 @@ function ListField({
 
 // Outline of the form while its lists load.
 export function AssetFormFallback() {
+  const t = useTranslations("AssetForm");
   return (
     <div aria-busy className="flex flex-col gap-4">
       <div className="space-y-2">
@@ -502,7 +510,7 @@ export function AssetFormFallback() {
       <Skeleton className="h-72 rounded-xl" />
       <Skeleton className="h-32 rounded-xl" />
       <Skeleton className="h-32 rounded-xl" />
-      <span className="sr-only">Loading form…</span>
+      <span className="sr-only">{t("loading")}</span>
     </div>
   );
 }

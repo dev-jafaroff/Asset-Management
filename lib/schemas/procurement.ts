@@ -5,6 +5,7 @@ import {
   optionalText,
   requiredChoice,
 } from "@/lib/schemas/asset";
+import { message, type ValidationKey } from "@/lib/schemas/validation";
 
 export const PROCUREMENT_NAME_MAX_LENGTH = 100;
 export const PROCUREMENT_NOTE_MAX_LENGTH = 500;
@@ -30,12 +31,12 @@ const optionalId = z.number().int().positive().nullable();
 // "2026-03-14" from a date input, stored as that day.
 const isDateText = (text: string) => !Number.isNaN(Date.parse(text));
 
-function requiredDate(message: string) {
+function requiredDate(key: ValidationKey) {
   return z
     .string()
     .trim()
-    .min(1, { error: message, abort: true })
-    .refine(isDateText, "Enter a valid date.")
+    .refine((text) => text !== "", { ...message(key), abort: true })
+    .refine(isDateText, message("date"))
     .transform((text) => new Date(text));
 }
 
@@ -44,7 +45,7 @@ function optionalDate() {
   return z
     .string()
     .trim()
-    .refine((text) => text === "" || isDateText(text), "Enter a valid date.")
+    .refine((text) => text === "" || isDateText(text), message("date"))
     .transform((text) => (text === "" ? null : new Date(text)));
 }
 
@@ -53,16 +54,9 @@ function optionalDate() {
 // What a stock is: one product of one company. Its quantity comes from
 // purchases and disposals, never typed here.
 const itemShape = {
-  name: z
-    .string()
-    .trim()
-    .min(1, "Name is required.")
-    .max(
-      PROCUREMENT_NAME_MAX_LENGTH,
-      `Use at most ${PROCUREMENT_NAME_MAX_LENGTH} characters.`,
-    ),
-  categoryId: requiredChoice("Choose a category."),
-  companyId: requiredChoice("Choose a company."),
+  name: z.string().trim().min(1).max(PROCUREMENT_NAME_MAX_LENGTH),
+  categoryId: requiredChoice("chooseCategory"),
+  companyId: requiredChoice("chooseCompany"),
   locationId: optionalId,
   note: optionalText(PROCUREMENT_NOTE_MAX_LENGTH),
 };
@@ -75,21 +69,17 @@ const purchaseShape = {
   quantity: z
     .string()
     .trim()
-    .refine((text) => /^\d+$/.test(text), "Enter a whole number.")
+    .refine((text) => /^\d+$/.test(text), message("wholeNumber"))
     .transform(Number)
-    .refine((value) => value >= 1, "Enter at least 1.")
+    .refine((value) => value >= 1, message("atLeast", { min: 1 }))
     .refine(
       (value) => value <= PROCUREMENT_QUANTITY_MAX,
-      `Enter at most ${PROCUREMENT_QUANTITY_MAX}.`,
+      message("atMost", { max: PROCUREMENT_QUANTITY_MAX }),
     ),
   // Per piece. Up to 99,999,999.99; kept as text, so no cents are lost.
-  unitPrice: optionalPattern(
-    11,
-    /^\d{1,8}(\.\d{1,2})?$/,
-    "Enter an amount, e.g. 120 or 120.50.",
-  ),
+  unitPrice: optionalPattern(11, /^\d{1,8}(\.\d{1,2})?$/, "amount"),
   currency: z.enum(Currency).nullable(),
-  purchasedOn: requiredDate("Enter the purchase date."),
+  purchasedOn: requiredDate("enterPurchaseDate"),
   warrantyEnd: optionalDate(),
   supplierId: optionalId,
 };
@@ -108,21 +98,21 @@ function checkPurchase(purchase: PurchaseFields, ctx: z.RefinementCtx) {
     ctx.addIssue({
       code: "custom",
       path: ["currency"],
-      message: "Choose the currency of the price.",
+      ...message("chooseCurrency"),
     });
   }
   if (purchase.purchasedOn > new Date()) {
     ctx.addIssue({
       code: "custom",
       path: ["purchasedOn"],
-      message: "The purchase date cannot be in the future.",
+      ...message("purchaseInFuture"),
     });
   }
   if (purchase.warrantyEnd && purchase.warrantyEnd < purchase.purchasedOn) {
     ctx.addIssue({
       code: "custom",
       path: ["warrantyEnd"],
-      message: "The warranty cannot end before the purchase date.",
+      ...message("warrantyBeforePurchase"),
     });
   }
 }
@@ -211,12 +201,12 @@ export const procurementDisposalSchema = z.object({
     .nullable()
     .transform((reason, ctx) => {
       if (reason !== null) return reason;
-      ctx.addIssue({ code: "custom", message: "Choose a reason." });
+      ctx.addIssue({ code: "custom", ...message("chooseReason") });
       return z.NEVER;
     }),
-  disposedOn: requiredDate("Enter the date.").refine(
+  disposedOn: requiredDate("enterDate").refine(
     (date) => date <= new Date(),
-    "The date cannot be in the future.",
+    message("dateInFuture"),
   ),
   note: optionalText(PROCUREMENT_NOTE_MAX_LENGTH),
 });

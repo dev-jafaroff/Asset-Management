@@ -5,6 +5,7 @@ import {
   optionalText,
   requiredChoice,
 } from "@/lib/schemas/asset";
+import { message } from "@/lib/schemas/validation";
 
 // The tabs of the lookup tables page, each one table, in the page's order.
 export const adminLookupSlugs = [
@@ -37,14 +38,7 @@ export const lookupIdSchema = lookupRowIdSchema.nullable();
 
 export const LOOKUP_NAME_MAX_LENGTH = 100;
 
-const nameSchema = z
-  .string()
-  .trim()
-  .min(1, "Name is required.")
-  .max(
-    LOOKUP_NAME_MAX_LENGTH,
-    `Use at most ${LOOKUP_NAME_MAX_LENGTH} characters.`,
-  );
+const nameSchema = z.string().trim().min(1).max(LOOKUP_NAME_MAX_LENGTH);
 
 // The icons a category can have, in groups for the picker. The keys are
 // stored in Category.icon and drawn by components/assets/asset-icons.tsx.
@@ -231,7 +225,7 @@ export const categorySchema = z.object({
     .nullable()
     .refine(
       (icon) => icon === null || categoryIconKeys.includes(icon),
-      "Choose an icon from the list.",
+      message("chooseIcon"),
     ),
 });
 
@@ -240,12 +234,9 @@ export const modelSchema = z.object({
   manufacturer: z
     .string()
     .trim()
-    .max(
-      LOOKUP_NAME_MAX_LENGTH,
-      `Use at most ${LOOKUP_NAME_MAX_LENGTH} characters.`,
-    )
+    .max(LOOKUP_NAME_MAX_LENGTH)
     .transform((text) => text || null),
-  categoryId: requiredChoice("Choose a category."),
+  categoryId: requiredChoice("chooseCategory"),
 });
 
 // Companies, locations and procurement categories only have a name.
@@ -263,18 +254,18 @@ export const supplierSchema = z.object({
   email: optionalPattern(
     LOOKUP_NAME_MAX_LENGTH,
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-    "Enter an email like sales@example.com.",
+    "email",
   ),
   // VÖEN, the Azerbaijani tax id: ten digits.
-  taxId: optionalPattern(10, /^\d{10}$/, "A VÖEN has 10 digits."),
+  taxId: optionalPattern(10, /^\d{10}$/, "taxId"),
   note: optionalText(LOOKUP_NOTE_MAX_LENGTH),
 });
 
 export const statusSchema = z.object({
   name: nameSchema,
-  type: z.enum(StatusType, "Choose a type."),
+  type: z.enum(StatusType),
   color: z
     .string()
     .trim()
-    .regex(/^#[0-9a-f]{6}$/i, "Use a color code like #2563eb."),
+    .refine((color) => /^#[0-9a-f]{6}$/i.test(color), message("color")),
 });

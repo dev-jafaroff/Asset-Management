@@ -57,9 +57,9 @@ import {
   createLucideIcon,
   type LucideIcon,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { IconTile, type IconTileSize } from "@/components/shared/icon-tile";
 import type { IntuneSyncState } from "@/lib/assets/asset-detail";
-import { getAssetTypeConfig } from "@/lib/assets/asset-types";
 import type { AssetSource, AssetType } from "@/lib/generated/prisma/enums";
 import {
   getCategoryIconLabel,
@@ -240,13 +240,8 @@ type AssetTypeIconProps = {
 };
 
 export function AssetTypeIcon({ type, size }: AssetTypeIconProps) {
-  return (
-    <IconTile
-      icon={assetTypeIcons[type]}
-      size={size}
-      label={getAssetTypeConfig(type).singularLabel}
-    />
-  );
+  const t = useTranslations("AssetTypeSingular");
+  return <IconTile icon={assetTypeIcons[type]} size={size} label={t(type)} />;
 }
 
 type CategoryIconProps = {

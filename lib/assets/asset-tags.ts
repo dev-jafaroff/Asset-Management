@@ -1,3 +1,4 @@
+import type { getTranslations } from "next-intl/server";
 import {
   formatAssetTag,
   getAssetTypeConfig,
@@ -43,10 +44,9 @@ export function getNextAssetTags(type: AssetType): Promise<NextAssetTag[]> {
 // the next free tag of the others too. Undefined keeps the usual hint.
 export function getNewAssetTagHint(
   nextTags: NextAssetTag[],
+  t: Awaited<ReturnType<typeof getTranslations<"AssetForm">>>,
 ): string | undefined {
-  const others = nextTags
-    .slice(1)
-    .map(({ series, tag }) => `${series.label} series: ${tag}`);
+  const others = nextTags.slice(1).map(({ tag }) => tag);
   if (others.length === 0) return undefined;
-  return `The next free tag; ${others.join("; ")}. Change it to use a label already printed.`;
+  return t("hint.assetTagSeries", { tags: others.join(", ") });
 }

@@ -161,11 +161,3 @@ export function getAssetTypeConfig(type: AssetType): AssetTypeConfig {
   if (!config) throw new Error(`Unknown asset type: ${type}`);
   return config;
 }
-
-// The singular label inside a sentence: "New virtual machine", but "New PC".
-export function getAssetNoun(config: AssetTypeConfig): string {
-  const { singularLabel } = config;
-  return singularLabel === singularLabel.toUpperCase()
-    ? singularLabel
-    : singularLabel.charAt(0).toLowerCase() + singularLabel.slice(1);
-}

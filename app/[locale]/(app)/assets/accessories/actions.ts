@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import {
   assignAccessory,
   returnAccessory,
@@ -22,8 +23,8 @@ import {
   type AssignAccessoryValues,
   type ReturnAccessoryValues,
 } from "@/lib/schemas/accessory";
-import { getFirstFieldErrors } from "@/lib/schemas/asset";
 import { userIdSchema } from "@/lib/schemas/user";
+import { getFirstFieldErrors } from "@/lib/schemas/validation";
 
 const NO_PERMISSION: AssignmentErrors = {
   message: "You do not have permission to edit accessories.",
@@ -42,7 +43,13 @@ export async function submitNewAccessory(
   const editor = await getEditor();
   if (!editor) return NO_PERMISSION;
   const input = accessoryFormSchema.safeParse(values);
-  if (!input.success) return { fields: getFirstFieldErrors(input.error) };
+  if (!input.success)
+    return {
+      fields: getFirstFieldErrors(
+        input.error,
+        await getTranslations("Validation"),
+      ),
+    };
 
   const created = await createAccessory({
     data: input.data,
@@ -63,7 +70,13 @@ export async function submitAccessoryEdit(
   const id = accessoryIdSchema.safeParse(accessoryId);
   if (!id.success) return { message: "Unknown accessory." };
   const input = accessoryFormSchema.safeParse(values);
-  if (!input.success) return { fields: getFirstFieldErrors(input.error) };
+  if (!input.success)
+    return {
+      fields: getFirstFieldErrors(
+        input.error,
+        await getTranslations("Validation"),
+      ),
+    };
 
   const saved = await updateAccessory({
     accessoryId: id.data,
@@ -84,7 +97,13 @@ export async function submitAccessoryAssign(
   const id = accessoryIdSchema.safeParse(accessoryId);
   if (!id.success) return { message: "Unknown accessory." };
   const input = assignAccessorySchema.safeParse(values);
-  if (!input.success) return { fields: getFirstFieldErrors(input.error) };
+  if (!input.success)
+    return {
+      fields: getFirstFieldErrors(
+        input.error,
+        await getTranslations("Validation"),
+      ),
+    };
 
   const refused = await assignAccessory({
     accessoryId: id.data,
@@ -106,7 +125,13 @@ export async function submitAccessoryReturn(
   const id = accessoryAssignmentIdSchema.safeParse(assignmentId);
   if (!id.success) return { message: "Unknown handout." };
   const input = returnAccessorySchema.safeParse(values);
-  if (!input.success) return { fields: getFirstFieldErrors(input.error) };
+  if (!input.success)
+    return {
+      fields: getFirstFieldErrors(
+        input.error,
+        await getTranslations("Validation"),
+      ),
+    };
 
   const refused = await returnAccessory({
     assignmentId: id.data,

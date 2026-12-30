@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useId, useState, useTransition, type ComponentProps } from "react";
 import {
   Controller,
@@ -31,6 +32,10 @@ import {
   type NewProcurementItemValues,
   type ProcurementItemValues,
 } from "@/lib/schemas/procurement";
+import {
+  validationErrorMap,
+  type ValidationTranslator,
+} from "@/lib/schemas/validation";
 
 type FormValues = NewProcurementItemValues;
 
@@ -62,15 +67,22 @@ const emptyPurchase = {
   purchaseNote: "",
 } as const satisfies Omit<FormValues, keyof ProcurementItemValues>;
 
+type ItemFormMode = "new" | "edit";
+
 // Only a new item asks for its first purchase; an edit checks the item
 // alone. Raw: the form keeps what was typed, and the server parses it.
-const formResolvers = {
-  new: zodResolver(newProcurementItemSchema, undefined, { raw: true }),
-  edit: zodResolver(procurementItemEditFormSchema, undefined, { raw: true }),
-} as const satisfies Record<string, Resolver<FormValues>>;
+function getFormResolver(
+  mode: ItemFormMode,
+  t: ValidationTranslator,
+): Resolver<FormValues> {
+  const options = { error: validationErrorMap(t) };
+  return mode === "new"
+    ? zodResolver(newProcurementItemSchema, options, { raw: true })
+    : zodResolver(procurementItemEditFormSchema, options, { raw: true });
+}
 
 type ItemFormProps = {
-  mode: keyof typeof formResolvers;
+  mode: ItemFormMode;
   categories: Choice[];
   companies: Choice[];
   locations: Choice[];
@@ -96,8 +108,9 @@ export function ItemForm({
   submitLabel,
   cancelHref,
 }: ItemFormProps) {
+  const tValidation = useTranslations("Validation");
   const form = useForm<FormValues>({
-    resolver: formResolvers[mode],
+    resolver: getFormResolver(mode, tValidation),
     defaultValues: { ...emptyPurchase, ...defaultValues },
     // Check a field once it is left, then again on every change.
     mode: "onTouched",
