@@ -1,13 +1,17 @@
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { SearchForm } from "@/components/shared/search-form";
 import { ASSETS_PATH } from "@/lib/assets/asset-types";
 import { getCurrentUser } from "@/lib/current-user";
+import { LanguageMenu } from "./language-menu";
 import { MobileNav } from "./mobile-nav";
 import { SidebarNav } from "./sidebar-nav";
 import { ThemeMenu } from "./theme-menu";
 import { UserMenu, UserMenuFallback } from "./user-menu";
 
-export function AppHeader() {
+export async function AppHeader() {
+  const t = await getTranslations("Header");
+
   return (
     <header className="flex h-12 shrink-0 items-center gap-2 border-b px-4 md:gap-4">
       <MobileNav>
@@ -16,13 +20,14 @@ export function AppHeader() {
 
       <SearchForm
         action={ASSETS_PATH}
-        label="Search assets"
-        placeholder="Search by tag, serial or name"
+        label={t("searchLabel")}
+        placeholder={t("searchPlaceholder")}
         className="max-w-sm"
       />
 
       <div className="ml-auto flex items-center gap-1">
         <ThemeMenu />
+        <LanguageMenu />
         <Suspense fallback={<UserMenuFallback />}>
           <SignedInUserMenu />
         </Suspense>

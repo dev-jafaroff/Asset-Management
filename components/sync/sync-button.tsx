@@ -2,7 +2,7 @@
 
 import { RefreshCw, X } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
-import { runSyncNow } from "@/app/(app)/admin/sync/actions";
+import { runSyncNow } from "@/app/[locale]/(app)/admin/sync/actions";
 import {
   SYNC_ANIMATION_MS,
   SyncingCloud,

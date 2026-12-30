@@ -21,11 +21,17 @@ import {
 } from "@/lib/assets/asset-types";
 import { STATUS_PARAM } from "@/lib/assets/status-filters";
 import type { Role } from "@/lib/current-user";
+import type { AssetType } from "@/lib/generated/prisma/enums";
+import type messages from "@/messages/en.json";
 import { SCAN_PATH } from "@/lib/labels/scan";
 import type { RememberedList } from "./use-remembered-list-urls";
 
+// A label is a message key, translated where the menu is drawn.
+export type NavLabel =
+  `Nav.${keyof (typeof messages)["Nav"]}` | `AssetTypes.${AssetType}`;
+
 export type NavLinkItem = {
-  label: string;
+  label: NavLabel;
   href: string;
   icon?: LucideIcon;
   exact?: boolean;
@@ -36,7 +42,7 @@ export type NavLinkItem = {
 };
 
 export type NavGroupItem = {
-  label: string;
+  label: NavLabel;
   icon: LucideIcon;
   basePath: string;
   items: NavLinkItem[];
@@ -45,7 +51,7 @@ export type NavGroupItem = {
 export type NavItem = NavLinkItem | NavGroupItem;
 
 export type NavSection = {
-  title?: string;
+  title?: NavLabel;
   roles?: Role[];
   items: NavItem[];
 };
@@ -57,15 +63,15 @@ export function isNavGroup(item: NavItem): item is NavGroupItem {
 export const navSections: NavSection[] = [
   {
     items: [
-      { label: "Home", href: "/", icon: House },
-      { label: "Users", href: "/users", icon: Users },
+      { label: "Nav.home", href: "/", icon: House },
+      { label: "Nav.users", href: "/users", icon: Users },
       {
-        label: "Assets",
+        label: "Nav.assets",
         icon: Package,
         basePath: ASSETS_PATH,
         items: [
           {
-            label: "All assets",
+            label: "Nav.allAssets",
             href: ASSETS_PATH,
             icon: LayoutGrid,
             exact: true,
@@ -76,42 +82,42 @@ export const navSections: NavSection[] = [
           },
           // One link per asset type, so a new type shows up here by itself.
           ...assetTypeConfigs.map((config) => ({
-            label: config.label,
+            label: `AssetTypes.${config.type}` as const,
             href: getAssetTypePath(config.slug),
             icon: assetTypeIcons[config.type],
             rememberState: true,
           })),
           {
-            label: "Accessories",
+            label: "Nav.accessories",
             href: `${ASSETS_PATH}/accessories`,
             icon: Keyboard,
             rememberState: true,
           },
         ],
       },
-      { label: "Licenses", href: "/licenses", icon: KeyRound },
-      { label: "Scan", href: SCAN_PATH, icon: ScanLine },
+      { label: "Nav.licenses", href: "/licenses", icon: KeyRound },
+      { label: "Nav.scan", href: SCAN_PATH, icon: ScanLine },
     ],
   },
   {
-    title: "Procurement",
+    title: "Nav.procurement",
     roles: ["ADMIN", "PROCUREMENT"],
     items: [
       {
-        label: "Items",
+        label: "Nav.items",
         href: "/procurement",
         icon: Armchair,
         exact: true,
         rememberState: true,
       },
       {
-        label: "Suppliers",
+        label: "Nav.suppliers",
         href: "/procurement/suppliers",
         icon: Truck,
         rememberState: true,
       },
       {
-        label: "Categories",
+        label: "Nav.categories",
         href: "/procurement/categories",
         icon: Shapes,
         rememberState: true,
@@ -119,16 +125,16 @@ export const navSections: NavSection[] = [
     ],
   },
   {
-    title: "Admin",
+    title: "Nav.admin",
     roles: ["ADMIN"],
     items: [
       {
-        label: "Lookup tables",
+        label: "Nav.lookupTables",
         href: "/admin/lookups",
         icon: Tags,
         rememberState: true,
       },
-      { label: "Azure sync", href: "/admin/sync", icon: RefreshCw },
+      { label: "Nav.azureSync", href: "/admin/sync", icon: RefreshCw },
     ],
   },
 ];

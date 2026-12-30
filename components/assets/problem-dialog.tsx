@@ -2,7 +2,7 @@
 
 import { Pencil } from "lucide-react";
 import { useState } from "react";
-import { submitAssetProblem } from "@/app/(app)/assets/actions";
+import { submitAssetProblem } from "@/app/[locale]/(app)/assets/actions";
 import {
   AssignmentDialog,
   InputField,

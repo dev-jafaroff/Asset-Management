@@ -11,7 +11,7 @@ import {
 import {
   updateAssetNotes,
   type NotesFormState,
-} from "@/app/(app)/assets/[type]/[id]/actions";
+} from "@/app/[locale]/(app)/assets/[type]/[id]/actions";
 import { Button } from "@/components/ui/button";
 import {
   Card,

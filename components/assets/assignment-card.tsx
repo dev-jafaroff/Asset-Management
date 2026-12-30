@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import {
   submitCheckin,
   submitCheckout,
-} from "@/app/(app)/assets/[type]/[id]/actions";
+} from "@/app/[locale]/(app)/assets/[type]/[id]/actions";
 import { AssetTypeIcon, SourceIcon } from "@/components/assets/asset-icons";
 import { CheckinDialog } from "@/components/assets/checkin-dialog";
 import { CheckoutDialog } from "@/components/assets/checkout-dialog";

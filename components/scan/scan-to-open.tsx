@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { findScannedAsset } from "@/app/(app)/scan/actions";
+import { findScannedAsset } from "@/app/[locale]/(app)/scan/actions";
 import { QrScanner, ScanStatus } from "@/components/scan/qr-scanner";
 import { ScanInput } from "@/components/scan/scan-input";
 import { getScannedAssetPath } from "@/lib/labels/scan";

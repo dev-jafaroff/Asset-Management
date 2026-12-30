@@ -1,0 +1,54 @@
+{
+  "Language": {
+    "label": "Language"
+  },
+  "Theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "Header": {
+    "searchLabel": "Search assets",
+    "searchPlaceholder": "Search by tag, serial or name",
+    "openNavigation": "Open navigation",
+    "navigation": "Navigation"
+  },
+  "UserMenu": {
+    "account": "Account: {name}",
+    "signOut": "Sign out"
+  },
+  "Roles": {
+    "ADMIN": "Admin",
+    "EDITOR": "Editor",
+    "PROCUREMENT": "Procurement",
+    "VIEWER": "Viewer"
+  },
+  "Nav": {
+    "home": "Home",
+    "users": "Users",
+    "assets": "Assets",
+    "allAssets": "All assets",
+    "accessories": "Accessories",
+    "licenses": "Licenses",
+    "scan": "Scan",
+    "byStatus": "By status",
+    "procurement": "Procurement",
+    "items": "Items",
+    "suppliers": "Suppliers",
+    "categories": "Categories",
+    "admin": "Admin",
+    "lookupTables": "Lookup tables",
+    "azureSync": "Azure sync"
+  },
+  "AssetTypes": {
+    "PC": "PCs",
+    "MONITOR": "Monitors",
+    "PRINTER": "Printers",
+    "PHONE": "Phones",
+    "VM": "Virtual machines",
+    "ACCESS_POINT": "Access points",
+    "CAMERA": "Cameras",
+    "OTHER": "Other"
+  }
+}

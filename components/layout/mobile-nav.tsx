@@ -2,6 +2,7 @@
 
 import { Menu } from "lucide-react";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Suspense, useState, type ComponentProps, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,11 +15,12 @@ import {
 import { AppLogo, PoweredBy } from "./app-logo";
 
 function MenuButton(props: ComponentProps<typeof Button>) {
+  const t = useTranslations("Header");
   return (
     <Button
       variant="ghost"
       size="icon"
-      aria-label="Open navigation"
+      aria-label={t("openNavigation")}
       className="md:hidden"
       {...props}
     />
@@ -42,6 +44,7 @@ export function MobileNav({ children }: { children: ReactNode }) {
 }
 
 function MobileNavSheet({ children }: { children: ReactNode }) {
+  const t = useTranslations("Header");
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [lastPathname, setLastPathname] = useState(pathname);
@@ -61,7 +64,7 @@ function MobileNavSheet({ children }: { children: ReactNode }) {
       <SheetContent side="left" className="gap-0 bg-sidebar">
         <SheetHeader className="h-12 justify-center border-b border-sidebar-border py-0">
           {/* The dialog needs a title for screen readers; the logo is the visible header. */}
-          <SheetTitle className="sr-only">Navigation</SheetTitle>
+          <SheetTitle className="sr-only">{t("navigation")}</SheetTitle>
           <AppLogo />
         </SheetHeader>
         {children}

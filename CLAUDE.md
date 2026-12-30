@@ -21,7 +21,8 @@ React Hook Form + Zod, PostgreSQL + Prisma, Better Auth (Entra ID), Microsoft Gr
 
 ## Structure
 
-- app/ — pages and route handlers
+- app/[locale]/ — pages and route handlers under the UI language segment (proxy.ts fills it from a cookie; URLs have no language in them)
+- i18n/, messages/ — UI languages (en, az, ru) with next-intl; en.json is the reference
 - app/api/ — API
 - lib/ — prisma, auth, graph client
 - lib/sync/ — Intune sync logic
@@ -36,7 +37,7 @@ React Hook Form + Zod, PostgreSQL + Prisma, Better Auth (Entra ID), Microsoft Gr
 - Assets are never deleted; they become ARCHIVED.
 - Every change is written to AssetEvent.
 - Secrets only in .env (the server's environment file in production); never in the image.
-- Everything in English: UI text, code, comments, docs.
+- Code, comments, docs and Excel exports in English. UI text comes from messages/*.json (English, Azerbaijani, Russian), English by default; printed documents follow the picked language. Admin data (statuses, categories, companies) is shown as entered.
 
 ## Key decisions
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { syncAssetFromIntune } from "@/app/(app)/assets/[type]/[id]/actions";
+import { syncAssetFromIntune } from "@/app/[locale]/(app)/assets/[type]/[id]/actions";
 import { SourceIcon, SyncingCloud } from "@/components/assets/asset-icons";
 import { SyncMessageBox, useSyncAction } from "@/components/sync/sync-button";
 import type { IntuneSyncStatus } from "@/lib/assets/asset-detail";

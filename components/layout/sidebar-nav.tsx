@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
 import { getCurrentUser } from "@/lib/current-user";
 import { NavGroup } from "./nav-group";
@@ -5,20 +6,24 @@ import {
   isNavGroup,
   navSections,
   type NavItem,
+  type NavLabel,
   type NavSection,
 } from "./nav-items";
 import { NavLink } from "./nav-link";
 import { StatusNav } from "./status-nav";
 
-function SidebarItem({ item }: { item: NavItem }) {
+// Turns a menu label key into text in the page's language.
+type Translate = (label: NavLabel) => string;
+
+function SidebarItem({ item, t }: { item: NavItem; t: Translate }) {
   const Icon = item.icon;
   const icon = Icon ? <Icon /> : undefined;
 
   if (isNavGroup(item)) {
     return (
-      <NavGroup label={item.label} icon={icon} basePath={item.basePath}>
+      <NavGroup label={t(item.label)} icon={icon} basePath={item.basePath}>
         {item.items.map((child) => (
-          <SidebarItem key={child.href} item={child} />
+          <SidebarItem key={child.href} item={child} t={t} />
         ))}
       </NavGroup>
     );
@@ -27,7 +32,7 @@ function SidebarItem({ item }: { item: NavItem }) {
   return (
     <NavLink
       href={item.href}
-      label={item.label}
+      label={t(item.label)}
       icon={icon}
       exact={item.exact}
       rememberState={item.rememberState}
@@ -54,27 +59,32 @@ function SidebarSection({
   );
 }
 
-function renderSection(section: NavSection, index: number) {
+function renderSection(section: NavSection, index: number, t: Translate) {
   return (
-    <SidebarSection key={section.title ?? index} title={section.title}>
+    <SidebarSection
+      key={section.title ?? index}
+      title={section.title && t(section.title)}
+    >
       {section.items.map((item) => (
         <SidebarItem
           key={isNavGroup(item) ? item.basePath : item.href}
           item={item}
+          t={t}
         />
       ))}
     </SidebarSection>
   );
 }
 
-export function SidebarNav() {
+export async function SidebarNav() {
+  const t = await getTranslations();
   const openSections = navSections.filter((section) => !section.roles);
 
   return (
     <nav className="flex flex-1 flex-col gap-4 overflow-y-auto p-2">
-      {openSections.map(renderSection)}
+      {openSections.map((section, index) => renderSection(section, index, t))}
 
-      <SidebarSection title="By status">
+      <SidebarSection title={t("Nav.byStatus")}>
         <Suspense fallback={null}>
           <StatusNav />
         </Suspense>
@@ -90,8 +100,11 @@ export function SidebarNav() {
 
 // Shown once the person's role is read; the rest of the menu does not wait.
 async function RestrictedSections() {
-  const { role } = await getCurrentUser();
+  const [{ role }, t] = await Promise.all([
+    getCurrentUser(),
+    getTranslations(),
+  ]);
   return navSections
     .filter((section) => section.roles?.includes(role))
-    .map(renderSection);
+    .map((section, index) => renderSection(section, index, t));
 }

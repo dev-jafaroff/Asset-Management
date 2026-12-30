@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { saveLookup } from "@/app/(app)/admin/lookups/actions";
+import { saveLookup } from "@/app/[locale]/(app)/admin/lookups/actions";
 import { LookupDialog } from "@/components/lookups/lookup-dialog";
 import {
   LookupTable,

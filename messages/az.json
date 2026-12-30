@@ -1,0 +1,54 @@
+{
+  "Language": {
+    "label": "Dil"
+  },
+  "Theme": {
+    "label": "Tema",
+    "light": "Açıq",
+    "dark": "Tünd",
+    "system": "Sistem"
+  },
+  "Header": {
+    "searchLabel": "Aktivlərdə axtar",
+    "searchPlaceholder": "Teq, seriya nömrəsi və ya ada görə axtarın",
+    "openNavigation": "Menyunu aç",
+    "navigation": "Naviqasiya"
+  },
+  "UserMenu": {
+    "account": "Hesab: {name}",
+    "signOut": "Çıxış"
+  },
+  "Roles": {
+    "ADMIN": "Admin",
+    "EDITOR": "Redaktor",
+    "PROCUREMENT": "Satınalma",
+    "VIEWER": "İzləyici"
+  },
+  "Nav": {
+    "home": "Ana səhifə",
+    "users": "İstifadəçilər",
+    "assets": "Aktivlər",
+    "allAssets": "Bütün aktivlər",
+    "accessories": "Aksesuarlar",
+    "licenses": "Lisenziyalar",
+    "scan": "Skan",
+    "byStatus": "Statusa görə",
+    "procurement": "Satınalma",
+    "items": "Mallar",
+    "suppliers": "Təchizatçılar",
+    "categories": "Kateqoriyalar",
+    "admin": "Admin",
+    "lookupTables": "Soraq cədvəlləri",
+    "azureSync": "Azure sinxronizasiyası"
+  },
+  "AssetTypes": {
+    "PC": "Kompüterlər",
+    "MONITOR": "Monitorlar",
+    "PRINTER": "Printerlər",
+    "PHONE": "Telefonlar",
+    "VM": "Virtual maşınlar",
+    "ACCESS_POINT": "Giriş nöqtələri",
+    "CAMERA": "Kameralar",
+    "OTHER": "Digər"
+  }
+}

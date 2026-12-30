@@ -1,6 +1,7 @@
 "use client";
 
 import { LogOut } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { Button } from "@/components/ui/button";
@@ -16,15 +17,10 @@ import {
 import { signOut } from "@/lib/auth/actions";
 import type { CurrentUser } from "@/lib/current-user";
 
-const roleLabels: Record<CurrentUser["role"], string> = {
-  ADMIN: "Admin",
-  EDITOR: "Editor",
-  PROCUREMENT: "Procurement",
-  VIEWER: "Viewer",
-};
-
 // The signed-in person in the header; the menu holds "Sign out".
 export function UserMenu({ user }: { user: CurrentUser }) {
+  const t = useTranslations("UserMenu");
+  const tRoles = useTranslations("Roles");
   const [isSigningOut, startSignOut] = useTransition();
 
   return (
@@ -34,14 +30,14 @@ export function UserMenu({ user }: { user: CurrentUser }) {
           <Button
             variant="ghost"
             className="h-auto gap-2 px-2 py-1"
-            aria-label={`Account: ${user.displayName}`}
+            aria-label={t("account", { name: user.displayName })}
           >
             <span className="hidden text-right leading-tight sm:block">
               <span className="block text-sm font-medium">
                 {user.displayName}
               </span>
               <span className="block text-xs text-muted-foreground">
-                {roleLabels[user.role]}
+                {tRoles(user.role)}
               </span>
             </span>
             <UserAvatar name={user.displayName} size="lg" />
@@ -63,7 +59,7 @@ export function UserMenu({ user }: { user: CurrentUser }) {
           onClick={() => startSignOut(() => signOut())}
         >
           <LogOut aria-hidden />
-          Sign out
+          {t("signOut")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -13,7 +13,7 @@ import {
   bulkChangeStatus,
   bulkCheckIn,
   bulkCheckOut,
-} from "@/app/(app)/assets/actions";
+} from "@/app/[locale]/(app)/assets/actions";
 import {
   AssignmentDialog,
   ChoiceField,

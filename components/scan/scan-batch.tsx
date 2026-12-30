@@ -3,7 +3,7 @@
 import { X } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { findScannedListItem } from "@/app/(app)/scan/actions";
+import { findScannedListItem } from "@/app/[locale]/(app)/scan/actions";
 import { AssetTypeIcon } from "@/components/assets/asset-icons";
 import { BulkActionBar } from "@/components/assets/bulk-action-bar";
 import { StatusBadge } from "@/components/assets/status-badge";

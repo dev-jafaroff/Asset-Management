@@ -1,7 +1,7 @@
 "use client";
 
 import { BellRing } from "lucide-react";
-import { requestIntuneCheckIn } from "@/app/(app)/assets/[type]/[id]/actions";
+import { requestIntuneCheckIn } from "@/app/[locale]/(app)/assets/[type]/[id]/actions";
 import { SyncingCloud } from "@/components/assets/asset-icons";
 import { SyncMessageBox, useSyncAction } from "@/components/sync/sync-button";
 import { Button } from "@/components/ui/button";

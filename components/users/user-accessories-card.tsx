@@ -2,7 +2,7 @@ import Link from "next/link";
 import {
   submitAccessoryReturn,
   submitReturnAllAccessories,
-} from "@/app/(app)/assets/accessories/actions";
+} from "@/app/[locale]/(app)/assets/accessories/actions";
 import {
   ReturnAccessoryDialog,
   ReturnAllAccessoriesDialog,

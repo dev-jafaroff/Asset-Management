@@ -1,0 +1,54 @@
+{
+  "Language": {
+    "label": "Язык"
+  },
+  "Theme": {
+    "label": "Тема",
+    "light": "Светлая",
+    "dark": "Тёмная",
+    "system": "Системная"
+  },
+  "Header": {
+    "searchLabel": "Поиск активов",
+    "searchPlaceholder": "Поиск по тегу, серийному номеру или имени",
+    "openNavigation": "Открыть меню",
+    "navigation": "Навигация"
+  },
+  "UserMenu": {
+    "account": "Аккаунт: {name}",
+    "signOut": "Выйти"
+  },
+  "Roles": {
+    "ADMIN": "Администратор",
+    "EDITOR": "Редактор",
+    "PROCUREMENT": "Закупки",
+    "VIEWER": "Наблюдатель"
+  },
+  "Nav": {
+    "home": "Главная",
+    "users": "Пользователи",
+    "assets": "Активы",
+    "allAssets": "Все активы",
+    "accessories": "Аксессуары",
+    "licenses": "Лицензии",
+    "scan": "Сканирование",
+    "byStatus": "По статусу",
+    "procurement": "Закупки",
+    "items": "Товары",
+    "suppliers": "Поставщики",
+    "categories": "Категории",
+    "admin": "Администрирование",
+    "lookupTables": "Справочники",
+    "azureSync": "Синхронизация Azure"
+  },
+  "AssetTypes": {
+    "PC": "Компьютеры",
+    "MONITOR": "Мониторы",
+    "PRINTER": "Принтеры",
+    "PHONE": "Телефоны",
+    "VM": "Виртуальные машины",
+    "ACCESS_POINT": "Точки доступа",
+    "CAMERA": "Камеры",
+    "OTHER": "Другое"
+  }
+}
