@@ -2,6 +2,7 @@ import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { AssetList, AssetListFallback } from "@/components/assets/asset-list";
 import { PageHeader } from "@/components/layout/page-header";
@@ -10,7 +11,6 @@ import { RequirePermission } from "@/components/shared/require-permission";
 import { Button } from "@/components/ui/button";
 import {
   assetTypeConfigs,
-  getAssetNoun,
   getAssetTypeBySlug,
   getAssetTypePath,
   getNewAssetPath,
@@ -25,7 +25,10 @@ export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/assets/[type]">): Promise<Metadata> {
   const { type } = await params;
-  return { title: getAssetTypeBySlug(type)?.label };
+  const config = getAssetTypeBySlug(type);
+  if (!config) return {};
+  const t = await getTranslations("AssetTypes");
+  return { title: t(config.type) };
 }
 
 export default async function AssetTypePage({
@@ -35,11 +38,12 @@ export default async function AssetTypePage({
   const { type } = await params;
   const config = getAssetTypeBySlug(type);
   if (!config) notFound();
+  const t = await getTranslations();
 
   return (
     <ListPage>
       <PageHeader
-        title={config.label}
+        title={t(`AssetTypes.${config.type}`)}
         actions={
           <RequirePermission permission="asset:edit">
             <Button
@@ -47,7 +51,7 @@ export default async function AssetTypePage({
               render={<Link href={getNewAssetPath(config.slug)} />}
             >
               <Plus aria-hidden />
-              New {getAssetNoun(config)}
+              {t(`Assets.new.${config.type}`)}
             </Button>
           </RequirePermission>
         }

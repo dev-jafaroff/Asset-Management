@@ -124,5 +124,125 @@
       "CHECKOUT": "→ <person></person>",
       "CHECKIN": "← <person></person>"
     }
+  },
+  "AssetTypeSingular": {
+    "PC": "Компьютер",
+    "MONITOR": "Монитор",
+    "PRINTER": "Принтер",
+    "PHONE": "Телефон",
+    "VM": "Виртуальная машина",
+    "ACCESS_POINT": "Точка доступа",
+    "CAMERA": "Камера",
+    "OTHER": "Другое устройство"
+  },
+  "Assets": {
+    "allTitle": "Все активы",
+    "allDescription": "Все активы всех типов.",
+    "new": {
+      "PC": "Новый компьютер",
+      "MONITOR": "Новый монитор",
+      "PRINTER": "Новый принтер",
+      "PHONE": "Новый телефон",
+      "VM": "Новая виртуальная машина",
+      "ACCESS_POINT": "Новая точка доступа",
+      "CAMERA": "Новая камера",
+      "OTHER": "Новое устройство"
+    },
+    "searchLabel": "Поиск в этом списке",
+    "searchPlaceholder": "Поиск по тегу, серийному номеру, модели или пользователю",
+    "emptyFiltered": "Нет активов, подходящих под текущие фильтры.",
+    "emptyFilteredSearch": "По запросу «{search}» с текущими фильтрами ничего не найдено.",
+    "emptySearch": "По запросу «{search}» ничего не найдено.",
+    "emptyStatus": "Нет активов с этим статусом.",
+    "loading": "Загрузка активов…",
+    "clearFilters": "Сбросить фильтры",
+    "statusTabsLabel": "Фильтр по статусу",
+    "problem": "Проблема",
+    "selectAll": "Выбрать все активы на странице",
+    "selectRow": "Выбрать {name}",
+    "columns": "Столбцы",
+    "showColumns": "Показать столбцы",
+    "resetColumns": "Вернуть по умолчанию"
+  },
+  "AssetColumns": {
+    "assetTag": "Тег актива",
+    "asset": "Актив",
+    "name": "Имя",
+    "type": "Тип",
+    "model": "Модель",
+    "category": "Категория",
+    "serial": "Серийный номер",
+    "status": "Статус",
+    "assignedTo": "Закреплён за",
+    "company": "Компания",
+    "location": "Местоположение",
+    "notes": "Заметки",
+    "operatingSystem": "ОС",
+    "imei": "IMEI",
+    "phoneNumber": "Номер телефона",
+    "vmHost": "Хост",
+    "vCpu": "vCPU",
+    "ramGb": "RAM",
+    "assignedCompany": "Компания"
+  },
+  "AssetFilters": {
+    "company": {
+      "label": "Компания",
+      "all": "Все компании"
+    },
+    "location": {
+      "label": "Местоположение",
+      "all": "Все местоположения"
+    },
+    "model": {
+      "label": "Модель",
+      "all": "Все модели"
+    },
+    "os": {
+      "label": "ОС",
+      "all": "Все системы"
+    }
+  },
+  "Bulk": {
+    "region": "Выбранные активы",
+    "selected": "Выбрано: {count}",
+    "checkOutTitle": "Выдать {count, plural, one {# актив} few {# актива} many {# активов} other {# актива}}",
+    "checkOutDescription": "Все выбранные активы получит {target, select, user {один сотрудник} company {одна компания} other {одно местоположение}}.",
+    "checkInTitle": "Вернуть {count, plural, one {# актив} few {# актива} many {# активов} other {# актива}}",
+    "checkInDescription": "Забрать у того, у кого они сейчас.",
+    "statusTitle": "Изменить статус: {count, plural, one {# актив} few {# актива} many {# активов} other {# актива}}",
+    "printLabels": "Печать этикеток",
+    "repairAct": "Акт ремонта",
+    "clear": "Сбросить",
+    "checkOutHint": "Чтобы выдать, выберите активы для одного вида получателя: сотрудники, компании или местоположения.",
+    "repairActHint": "Для акта ремонта выберите неиспользуемые активы, например «В ремонте» или «Сломан».",
+    "status": {
+      "trigger": "Изменить статус",
+      "description": "Они остаются у текущего владельца, если статус не выводит их из использования.",
+      "submit": "Изменить статус",
+      "notePlaceholder": "Необязательно, например: Отправлен в ремонт, заявка 1234",
+      "newStatus": "Новый статус",
+      "choose": "Выберите статус",
+      "statusHint": "Статус, выводящий из использования (например, Утерян), также возвращает их.",
+      "problem": "Проблема",
+      "problemPlaceholder": "например, Не заряжается",
+      "problemHint": "Попадает в акт ремонта. Если оставить пустым, сохранится уже записанная проблема."
+    },
+    "outcome": {
+      "checkedOut": "Выдано: {items}.",
+      "checkedIn": "Возвращено: {items}.",
+      "updated": "Изменено: {items}.",
+      "both": "{assets} и {accessories}",
+      "nothing": "Ничего не изменено.",
+      "skipped": "Пропущено {count}:",
+      "dismiss": "Закрыть"
+    }
+  },
+  "Export": {
+    "label": "Экспорт",
+    "hint": "Скачать как файл Excel",
+    "emptyHint": "Нечего экспортировать",
+    "selected": "Экспорт выбранных",
+    "selectedHint": "Скачать выбранные строки как файл Excel"
   }
 }

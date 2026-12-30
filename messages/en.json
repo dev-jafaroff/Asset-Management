@@ -124,5 +124,125 @@
       "CHECKOUT": "to <person></person>",
       "CHECKIN": "from <person></person>"
     }
+  },
+  "AssetTypeSingular": {
+    "PC": "PC",
+    "MONITOR": "Monitor",
+    "PRINTER": "Printer",
+    "PHONE": "Phone",
+    "VM": "Virtual machine",
+    "ACCESS_POINT": "Access point",
+    "CAMERA": "Camera",
+    "OTHER": "Other device"
+  },
+  "Assets": {
+    "allTitle": "All assets",
+    "allDescription": "Every asset across all types.",
+    "new": {
+      "PC": "New PC",
+      "MONITOR": "New monitor",
+      "PRINTER": "New printer",
+      "PHONE": "New phone",
+      "VM": "New virtual machine",
+      "ACCESS_POINT": "New access point",
+      "CAMERA": "New camera",
+      "OTHER": "New other device"
+    },
+    "searchLabel": "Search this list",
+    "searchPlaceholder": "Search by tag, serial, model or user",
+    "emptyFiltered": "No assets match the current filters.",
+    "emptyFilteredSearch": "No assets match “{search}” with the current filters.",
+    "emptySearch": "No assets match “{search}”.",
+    "emptyStatus": "No assets with this status.",
+    "loading": "Loading assets…",
+    "clearFilters": "Clear filters",
+    "statusTabsLabel": "Filter by status",
+    "problem": "Problem",
+    "selectAll": "Select all assets on this page",
+    "selectRow": "Select {name}",
+    "columns": "Columns",
+    "showColumns": "Show columns",
+    "resetColumns": "Reset to default"
+  },
+  "AssetColumns": {
+    "assetTag": "Asset tag",
+    "asset": "Asset",
+    "name": "Name",
+    "type": "Type",
+    "model": "Model",
+    "category": "Category",
+    "serial": "Serial",
+    "status": "Status",
+    "assignedTo": "Assigned to",
+    "company": "Company",
+    "location": "Location",
+    "notes": "Notes",
+    "operatingSystem": "OS",
+    "imei": "IMEI",
+    "phoneNumber": "Phone number",
+    "vmHost": "Host",
+    "vCpu": "vCPU",
+    "ramGb": "RAM",
+    "assignedCompany": "Assigned company"
+  },
+  "AssetFilters": {
+    "company": {
+      "label": "Company",
+      "all": "All companies"
+    },
+    "location": {
+      "label": "Location",
+      "all": "All locations"
+    },
+    "model": {
+      "label": "Model",
+      "all": "All models"
+    },
+    "os": {
+      "label": "OS",
+      "all": "All systems"
+    }
+  },
+  "Bulk": {
+    "region": "Selected assets",
+    "selected": "{count} selected",
+    "checkOutTitle": "Check out {count, plural, one {# asset} other {# assets}}",
+    "checkOutDescription": "Every selected asset goes to the same {target, select, user {person} company {company} other {location}}.",
+    "checkInTitle": "Check in {count, plural, one {# asset} other {# assets}}",
+    "checkInDescription": "Take them back from whoever has them.",
+    "statusTitle": "Change the status of {count, plural, one {# asset} other {# assets}}",
+    "printLabels": "Print labels",
+    "repairAct": "Repair act",
+    "clear": "Clear",
+    "checkOutHint": "To check out, select assets that go to the same kind of holder: people, companies or locations.",
+    "repairActHint": "For a repair act, select assets that are out of use, e.g. In repair or Broken.",
+    "status": {
+      "trigger": "Change status",
+      "description": "They stay with whoever has them, unless the status takes them out of use.",
+      "submit": "Change status",
+      "notePlaceholder": "Optional, e.g. Sent for repair, ticket 1234",
+      "newStatus": "New status",
+      "choose": "Choose a status",
+      "statusHint": "A status that takes them out of use, e.g. Lost, also checks them in.",
+      "problem": "Problem",
+      "problemPlaceholder": "e.g. Does not charge",
+      "problemHint": "Goes on the repair act. Empty keeps the problem already written."
+    },
+    "outcome": {
+      "checkedOut": "Checked out {items}.",
+      "checkedIn": "Checked in {items}.",
+      "updated": "Updated {items}.",
+      "both": "{assets} and {accessories}",
+      "nothing": "Nothing was changed.",
+      "skipped": "Skipped {count}:",
+      "dismiss": "Dismiss"
+    }
+  },
+  "Export": {
+    "label": "Export",
+    "hint": "Download as an Excel file",
+    "emptyHint": "Nothing to export",
+    "selected": "Export selected",
+    "selectedHint": "Download the selected rows as an Excel file"
   }
 }

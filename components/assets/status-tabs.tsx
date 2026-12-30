@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { StatusDot } from "@/components/assets/status-badge";
 import { CountBadge } from "@/components/shared/count-badge";
@@ -21,10 +22,11 @@ type StatusTabsProps = {
 };
 
 export function StatusTabs({ tabs, activeSlug, actions }: StatusTabsProps) {
+  const t = useTranslations("Assets");
   return (
     <div className="flex items-end">
       <nav
-        aria-label="Filter by status"
+        aria-label={t("statusTabsLabel")}
         className="flex min-w-0 flex-1 gap-1 overflow-x-auto overflow-y-hidden border-b"
       >
         {tabs.map((tab) => {

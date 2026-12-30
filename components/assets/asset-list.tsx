@@ -6,6 +6,7 @@ import {
 import { AssetTable } from "@/components/assets/asset-table";
 import { ColumnMenu } from "@/components/assets/column-menu";
 import { StatusTabs } from "@/components/assets/status-tabs";
+import { getTranslations } from "next-intl/server";
 import { ListSearch } from "@/components/shared/list-search";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getPermittedBulkActionOptions } from "@/lib/assets/asset-form-options";
@@ -36,12 +37,18 @@ type AssetListProps = {
   searchParams: Promise<SearchParams>;
 };
 
+type Translate = Awaited<ReturnType<typeof getTranslations<"Assets">>>;
+
 // Says what narrowed the list, so a forgotten filter is easy to spot.
-function getEmptyMessage(search: string | undefined, hasFilters: boolean) {
-  const query = search ? ` “${search}”` : "";
-  if (hasFilters) return `No assets match${query} with the current filters.`;
-  if (search) return `No assets match${query}.`;
-  return "No assets with this status.";
+function getEmptyMessage(
+  t: Translate,
+  search: string | undefined,
+  hasFilters: boolean,
+) {
+  if (hasFilters) {
+    return search ? t("emptyFilteredSearch", { search }) : t("emptyFiltered");
+  }
+  return search ? t("emptySearch", { search }) : t("emptyStatus");
 }
 
 // The lists of the bulk action dialogs, for people who may use them. A type
@@ -65,17 +72,18 @@ export async function AssetList({
   const tabs = await listStatusTabsWithCounts({ type, search, filters });
   const activeTab = findStatusTab(tabs, statusSlug);
 
-  const [assets, bulkOptions] = await Promise.all([
+  const [assets, bulkOptions, t] = await Promise.all([
     listAssets({ type, search, filters, status: activeTab.where }),
     loadBulkOptions(type),
+    getTranslations("Assets"),
   ]);
 
   return (
     <div className="flex min-h-0 flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
         <ListSearch
-          label="Search this list"
-          placeholder="Search by tag, serial, model or user"
+          label={t("searchLabel")}
+          placeholder={t("searchPlaceholder")}
           className="max-w-sm"
         />
         <AssetFilters
@@ -114,7 +122,7 @@ export async function AssetList({
 
         {assets.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            {getEmptyMessage(search, Object.keys(filters).length > 0)}
+            {getEmptyMessage(t, search, Object.keys(filters).length > 0)}
           </p>
         ) : (
           <AssetTable
@@ -135,7 +143,8 @@ export async function AssetList({
 const FALLBACK_ROWS = 8;
 
 // Outline of the toolbar, tabs and table while the list loads.
-export function AssetListFallback() {
+export async function AssetListFallback() {
+  const t = await getTranslations("Assets");
   return (
     <div aria-busy className="flex flex-col gap-4">
       <Skeleton className="h-8 w-full max-w-sm" />
@@ -145,7 +154,7 @@ export function AssetListFallback() {
           <Skeleton key={index} className="h-5" />
         ))}
       </div>
-      <span className="sr-only">Loading assets…</span>
+      <span className="sr-only">{t("loading")}</span>
     </div>
   );
 }

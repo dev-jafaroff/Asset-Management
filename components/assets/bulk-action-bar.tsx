@@ -8,6 +8,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import {
   bulkChangeStatus,
@@ -25,6 +26,7 @@ import { CheckoutDialog } from "@/components/assets/checkout-dialog";
 import {
   BulkOutcomeMessage,
   handleBulkResult,
+  type BulkAction,
   type BulkOutcome,
 } from "@/components/shared/bulk-outcome";
 import { Button } from "@/components/ui/button";
@@ -40,7 +42,6 @@ import {
   type CheckoutValues,
   type StatusChangeValues,
 } from "@/lib/schemas/asset";
-import { formatCount } from "@/lib/utils";
 
 type BulkActionBarProps = {
   // The selected rows, in the list's order.
@@ -56,6 +57,7 @@ export function BulkActionBar({
   options,
   onClear,
 }: BulkActionBarProps) {
+  const t = useTranslations("Bulk");
   const [outcome, setOutcome] = useState<BulkOutcome | null>(null);
 
   // A new selection starts a new round, so the old summary goes.
@@ -71,16 +73,16 @@ export function BulkActionBar({
   }
 
   const assetIds = selected.map((asset) => asset.id);
-  const count = formatCount(selected.length, "asset");
+  const count = selected.length;
 
   // Runs the action on the selection; the dialog closes and the summary shows.
   function submitWith<Values>(
     action: (assetIds: number[], values: Values) => Promise<BulkActionResult>,
-    actionLabel: string,
+    bulkAction: BulkAction,
   ): AssignmentSubmit<Values> {
     return async (values) => {
       const result = await action(assetIds, values);
-      return handleBulkResult(result, actionLabel, (outcome) => {
+      return handleBulkResult(result, bulkAction, (outcome) => {
         setOutcome(outcome);
         onClear();
       });
@@ -109,64 +111,62 @@ export function BulkActionBar({
   return (
     <div
       role="region"
-      aria-label="Selected assets"
+      aria-label={t("region")}
       className="flex flex-wrap items-center gap-2 rounded-lg border bg-muted/50 px-3 py-2"
     >
       <span className="mr-2 text-sm font-medium">
-        {selected.length} selected
+        {t("selected", { count })}
       </span>
 
       <CheckoutDialog
-        title={`Check out ${count}`}
-        description={`Every selected asset goes to the same ${assignTo}.`}
+        title={t("checkOutTitle", { count })}
+        description={t("checkOutDescription", { target: assignTo })}
         assignTo={assignTo}
         holders={options.holders[assignTo] ?? []}
         disabled={!canCheckOut}
         onSubmit={submitWith(
           (ids, values: CheckoutValues) =>
             bulkCheckOut(ids, { ...values, assignTo }),
-          "Checked out",
+          "checkedOut",
         )}
       />
       <CheckinDialog
-        title={`Check in ${count}`}
-        description="Take them back from whoever has them."
+        title={t("checkInTitle", { count })}
+        description={t("checkInDescription")}
         statuses={options.statuses}
         defaultStatusId={options.defaultStatusId}
-        onSubmit={submitWith(bulkCheckIn, "Checked in")}
+        onSubmit={submitWith(bulkCheckIn, "checkedIn")}
       />
       <StatusDialog
-        title={`Change the status of ${count}`}
+        title={t("statusTitle", { count })}
         statuses={options.statuses}
         problemStatusIds={options.problemStatusIds}
-        onSubmit={submitWith(bulkChangeStatus, "Updated")}
+        onSubmit={submitWith(bulkChangeStatus, "updated")}
       />
       <PrintPageButton
         icon={Printer}
-        label="Print labels"
+        label={t("printLabels")}
         href={labeledIds.length > 0 ? getLabelPrintPath(labeledIds) : null}
       />
       <PrintPageButton
         icon={ClipboardList}
-        label="Repair act"
+        label={t("repairAct")}
         href={canPrintRepairAct ? getRepairActPath(assetIds) : null}
       />
 
       <Button variant="ghost" size="sm" onClick={onClear}>
         <X aria-hidden />
-        Clear
+        {t("clear")}
       </Button>
 
       {!canCheckOut && (
         <p className="basis-full text-xs text-muted-foreground">
-          To check out, select assets that go to the same kind of holder:
-          people, companies or locations.
+          {t("checkOutHint")}
         </p>
       )}
       {!canPrintRepairAct && (
         <p className="basis-full text-xs text-muted-foreground">
-          For a repair act, select assets that are out of use, e.g. In repair or
-          Broken.
+          {t("repairActHint")}
         </p>
       )}
     </div>
@@ -224,18 +224,19 @@ function StatusDialog({
   problemStatusIds,
   onSubmit,
 }: StatusDialogProps) {
+  const t = useTranslations("Bulk.status");
   const [statusId, setStatusId] = useState<number | null>(null);
   const [problem, setProblem] = useState("");
   const asksProblem = statusId !== null && problemStatusIds.includes(statusId);
 
   return (
     <AssignmentDialog
-      triggerLabel="Change status"
+      triggerLabel={t("trigger")}
       triggerIcon={CircleDot}
       title={title}
-      description="They stay with whoever has them, unless the status takes them out of use."
-      submitLabel="Change status"
-      notePlaceholder="Optional, e.g. Sent for repair, ticket 1234"
+      description={t("description")}
+      submitLabel={t("submit")}
+      notePlaceholder={t("notePlaceholder")}
       onOpen={() => {
         setStatusId(null);
         setProblem("");
@@ -247,29 +248,29 @@ function StatusDialog({
       {(fieldErrors, clearFieldError) => (
         <>
           <ChoiceField
-            label="New status"
+            label={t("newStatus")}
             value={statusId}
             onChange={(id) => {
               setStatusId(id);
               clearFieldError("statusId");
             }}
             choices={statuses}
-            placeholder="Choose a status"
+            placeholder={t("choose")}
             error={fieldErrors.statusId}
-            description="A status that takes them out of use, e.g. Lost, also checks them in."
+            description={t("statusHint")}
           />
           {asksProblem && (
             <InputField
-              label="Problem"
+              label={t("problem")}
               value={problem}
               onChange={(value) => {
                 setProblem(value);
                 clearFieldError("problem");
               }}
-              placeholder="e.g. Does not charge"
+              placeholder={t("problemPlaceholder")}
               maxLength={ASSET_PROBLEM_MAX_LENGTH}
               error={fieldErrors.problem}
-              description="Goes on the repair act. Empty keeps the problem already written."
+              description={t("problemHint")}
             />
           )}
         </>

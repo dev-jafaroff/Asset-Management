@@ -2,6 +2,7 @@
 
 import type { ColumnVisibilityState } from "@tanstack/react-table";
 import { Columns3, RotateCcw } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import {
   getColumnOptions,
@@ -73,6 +74,7 @@ export function ColumnMenu({ type }: { type?: AssetType }) {
   const { visibility, setColumnVisible, reset, isCustomized } =
     useAssetColumnVisibility(type);
   const options = getColumnOptions(type);
+  const t = useTranslations();
 
   return (
     <DropdownMenu>
@@ -80,13 +82,13 @@ export function ColumnMenu({ type }: { type?: AssetType }) {
         render={
           <Button variant="outline" size="sm">
             <Columns3 aria-hidden />
-            Columns
+            {t("Assets.columns")}
           </Button>
         }
       />
       <DropdownMenuContent align="end" className="w-52">
         <DropdownMenuGroup>
-          <DropdownMenuLabel>Show columns</DropdownMenuLabel>
+          <DropdownMenuLabel>{t("Assets.showColumns")}</DropdownMenuLabel>
           {options.map((option) => (
             <DropdownMenuCheckboxItem
               key={option.id}
@@ -95,14 +97,16 @@ export function ColumnMenu({ type }: { type?: AssetType }) {
                 setColumnVisible(option.id, checked)
               }
             >
-              {option.label}
+              {option.titleKey
+                ? t(`AssetColumns.${option.titleKey}`)
+                : option.id}
             </DropdownMenuCheckboxItem>
           ))}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem disabled={!isCustomized} onClick={reset}>
           <RotateCcw aria-hidden />
-          Reset to default
+          {t("Assets.resetColumns")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

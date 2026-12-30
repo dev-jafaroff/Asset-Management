@@ -75,7 +75,7 @@ export function UserAssetsCard({
               onSubmit={async (values) =>
                 handleBulkResult(
                   await checkIn.onSubmit(values),
-                  "Checked in",
+                  "checkedIn",
                   setOutcome,
                 )
               }

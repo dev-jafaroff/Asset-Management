@@ -124,5 +124,125 @@
       "CHECKOUT": "→ <person></person>",
       "CHECKIN": "← <person></person>"
     }
+  },
+  "AssetTypeSingular": {
+    "PC": "Kompüter",
+    "MONITOR": "Monitor",
+    "PRINTER": "Printer",
+    "PHONE": "Telefon",
+    "VM": "Virtual maşın",
+    "ACCESS_POINT": "Giriş nöqtəsi",
+    "CAMERA": "Kamera",
+    "OTHER": "Digər cihaz"
+  },
+  "Assets": {
+    "allTitle": "Bütün aktivlər",
+    "allDescription": "Bütün tiplər üzrə hər bir aktiv.",
+    "new": {
+      "PC": "Yeni kompüter",
+      "MONITOR": "Yeni monitor",
+      "PRINTER": "Yeni printer",
+      "PHONE": "Yeni telefon",
+      "VM": "Yeni virtual maşın",
+      "ACCESS_POINT": "Yeni giriş nöqtəsi",
+      "CAMERA": "Yeni kamera",
+      "OTHER": "Yeni digər cihaz"
+    },
+    "searchLabel": "Bu siyahıda axtar",
+    "searchPlaceholder": "Teq, seriya nömrəsi, model və ya istifadəçiyə görə axtarın",
+    "emptyFiltered": "Cari filtrlərə uyğun aktiv yoxdur.",
+    "emptyFilteredSearch": "Cari filtrlərlə “{search}” üzrə aktiv tapılmadı.",
+    "emptySearch": "“{search}” üzrə aktiv tapılmadı.",
+    "emptyStatus": "Bu statusda aktiv yoxdur.",
+    "loading": "Aktivlər yüklənir…",
+    "clearFilters": "Filtrləri təmizlə",
+    "statusTabsLabel": "Statusa görə filtr",
+    "problem": "Problem",
+    "selectAll": "Bu səhifədəki bütün aktivləri seç",
+    "selectRow": "{name} seç",
+    "columns": "Sütunlar",
+    "showColumns": "Sütunları göstər",
+    "resetColumns": "Standarta qaytar"
+  },
+  "AssetColumns": {
+    "assetTag": "Aktiv teqi",
+    "asset": "Aktiv",
+    "name": "Ad",
+    "type": "Tip",
+    "model": "Model",
+    "category": "Kateqoriya",
+    "serial": "Seriya nömrəsi",
+    "status": "Status",
+    "assignedTo": "Kimdədir",
+    "company": "Şirkət",
+    "location": "Məkan",
+    "notes": "Qeydlər",
+    "operatingSystem": "ƏS",
+    "imei": "IMEI",
+    "phoneNumber": "Telefon nömrəsi",
+    "vmHost": "Host",
+    "vCpu": "vCPU",
+    "ramGb": "RAM",
+    "assignedCompany": "Şirkət"
+  },
+  "AssetFilters": {
+    "company": {
+      "label": "Şirkət",
+      "all": "Bütün şirkətlər"
+    },
+    "location": {
+      "label": "Məkan",
+      "all": "Bütün məkanlar"
+    },
+    "model": {
+      "label": "Model",
+      "all": "Bütün modellər"
+    },
+    "os": {
+      "label": "ƏS",
+      "all": "Bütün sistemlər"
+    }
+  },
+  "Bulk": {
+    "region": "Seçilmiş aktivlər",
+    "selected": "{count} seçilib",
+    "checkOutTitle": "{count} aktivi təhvil ver",
+    "checkOutDescription": "Seçilmiş bütün aktivlər eyni {target, select, user {şəxsə} company {şirkətə} other {məkana}} gedir.",
+    "checkInTitle": "{count} aktivi geri al",
+    "checkInDescription": "Kimdədirsə, ondan geri alın.",
+    "statusTitle": "{count} aktivin statusunu dəyiş",
+    "printLabels": "Etiketləri çap et",
+    "repairAct": "Təmir aktı",
+    "clear": "Təmizlə",
+    "checkOutHint": "Təhvil vermək üçün eyni növ sahibə gedən aktivləri seçin: şəxslər, şirkətlər və ya məkanlar.",
+    "repairActHint": "Təmir aktı üçün istifadədən çıxmış aktivləri seçin, məs. Təmirdə və ya Xarab.",
+    "status": {
+      "trigger": "Statusu dəyiş",
+      "description": "Status onları istifadədən çıxarmırsa, kimdədirsə orada qalırlar.",
+      "submit": "Statusu dəyiş",
+      "notePlaceholder": "İstəyə bağlı, məs. Təmirə göndərildi, tiket 1234",
+      "newStatus": "Yeni status",
+      "choose": "Status seçin",
+      "statusHint": "İstifadədən çıxaran status, məs. İtib, onları həm də geri alır.",
+      "problem": "Problem",
+      "problemPlaceholder": "məs. Şarj olmur",
+      "problemHint": "Təmir aktına düşür. Boş qalsa, əvvəl yazılmış problem saxlanılır."
+    },
+    "outcome": {
+      "checkedOut": "Təhvil verildi: {items}.",
+      "checkedIn": "Geri alındı: {items}.",
+      "updated": "Yeniləndi: {items}.",
+      "both": "{assets} və {accessories}",
+      "nothing": "Heç nə dəyişmədi.",
+      "skipped": "Ötürüldü ({count}):",
+      "dismiss": "Bağla"
+    }
+  },
+  "Export": {
+    "label": "Export",
+    "hint": "Excel faylı kimi yüklə",
+    "emptyHint": "Export ediləcək heç nə yoxdur",
+    "selected": "Seçilənləri export et",
+    "selectedHint": "Seçilmiş sətirləri Excel faylı kimi yüklə"
   }
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { FilterSelect } from "@/components/shared/filter-select";
 import {
   assetFilters,
@@ -30,7 +31,10 @@ export async function AssetFilters({
   basePath,
   params,
 }: AssetFiltersProps) {
-  const filters = await loadAssetFilterOptions(type);
+  const [filters, t] = await Promise.all([
+    loadAssetFilterOptions(type),
+    getTranslations(),
+  ]);
   const hasActiveFilter = Object.keys(values).length > 0;
 
   return (
@@ -42,8 +46,8 @@ export async function AssetFilters({
           <FilterSelect
             key={filter.param}
             param={filter.param}
-            label={filter.label}
-            allLabel={filter.allLabel}
+            label={t(`AssetFilters.${filter.param}.label`)}
+            allLabel={t(`AssetFilters.${filter.param}.all`)}
             options={filter.options}
             value={values[filter.param]}
           />
@@ -54,7 +58,7 @@ export async function AssetFilters({
           href={buildHref(basePath, params, clearFilters)}
           className="text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
-          Clear filters
+          {t("Assets.clearFilters")}
         </Link>
       )}
     </>

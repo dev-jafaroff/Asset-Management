@@ -9,11 +9,9 @@ import {
 } from "@/lib/search-params";
 
 type AssetFilterDefinition = {
-  // URL param, e.g. ?company=2
+  // URL param, e.g. ?company=2; also names the filter's messages
+  // (AssetFilters.company.label and .all).
   param: string;
-  label: string;
-  // Dropdown entry that clears the filter.
-  allLabel: string;
   // The condition for a value from the URL; undefined for a value that is
   // not valid (e.g. ?company=abc), which is ignored rather than failing the
   // page.
@@ -61,8 +59,6 @@ function whereOsFamily(family: OsFamily): Prisma.AssetWhereInput {
 export const assetFilters = [
   {
     param: "company",
-    label: "Company",
-    allLabel: "All companies",
     where: whereId((id) => ({ companyId: id })),
     loadOptions: async (assets) => {
       const companies = await prisma.company.findMany({
@@ -75,8 +71,6 @@ export const assetFilters = [
   },
   {
     param: "location",
-    label: "Location",
-    allLabel: "All locations",
     where: whereId((id) => ({ locationId: id })),
     loadOptions: async (assets) => {
       const locations = await prisma.location.findMany({
@@ -89,8 +83,6 @@ export const assetFilters = [
   },
   {
     param: "model",
-    label: "Model",
-    allLabel: "All models",
     where: whereId((id) => ({ modelId: id })),
     loadOptions: async (assets) => {
       const models = await prisma.assetModel.findMany({
@@ -106,8 +98,6 @@ export const assetFilters = [
   },
   {
     param: "os",
-    label: "OS",
-    allLabel: "All systems",
     where: (value) => {
       const family = osFamilies.find((family) => family.value === value);
       return family ? whereOsFamily(family) : undefined;

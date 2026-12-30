@@ -2,9 +2,11 @@
 
 import { useTable } from "@tanstack/react-table";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import {
   assetTableFeatures,
   getAssetColumns,
+  getColumnTitleKey,
 } from "@/components/assets/asset-columns";
 import { AssetTypeIcon } from "@/components/assets/asset-icons";
 import { useAssetSelection } from "@/components/assets/asset-selection";
@@ -45,6 +47,7 @@ export function AssetTable({
   bulkOptions,
   showProblem = false,
 }: AssetTableProps) {
+  const t = useTranslations();
   const getRowLinkProps = useRowNavigation();
   const { visibility } = useAssetColumnVisibility(type);
   const { assets, rowSelection, setRowSelection } = useAssetSelection();
@@ -81,7 +84,7 @@ export function AssetTable({
               {selectable && (
                 <TableHead className="w-10">
                   <Checkbox
-                    aria-label="Select all assets on this page"
+                    aria-label={t("Assets.selectAll")}
                     checked={table.getIsAllPageRowsSelected()}
                     indeterminate={table.getIsSomePageRowsSelected()}
                     onCheckedChange={(checked) =>
@@ -90,14 +93,20 @@ export function AssetTable({
                   />
                 </TableHead>
               )}
-              {headerGroup.headers.map((header) => (
-                <TableHead key={header.id}>
-                  {!header.isPlaceholder && (
-                    <table.FlexRender header={header} />
-                  )}
-                </TableHead>
-              ))}
-              {showProblem && <TableHead>Problem</TableHead>}
+              {headerGroup.headers.map((header) => {
+                const titleKey = getColumnTitleKey(header.column.columnDef);
+                return (
+                  <TableHead key={header.id}>
+                    {!header.isPlaceholder &&
+                      (titleKey ? (
+                        t(`AssetColumns.${titleKey}`)
+                      ) : (
+                        <table.FlexRender header={header} />
+                      ))}
+                  </TableHead>
+                );
+              })}
+              {showProblem && <TableHead>{t("Assets.problem")}</TableHead>}
             </TableRow>
           ))}
         </TableHeader>
@@ -117,7 +126,9 @@ export function AssetTable({
                 {selectable && (
                   <TableCell>
                     <Checkbox
-                      aria-label={`Select ${getAssetDisplayName(row.original)}`}
+                      aria-label={t("Assets.selectRow", {
+                        name: getAssetDisplayName(row.original),
+                      })}
                       checked={isSelected}
                       onCheckedChange={(checked) => row.toggleSelected(checked)}
                     />

@@ -1,9 +1,6 @@
 import { Download } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-
-const EXPORT_HINT = "Download as an Excel file";
-const EXPORT_EMPTY_HINT = "Nothing to export";
-const EXPORT_SELECTED_HINT = "Download the selected rows as an Excel file";
 
 type ExportButtonProps = {
   href: string;
@@ -14,11 +11,12 @@ type ExportButtonProps = {
 // Downloads a list as it is shown: `href` is the list's export route with
 // the list's params (tab, search, filters).
 export function ExportButton({ href, disabled = false }: ExportButtonProps) {
+  const t = useTranslations("Export");
   if (disabled) {
     return (
-      <Button variant="outline" size="sm" disabled title={EXPORT_EMPTY_HINT}>
+      <Button variant="outline" size="sm" disabled title={t("emptyHint")}>
         <Download aria-hidden />
-        Export
+        {t("label")}
       </Button>
     );
   }
@@ -28,10 +26,10 @@ export function ExportButton({ href, disabled = false }: ExportButtonProps) {
       size="sm"
       nativeButton={false}
       // A plain link: the browser downloads the file and stays on the page.
-      render={<a href={href} download title={EXPORT_HINT} />}
+      render={<a href={href} download title={t("hint")} />}
     >
       <Download aria-hidden />
-      Export
+      {t("label")}
     </Button>
   );
 }
@@ -51,6 +49,7 @@ export function ExportSelectedButton({
   field,
   ids,
 }: ExportSelectedButtonProps) {
+  const t = useTranslations("Export");
   return (
     <form method="post" action={action} className="contents">
       {ids.map((id) => (
@@ -60,10 +59,10 @@ export function ExportSelectedButton({
         type="submit"
         variant="outline"
         size="sm"
-        title={EXPORT_SELECTED_HINT}
+        title={t("selectedHint")}
       >
         <Download aria-hidden />
-        Export selected
+        {t("selected")}
       </Button>
     </form>
   );

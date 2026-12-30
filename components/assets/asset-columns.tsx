@@ -6,8 +6,8 @@ import {
   rowSelectionFeature,
   tableFeatures,
 } from "@tanstack/react-table";
+import { useTranslations } from "next-intl";
 import { StatusBadge } from "@/components/assets/status-badge";
-import { getAssetTypeConfig } from "@/lib/assets/asset-types";
 import {
   formatModelName,
   formatOperatingSystem,
@@ -17,6 +17,7 @@ import {
 } from "@/lib/assets/format";
 import type { AssetListItem } from "@/lib/assets/queries";
 import type { AssetType } from "@/lib/generated/prisma/enums";
+import messages from "@/messages/en.json";
 
 // Features are added per step (sorting comes later).
 export const assetTableFeatures = tableFeatures({
@@ -28,6 +29,25 @@ type AssetColumn = ColumnDef<typeof assetTableFeatures, AssetListItem>;
 
 const column = createColumnHelper<typeof assetTableFeatures, AssetListItem>();
 
+// A header is the key of its title in the AssetColumns messages; the table
+// and the column menu translate it.
+export type ColumnTitleKey = keyof (typeof messages)["AssetColumns"];
+
+function isColumnTitleKey(value: unknown): value is ColumnTitleKey {
+  return typeof value === "string" && value in messages.AssetColumns;
+}
+
+export function getColumnTitleKey(def: {
+  header?: unknown;
+}): ColumnTitleKey | null {
+  return isColumnTitleKey(def.header) ? def.header : null;
+}
+
+function TypeName({ type }: { type: AssetType }) {
+  const t = useTranslations("AssetTypeSingular");
+  return t(type);
+}
+
 function orDash(value: string | number | null): string | number {
   return value ?? "—";
 }
@@ -35,7 +55,7 @@ function orDash(value: string | number | null): string | number {
 // ─── Shared columns ──────────────────────────────────────────────────────────
 
 const assetTag = column.accessor("assetTag", {
-  header: "Asset tag",
+  header: "assetTag",
   cell: (info) => (
     <span className="font-medium text-primary">{orDash(info.getValue())}</span>
   ),
@@ -43,25 +63,25 @@ const assetTag = column.accessor("assetTag", {
 
 const displayName = column.accessor((asset) => getAssetDisplayName(asset), {
   id: "asset",
-  header: "Asset",
+  header: "asset",
   cell: (info) => (
     <span className="font-medium text-primary">{info.getValue()}</span>
   ),
 });
 
 const name = column.accessor("name", {
-  header: "Name",
+  header: "name",
   cell: (info) => orDash(info.getValue()),
 });
 
 const assetType = column.accessor("type", {
-  header: "Type",
-  cell: (info) => getAssetTypeConfig(info.getValue()).singularLabel,
+  header: "type",
+  cell: (info) => <TypeName type={info.getValue()} />,
 });
 
 const model = column.accessor((asset) => formatModelName(asset.model), {
   id: "model",
-  header: "Model",
+  header: "model",
   cell: (info) => orDash(info.getValue()),
 });
 
@@ -70,13 +90,13 @@ const category = column.accessor(
   (asset) => asset.model?.category.name ?? null,
   {
     id: "category",
-    header: "Category",
+    header: "category",
     cell: (info) => orDash(info.getValue()),
   },
 );
 
 const serial = column.accessor("serial", {
-  header: "Serial",
+  header: "serial",
   cell: (info) => (
     <span className="font-mono text-xs">{orDash(info.getValue())}</span>
   ),
@@ -84,25 +104,25 @@ const serial = column.accessor("serial", {
 
 const status = column.accessor((asset) => getAssetDisplayStatus(asset), {
   id: "status",
-  header: "Status",
+  header: "status",
   cell: (info) => <StatusBadge status={info.getValue()} />,
 });
 
 const assignedTo = column.accessor((asset) => getAssetHolder(asset), {
   id: "assignedTo",
-  header: "Assigned to",
+  header: "assignedTo",
   cell: (info) => orDash(info.getValue()),
 });
 
 const company = column.accessor((asset) => asset.company?.name ?? null, {
   id: "company",
-  header: "Company",
+  header: "company",
   cell: (info) => orDash(info.getValue()),
 });
 
 const location = column.accessor((asset) => asset.location?.name ?? null, {
   id: "location",
-  header: "Location",
+  header: "location",
   cell: (info) => (
     <span className="text-muted-foreground">{orDash(info.getValue())}</span>
   ),
@@ -110,7 +130,7 @@ const location = column.accessor((asset) => asset.location?.name ?? null, {
 
 // One line, cut off with "…"; the full text is shown on hover and on the detail page.
 const notes = column.accessor("notes", {
-  header: "Notes",
+  header: "notes",
   cell: (info) => {
     const value = info.getValue();
     return value ? (
@@ -132,7 +152,7 @@ const operatingSystem = column.accessor(
   (asset) => formatOperatingSystem(asset),
   {
     id: "operatingSystem",
-    header: "OS",
+    header: "operatingSystem",
     cell: (info) => (
       <span className="text-muted-foreground">{orDash(info.getValue())}</span>
     ),
@@ -140,31 +160,31 @@ const operatingSystem = column.accessor(
 );
 
 const imei = column.accessor("imei", {
-  header: "IMEI",
+  header: "imei",
   cell: (info) => (
     <span className="font-mono text-xs">{orDash(info.getValue())}</span>
   ),
 });
 
 const phoneNumber = column.accessor("phoneNumber", {
-  header: "Phone number",
+  header: "phoneNumber",
   cell: (info) => (
     <span className="font-mono text-xs">{orDash(info.getValue())}</span>
   ),
 });
 
 const vmHost = column.accessor("vmHost", {
-  header: "Host",
+  header: "vmHost",
   cell: (info) => orDash(info.getValue()),
 });
 
 const vCpu = column.accessor("vCpu", {
-  header: "vCPU",
+  header: "vCpu",
   cell: (info) => orDash(info.getValue()),
 });
 
 const ramGb = column.accessor("ramGb", {
-  header: "RAM",
+  header: "ramGb",
   cell: (info) => {
     const value = info.getValue();
     return value === null ? "—" : `${value} GB`;
@@ -174,7 +194,7 @@ const ramGb = column.accessor("ramGb", {
 // VMs are assigned to a company, so the holder column is labeled accordingly.
 const assignedCompany = column.accessor((asset) => getAssetHolder(asset), {
   id: "assignedCompany",
-  header: "Assigned company",
+  header: "assignedCompany",
   cell: (info) => orDash(info.getValue()),
 });
 
@@ -338,7 +358,7 @@ export function getDefaultColumnVisibility(
   return Object.fromEntries(hidden.map((def) => [getColumnId(def), false]));
 }
 
-export type ColumnOption = { id: string; label: string };
+export type ColumnOption = { id: string; titleKey: ColumnTitleKey | null };
 
 // Columns the user can show or hide; the first one always stays.
 export function getColumnOptions(type?: AssetType): ColumnOption[] {
@@ -346,6 +366,6 @@ export function getColumnOptions(type?: AssetType): ColumnOption[] {
     .columns.slice(1)
     .map((def) => {
       const id = getColumnId(def);
-      return { id, label: typeof def.header === "string" ? def.header : id };
+      return { id, titleKey: getColumnTitleKey(def) };
     });
 }
